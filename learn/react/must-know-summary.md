@@ -36,6 +36,18 @@ This page is a short map of the long guide. The guide is big, so this page tells
 | Rendering strategies | CSR, SSR, ISR, RSC. Pick per page type, not per app. That sentence is the senior answer. |
 | "What happens when you type a URL?" (1.8) | DNS, TCP, TLS, HTTP, then DOM, layout, paint. Map each stage to TTFB, LCP, INP. See the [networking summary](../networking/must-know-summary.md). |
 
+## ★★★ React basics (lessons 01 to 04)
+
+Written 2026-12-01 and checked against react.dev and a real React 19.3.1 run.
+
+| Topic | Say this in the interview | Common trap |
+|---|---|---|
+| JSX and components ([01](01-components-and-jsx.md)) | A JSX tag is a function call that returns a plain object (an element). A component is a function. React calls it later, not when you write the tag. | Saying JSX is HTML. Forgetting that a lowercase name means a built-in tag, not your component. |
+| Props and state ([02](02-props-and-state.md)) | Data goes down as props. Events go up as callbacks. State is memory a component owns. Put state in the closest common parent. | Copying a prop into state, or storing a value you can calculate. |
+| Rendering ([03](03-rendering-and-reconciliation.md)) | Every update is trigger, render, commit. A render only calls your functions. A component runs again when its state changes or its parent runs. | Saying a re-render means the DOM changed. Defining a component inside another component. |
+| Reconciliation ([03](03-rendering-and-reconciliation.md)) | React compares old and new elements at each spot. Same type at the same spot keeps state. A different type clears it. | Saying "the Virtual DOM is faster". |
+| Lists and keys ([04](04-lists-and-keys.md)) | A key is a name tag for an item. Use a stable id from your data. A different key means a new component with fresh state. | `key={index}` on a list that can change. `Math.random()` as a key. |
+
 ## ★★ Next.js on the server (lessons 19, 14, 16, 17, 18)
 
 Written 2026-11-27 and checked against the Next.js 16 docs and a real Next.js 16.4.6 build.

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSX to Elements Stepper</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --code-bg: #f4f1ea; --hl: #fff1b8;
+    --run: #e8890c; --run-bg: #fdecd2;
+    --done: #2f9e6b; --done-bg: #dff3ea;
+    --elem: #3b82f6; --elem-bg: #e3eefe;
+    --bad: #b42318; --bad-bg: #fde8e6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 200px; max-width: 100%; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .wide { grid-column: 1 / -1; }
+
+  .code { background: var(--code-bg); border-radius: 10px; padding: 8px 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; overflow-x: auto; }
+  .ln { padding: 1px 12px; white-space: pre; border-left: 4px solid transparent; }
+  .ln.hl { background: var(--hl); border-left-color: var(--accent); font-weight: 700; }
+  .badge { display: inline-block; font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 1px 9px; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+  .badge.jsx { background: var(--elem-bg); color: var(--elem); }
+  .badge.js { background: var(--run-bg); color: var(--run); }
+
+  .box { border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .76rem; white-space: pre-wrap; word-break: break-word; animation: pop .35s ease; }
+  .box.elem { background: var(--elem-bg); border: 1px solid #b9cff5; }
+  .box.run { background: var(--run-bg); border: 2px solid var(--run); font-weight: 700; }
+  .box.done { background: var(--done-bg); border: 1px solid #b9e2cc; color: #2c6a4d; }
+  .empty { color: var(--muted); font-size: .8rem; font-style: italic; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .screen { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; min-height: 70px; background: #fff; font-size: .95rem; }
+  .screen .blank { color: var(--muted); font-style: italic; font-size: .85rem; }
+  .screen h3 { margin: 0; font-size: 1.15rem; }
+  .html { margin-top: 6px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .76rem; color: var(--muted); }
+
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note.bad { border-left-color: var(--bad); }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--done); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; background: #e9f7ef; border: 1px solid #b9e2cc; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.bad { background: var(--bad-bg); border-color: #f2b8b2; }
+  .result.show { display: block; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/react/README">← React lessons</a>
+    <a href="../../../viewer.html?note=learn/react/01-components-and-jsx">Open the lesson ↗</a>
+  </div>
+  <h1>From JSX to the screen</h1>
+  <p class="sub">Press Next and watch three things: your code, the plain objects React holds, and which functions React has called.</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="predict">
+    <b>Predict first.</b> Inside <code>App</code> you write the tag <code>&lt;Greeting name="Ana" /&gt;</code>. At which step does the function <code>Greeting</code> run? Write a step number, then press Next until the end.<br>
+    <input id="guess" placeholder="example: 3" autocomplete="off">
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Your code <span class="badge" id="badge"></span></h2>
+      <div class="code" id="code"></div>
+    </div>
+    <div class="panel">
+      <h2>Elements React holds (plain objects)</h2>
+      <div id="elems"></div>
+    </div>
+    <div class="panel">
+      <h2>Functions React has called</h2>
+      <div id="calls"></div>
+    </div>
+    <div class="panel">
+      <h2>What the user sees</h2>
+      <div class="screen" id="screen"></div>
+      <div class="html" id="html"></div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">← Back</button>
+    <button id="next1" class="primary">Next →</button>
+    <button id="play">▶ Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> a tag only makes a plain object. React calls your component function later, when it reads that object and sees a function as the type. The code on screen uses <code>createElement</code>. Modern setups write <code>jsx(...)</code> from <code>react/jsx-runtime</code> instead. The idea is the same.</p>
+</div>
+
+<script>
+// Facts match a real run with React 19: createElement(App) calls nothing; renderToString calls App first, then Greeting.
+// The lowercase tag becomes the string "greeting", so the function greeting is never called.
+const JSX_OK = [
+  "function Greeting({ name }) {",
+  "  return <h1>Hi {name}</h1>;",
+  "}",
+  "",
+  "function App() {",
+  '  return <Greeting name="Ana" />;',
+  "}"
+];
+const JS_OK = [
+  "function Greeting({ name }) {",
+  '  return createElement("h1", null, "Hi ", name);',
+  "}",
+  "",
+  "function App() {",
+  '  return createElement(Greeting, { name: "Ana" });',
+  "}"
+];
+const JSX_LOW = [
+  "function greeting({ name }) {",
+  "  return <h1>Hi {name}</h1>;",
+  "}",
+  "",
+  "function App() {",
+  '  return <greeting name="Ana" />;',
+  "}"
+];
+const JS_LOW = [
+  "function greeting({ name }) {",
+  '  return createElement("h1", null, "Hi ", name);',
+  "}",
+  "",
+  "function App() {",
+  '  return createElement("greeting", { name: "Ana" });',
+  "}"
+];
+
+const E_APP = "{ type: App, props: {} }";
+const E_GREETING = '{ type: Greeting,\n  props: { name: "Ana" } }';
+const E_H1 = '{ type: "h1",\n  props: { children: ["Hi ", "Ana"] } }';
+const E_LOW = '{ type: "greeting",\n  props: { name: "Ana" } }';
+
+const MODES = [
+ { id: "ok", name: "1. A normal component", jsx: JSX_OK, js: JS_OK, steps: [
+  { code: "jsx", hl: [2, 6], elems: [], calls: [], view: "blank", html: "",
+    note: "<b>You write JSX.</b> It looks like HTML, but it sits inside a JavaScript file. A browser cannot run this text yet. Nothing has run." },
+  { code: "js", hl: [2, 6], elems: [], calls: [], view: "blank", html: "",
+    note: "<b>The build step rewrites each tag as a function call.</b> Your build tool does this before the code ships (Babel, SWC and TypeScript can all do it). Look at the second call: <code>Greeting</code> is a name, not a string. It only changes the text of the file. Still nothing has run." },
+  { code: "js", hl: [5, 6], elems: [E_APP], calls: [["App", "run"]], view: "blank", html: "",
+    note: "<b>React starts at the top.</b> It holds one element, <code>App</code>. The type is a function, so React calls <code>App()</code>." },
+  { code: "js", hl: [6], elems: [E_APP, E_GREETING], calls: [["App", "done"]], view: "blank", html: "", written: true,
+    note: "<b>App returns a plain object.</b> The type is the function <code>Greeting</code>. <b>Greeting has not run.</b> Writing the tag only made an object that names it." },
+  { code: "js", hl: [1, 2], elems: [E_APP, E_GREETING], calls: [["App", "done"], ["Greeting", "run"]], view: "blank", html: "", ran: true,
+    note: "<b>React reads the type and sees a function.</b> Now React calls <code>Greeting({ name: \"Ana\" })</code>. This is the moment your function runs." },
+  { code: "js", hl: [2], elems: [E_APP, E_GREETING, E_H1], calls: [["App", "done"], ["Greeting", "done"]], view: "blank", html: "",
+    note: "<b>Greeting returns another plain object.</b> This time the type is the string <code>\"h1\"</code>." },
+  { code: "js", hl: [2], elems: [E_APP, E_GREETING, E_H1], calls: [["App", "done"], ["Greeting", "done"]], view: "blank", html: "",
+    note: "<b>A string type means a built-in tag.</b> There is no function to call, so React stops asking. Only plain tags are left." },
+  { code: "js", hl: [], elems: [E_APP, E_GREETING, E_H1], calls: [["App", "done"], ["Greeting", "done"]], view: "hi", html: "&lt;h1&gt;Hi Ana&lt;/h1&gt;", finish: true,
+    note: "<b>React puts a real <code>h1</code> on the page.</b> That last part is the commit step (lesson 03). Two functions ran, each one time." }
+ ]},
+ { id: "low", name: "2. Mistake: a lowercase name", jsx: JSX_LOW, js: JS_LOW, steps: [
+  { code: "jsx", hl: [1, 6], elems: [], calls: [], view: "blank", html: "",
+    note: "<b>The same code, but the function is named <code>greeting</code> with a small g.</b> Nothing has run." },
+  { code: "js", hl: [6], elems: [], calls: [], view: "blank", html: "", bad: true,
+    note: "<b>The build step sees a lowercase tag.</b> It writes the name <b>in quotes</b>: <code>\"greeting\"</code>. That is a string, not your function." },
+  { code: "js", hl: [5, 6], elems: [E_APP], calls: [["App", "run"]], view: "blank", html: "",
+    note: "<b>React calls <code>App()</code></b>, like before." },
+  { code: "js", hl: [6], elems: [E_APP, E_LOW], calls: [["App", "done"]], view: "blank", html: "", bad: true,
+    note: "<b>App returns an object whose type is the string <code>\"greeting\"</code>.</b>" },
+  { code: "js", hl: [6], elems: [E_APP, E_LOW], calls: [["App", "done"]], view: "blank", html: "", bad: true,
+    note: "<b>A string type means a built-in tag.</b> React does not look for your function. <code>greeting</code> is never called." },
+  { code: "js", hl: [], elems: [E_APP, E_LOW], calls: [["App", "done"]], view: "empty", html: "&lt;greeting name=\"Ana\"&gt;&lt;/greeting&gt;", finish: true, bad: true,
+    note: "<b>The page gets an unknown tag with no text.</b> No <code>Hi Ana</code>. Fix: name the function <code>Greeting</code> with a capital letter." }
+ ]}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+let m = 0, i = 0, timer = null;
+
+function tabs() {
+  $("tabs").innerHTML = MODES.map((x, k) => `<button class="${k === m ? "on" : ""}" data-k="${k}">${x.name}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { stop(); m = +b.dataset.k; i = 0; tabs(); render(); });
+}
+function summary() {
+  const steps = MODES[0].steps;
+  const written = steps.findIndex(s => s.written) + 1;
+  const ran = steps.findIndex(s => s.ran) + 1;
+  return { written, ran };
+}
+function render() {
+  const mode = MODES[m], steps = mode.steps, s = steps[i];
+  const lines = s.code === "jsx" ? mode.jsx : mode.js;
+  $("badge").textContent = s.code === "jsx" ? "what you write" : "what the build step made";
+  $("badge").className = "badge " + s.code;
+  $("code").innerHTML = lines.map((t, k) => `<div class="ln${s.hl.includes(k + 1) ? " hl" : ""}">${esc(t) || " "}</div>`).join("");
+  $("elems").innerHTML = s.elems.length ? s.elems.map(e => `<div class="box elem">${esc(e)}</div>`).join("") : '<span class="empty">none yet</span>';
+  $("calls").innerHTML = s.calls.length
+    ? s.calls.map(c => `<div class="box ${c[1]}">${c[0]}()  ${c[1] === "run" ? "← running now" : "done"}</div>`).join("")
+    : '<span class="empty">no function has run</span>';
+  $("screen").innerHTML = s.view === "hi" ? "<h3>Hi Ana</h3>" : s.view === "empty" ? '<div class="blank">An empty unknown tag. Nothing to read.</div>' : '<div class="blank">Nothing on the page yet.</div>';
+  $("html").innerHTML = s.html ? "The page HTML: " + s.html : "";
+  $("note").innerHTML = s.note;
+  $("note").className = "note" + (s.bad ? " bad" : "");
+  $("count").textContent = "Step " + (i + 1) + " of " + steps.length;
+  $("bar").style.width = ((i + 1) / steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === steps.length - 1;
+  const r = $("result");
+  if (s.finish && mode.id === "ok") {
+    const sm = summary();
+    const g = $("guess").value.trim().replace(/[<>&]/g, "");
+    r.className = "result show";
+    r.innerHTML = "<b>Answer:</b> <code>Greeting</code> ran at step " + sm.ran + ". The tag was written into an object at step " + sm.written + ", but nothing ran then. " +
+      (g ? "You wrote: <i>" + g + "</i>. " : "") + "Writing a tag never calls the function. React calls it when it reads the object.";
+  } else if (s.finish) {
+    r.className = "result show bad";
+    r.innerHTML = "<b>What went wrong:</b> a lowercase name becomes a string, so React treats it as an HTML tag and never calls your function. Capital letter means component. Small letter means built-in tag.";
+  } else r.className = "result";
+}
+function go(d) { const n = MODES[m].steps.length; i = Math.max(0, Math.min(n - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= MODES[m].steps.length - 1) return stop(); go(1); }, 1900);
+};
+tabs(); render();
+</script>
+</body>
+</html>

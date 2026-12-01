@@ -1,0 +1,67 @@
+[
+  {
+    "q": "A child component needs to change a number that its parent owns. What is the React way?",
+    "options": [
+      "Call a function the parent passed down as a prop",
+      "Assign a new value to the prop inside the child",
+      "Change a normal variable in the child",
+      "Read the parent's state directly from the child"
+    ],
+    "answer": 0,
+    "why": "Data goes down as props. Events go up as calls to callback props. The child asks, and the parent changes its own state."
+  },
+  {
+    "type": "tf",
+    "q": "Props never change while the app runs. A component gets them once and keeps them for life.",
+    "answer": false,
+    "why": "Props are read only for the child, but the parent can send new props on every render. The child never changes them. It only receives new ones."
+  },
+  {
+    "type": "multi",
+    "q": "Which of these belong in state? (pick all that fit)",
+    "options": [
+      "The text the user types in a search box",
+      "The total price, when you already have qty and price",
+      "The quantity the user changes with a plus button",
+      "A filtered list that is made from items and the search text"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "why": "The typed text and the quantity are facts that change by themselves. The total and the filtered list can be calculated from other values, so calculate them while drawing. Do not store them."
+  },
+  {
+    "type": "order",
+    "q": "Put these steps in the order they happen after a click.",
+    "items": [
+      "The user clicks the button in the child",
+      "The child calls the callback prop",
+      "The parent's state changes",
+      "React runs the parent again",
+      "The children get new props"
+    ],
+    "why": "The click goes up through the callback. The parent owns the state, so the parent changes it. Then new props go down."
+  },
+  {
+    "type": "fill",
+    "q": "Two sibling components need the same data. What is the name of the pattern of moving the state to their closest common parent? (three words)",
+    "answer": [
+      "lifting state up",
+      "Lifting state up"
+    ],
+    "why": "Lifting state up. The parent owns the state, passes the value down as props, and passes a callback so the children can ask for changes."
+  },
+  {
+    "q": "The parent sends qty = 1, then later qty = 2. What does Total show after the second render?",
+    "code": "function Total({ qty }) {\n  const [shown] = useState(qty);\n  return <p>{shown * 5}</p>;\n}",
+    "options": [
+      "5, because the copy in state was made once and is never updated",
+      "10, because React updates the copy when the prop changes",
+      "An error, because props cannot go into state",
+      "Nothing, the component disappears"
+    ],
+    "answer": 0,
+    "why": "useState uses its starting value only on the first render. The later props are ignored. Use the prop directly, or name it initialQty if you really want only a starting value. I ran this on React 19.3.1."
+  }
+]

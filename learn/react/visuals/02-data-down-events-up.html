@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data down, events up</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --parent: #8b5cf6; --parent-bg: #efe8fd;
+    --child: #3b82f6; --child-bg: #e3eefe;
+    --good: #2f9e6b; --good-bg: #dff3ea;
+    --bad: #b42318; --bad-bg: #fde4e1;
+    --up: #e8890c; --up-bg: #fdecd2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 120px; max-width: 100%; }
+  .modes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .modes button { font: inherit; font-size: .88rem; font-weight: 650; border: 2px solid var(--border); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 7px 14px; cursor: pointer; }
+  .modes button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+
+  /* the tree of components */
+  .box { border-radius: 12px; padding: 8px 10px 10px; border: 2px solid; }
+  .box h3 { font-size: .78rem; margin: 0 0 6px; letter-spacing: .04em; text-transform: uppercase; }
+  .box.cart { border-color: var(--parent); background: var(--parent-bg); } .box.cart h3 { color: var(--parent); }
+  .box.kid { border-color: var(--child); background: var(--child-bg); } .box.kid h3 { color: var(--child); }
+  .box.active { box-shadow: 0 0 0 4px rgba(245,197,66,.6); }
+  .kids { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  @media (max-width: 430px) { .kids { grid-template-columns: 1fr; } }
+  .row { font-size: .78rem; margin: 3px 0; }
+  .row .lbl { color: var(--muted); font-weight: 700; display: inline-block; min-width: 52px; }
+  .chip { background: #fff; border-radius: 8px; padding: 2px 8px; font-size: .76rem; font-weight: 650; border: 1px solid rgba(0,0,0,.12); display: inline-block; margin: 1px 2px 1px 0; animation: pop .35s ease; }
+  .chip.state { border-color: var(--parent); }
+  .chip.copy { border-color: var(--bad); background: var(--bad-bg); }
+  .empty { color: var(--muted); font-size: .76rem; font-style: italic; }
+  @keyframes pop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .flow { text-align: center; font-weight: 800; font-size: .84rem; padding: 6px 4px; margin: 6px 0; border-radius: 10px; min-height: 32px;
+    border: 2px dashed var(--border); color: var(--muted); }
+  .flow.down { border: 2px solid var(--child); background: var(--child-bg); color: var(--child); }
+  .flow.up { border: 2px solid var(--up); background: var(--up-bg); color: var(--up); }
+
+  .screen { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; min-height: 120px; background: #fff; }
+  .screen .blank { color: var(--muted); font-style: italic; font-size: .85rem; }
+  .screen .part { border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: .9rem; border: 1px dashed var(--border); }
+  .screen .part.bad { background: var(--bad-bg); border-color: var(--bad); font-weight: 700; }
+  .screen button { font: inherit; border-radius: 8px; padding: 4px 12px; border: 1px solid var(--ink); background: var(--ink); color: #fff; }
+  .screen button.press { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--good); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; background: #e9f7ef; border: 1px solid #b9e2cc; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.bad { background: var(--bad-bg); border-color: #f1b5ae; }
+  .result.show { display: block; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/react/README">← React lessons</a>
+    <a href="../../../viewer.html?note=learn/react/02-props-and-state">Open the lesson ↗</a>
+  </div>
+  <h1>Data down, events up</h1>
+  <p class="sub">A small cart. <code>Cart</code> owns the number <code>qty</code>. Its two children, <code>Picker</code> and <code>Total</code>, only get props. Press Next and follow one click.</p>
+
+  <div class="predict">
+    <b>Predict first.</b> The user clicks the button inside <code>Picker</code>. Which box really changes the number: <code>Picker</code> or <code>Cart</code>? Write one word, then step to the end.<br>
+    <input id="guess" placeholder="Picker or Cart" autocomplete="off">
+  </div>
+
+  <div class="modes">
+    <button id="modeGood" class="on">Right way: Total calculates</button>
+    <button id="modeBad">Bug: Total copies qty into its own state</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>The components</h2>
+      <div class="box cart" id="bCart"><h3>Cart (owns the state)</h3><div class="row"><span class="lbl">state</span><span id="cartState"></span></div></div>
+      <div class="flow" id="flow"></div>
+      <div class="kids">
+        <div class="box kid" id="bPicker"><h3>Picker</h3><div class="row"><span class="lbl">props</span><span id="pickerProps"></span></div></div>
+        <div class="box kid" id="bTotal"><h3>Total</h3><div class="row"><span class="lbl">props</span><span id="totalProps"></span></div><div class="row"><span class="lbl">state</span><span id="totalState"></span></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>What the user sees</h2>
+      <div class="screen" id="screen"></div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">← Back</button>
+    <button id="next1" class="primary">Next →</button>
+    <button id="play">▶ Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> props go down, events go up. A child never changes a prop. It calls a function that the parent gave it, and the parent changes its own state.</p>
+</div>
+
+<script>
+// Each step lists what every box holds NOW. "flow" is the arrow between Cart and its children.
+// The numbers were checked by running real React 19.3.1 (see the lesson, card 5 and card 8).
+// c = Cart state, p = Picker props, tp = Total props, ts = Total state (only in the bug mode).
+const GOOD = [
+  { who: "cart", flow: "", note: "<b>First render.</b> React runs <code>Cart</code>. Cart owns the state <code>qty = 1</code>. The children are not made yet.",
+    c: ["qty = 1"], p: [], tp: [], ts: [], screen: null },
+  { who: "kids", flow: "down", note: "<b>Data goes down.</b> Cart gives <code>Picker</code> the props <code>qty = 1</code> and <code>onChange</code> (a function). It gives <code>Total</code> the prop <code>qty = 1</code>. <code>Total</code> works out <code>1 × 5 = 5</code>. It does not save the 5.",
+    c: ["qty = 1"], p: ["qty = 1", "onChange = setQty"], tp: ["qty = 1"], ts: [], screen: { qty: 1, total: 5 } },
+  { who: "picker", flow: "", note: "<b>The user clicks.</b> The click handler in <code>Picker</code> runs <code>onChange(qty + 1)</code>, which is <code>onChange(2)</code>. Look: <code>Picker</code> still has <code>qty = 1</code>. A prop never changes inside the child.",
+    c: ["qty = 1"], p: ["qty = 1", "onChange = setQty"], tp: ["qty = 1"], ts: [], screen: { qty: 1, total: 5, press: true } },
+  { who: "cart", flow: "up", note: "<b>The event goes up.</b> <code>onChange</code> is really Cart's <code>setQty</code>. So <code>Picker</code> only asks Cart: \"please make qty 2\". Cart is the one that owns the number.",
+    c: ["qty = 1", "asked: 2"], p: ["qty = 1", "onChange = setQty"], tp: ["qty = 1"], ts: [], screen: { qty: 1, total: 5 } },
+  { who: "cart", flow: "", note: "<b>React runs Cart again.</b> The state is now <code>qty = 2</code>. The screen is still the old one. The children have not run yet.",
+    c: ["qty = 2"], p: ["qty = 1", "onChange = setQty"], tp: ["qty = 1"], ts: [], screen: { qty: 1, total: 5 } },
+  { who: "kids", flow: "down", note: "<b>Data goes down again,</b> as new props. <code>Picker</code> gets <code>qty = 2</code>. <code>Total</code> gets <code>qty = 2</code> and works out <code>2 × 5 = 10</code>. The screen is right.",
+    c: ["qty = 2"], p: ["qty = 2", "onChange = setQty"], tp: ["qty = 2"], ts: [], screen: { qty: 2, total: 10 } },
+  { who: "cart", flow: "", note: "<b>Done.</b> One owner (<code>Cart</code>), one number. <code>Total</code> had nothing to keep in step, because it calculates its answer each time.",
+    c: ["qty = 2"], p: ["qty = 2", "onChange = setQty"], tp: ["qty = 2"], ts: [], screen: { qty: 2, total: 10 }, finish: true }
+];
+
+const BAD = [
+  GOOD[0],
+  { who: "kids", flow: "down", note: "<b>Data goes down.</b> Same as before, but <code>Total</code> does something different. It <b>copies</b> its prop into its own state: <code>useState(qty)</code>. Now it has two numbers: the prop and a copy. It shows <code>copy × 5 = 5</code>.",
+    c: ["qty = 1"], p: ["qty = 1", "onChange = setQty"], tp: ["qty = 1"], ts: ["shown = 1 (copy)"], screen: { qty: 1, total: 5 } },
+  GOOD[2], GOOD[3], GOOD[4],
+  { who: "kids", flow: "down", note: "<b>Data goes down again.</b> <code>Total</code> gets the new prop <code>qty = 2</code>. But it asks its own copy, and the copy is still <code>1</code>. React keeps a component's state when the same component is drawn again. So it shows <code>1 × 5 = 5</code>. <b>Wrong.</b>",
+    c: ["qty = 2"], p: ["qty = 2", "onChange = setQty"], tp: ["qty = 2"], ts: ["shown = 1 (copy)"], screen: { qty: 2, total: 5, wrong: true } },
+  { who: "kids", flow: "", note: "<b>Done, and broken.</b> The screen says <code>Qty: 2</code> and <code>Total: $5</code>. Two copies of one fact drifted apart. The fix: delete the copy, and use the prop.",
+    c: ["qty = 2"], p: ["qty = 2", "onChange = setQty"], tp: ["qty = 2"], ts: ["shown = 1 (copy)"], screen: { qty: 2, total: 5, wrong: true }, finish: true, bug: true }
+];
+
+const $ = id => document.getElementById(id);
+let mode = "good", i = 0, timer = null;
+const steps = () => mode === "good" ? GOOD : BAD;
+
+function chips(id, list, cls) {
+  $(id).innerHTML = list.length ? list.map(t => `<span class="chip ${cls && t.indexOf("copy") > -1 ? "copy" : cls || ""}">${t}</span>`).join("") : '<span class="empty">none</span>';
+}
+function render() {
+  const S = steps(), s = S[i];
+  chips("cartState", s.c, "state");
+  $("pickerProps").innerHTML = s.p.length ? s.p.map(t => `<span class="chip">${t}</span>`).join("") : '<span class="empty">not made yet</span>';
+  $("totalProps").innerHTML = s.tp.length ? s.tp.map(t => `<span class="chip">${t}</span>`).join("") : '<span class="empty">not made yet</span>';
+  $("totalState").innerHTML = s.ts.length ? s.ts.map(t => `<span class="chip state copy">${t}</span>`).join("") : '<span class="empty">none (it calculates)</span>';
+
+  ["bCart", "bPicker", "bTotal"].forEach(id => $(id).classList.remove("active"));
+  if (s.who === "cart") $("bCart").classList.add("active");
+  if (s.who === "picker") $("bPicker").classList.add("active");
+  if (s.who === "kids") { $("bPicker").classList.add("active"); $("bTotal").classList.add("active"); }
+
+  const f = $("flow");
+  f.className = "flow" + (s.flow ? " " + s.flow : "");
+  f.textContent = s.flow === "down" ? "↓ DATA DOWN: props" : s.flow === "up" ? "↑ EVENT UP: the callback" : "no message now";
+
+  let html = "";
+  if (!s.screen) html = '<div class="blank">Nothing is drawn yet.</div>';
+  else {
+    html += '<div class="part"><button class="' + (s.screen.press ? "press" : "") + '">Add one</button> &nbsp; Qty: <b>' + s.screen.qty + '</b></div>';
+    html += '<div class="part' + (s.screen.wrong ? " bad" : "") + '">Total: $' + s.screen.total + (s.screen.wrong ? " (wrong, should be $10)" : "") + '</div>';
+  }
+  $("screen").innerHTML = html;
+
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + S.length;
+  $("bar").style.width = ((i + 1) / S.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === S.length - 1;
+
+  const r = $("result");
+  if (s.finish) {
+    const g = $("guess").value.trim();
+    r.className = "result show" + (s.bug ? " bad" : "");
+    r.innerHTML = (s.bug
+      ? "<b>The bug:</b> <code>Total</code> kept an old copy of <code>qty</code>. Do not store what you can calculate or already get as a prop."
+      : "<b>Answer:</b> <code>Cart</code> changes the number. <code>Picker</code> only calls the function Cart gave it.") +
+      (g ? " You wrote: <i>" + g.replace(/[<>&]/g, "") + "</i>." : "") +
+      (s.bug ? "" : " Now press the Bug button above to see what goes wrong when Total copies the prop.");
+  } else r.className = "result";
+}
+function go(d) { const S = steps(); i = Math.max(0, Math.min(S.length - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+function setMode(m) { stop(); mode = m; i = 0; $("modeGood").className = m === "good" ? "on" : ""; $("modeBad").className = m === "bad" ? "on" : ""; render(); }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("modeGood").onclick = () => setMode("good");
+$("modeBad").onclick = () => setMode("bad");
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= steps().length - 1) return stop(); go(1); }, 1900);
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Index Key Bug Stepper</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --good: #2f9e6b; --good-bg: #dff3ea;
+    --bad: #c0392b; --bad-bg: #fde7e4;
+    --keep: #3b82f6; --keep-bg: #e3eefe;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 200px; max-width: 100%; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .wide { grid-column: 1 / -1; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .hint { color: var(--muted); font-size: .78rem; margin: 6px 0 0; }
+
+  /* the array */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #f4efe3; border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px; font-size: .8rem; font-weight: 650; animation: pop .35s ease; }
+  .chip small { color: var(--muted); font-weight: 500; }
+
+  /* memory boxes */
+  .boxes { display: grid; gap: 8px; }
+  .box { border: 2px solid var(--keep); background: var(--keep-bg); border-radius: 12px; padding: 7px 10px; font-size: .85rem; animation: pop .35s ease; }
+  .box .k { font-weight: 800; }
+  .box.gone { border-color: var(--bad); background: var(--bad-bg); }
+  .box.kept { border-color: var(--good); background: var(--good-bg); }
+  .box .tag { float: right; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .box.gone .tag { color: var(--bad); } .box.kept .tag { color: var(--good); }
+  .box .t { font-family: ui-monospace, Menlo, Consolas, monospace; background: #fff; border-radius: 6px; padding: 0 6px; }
+  .empty { color: var(--muted); font-size: .78rem; font-style: italic; }
+
+  /* the screen */
+  .screen { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .row { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; background: #eef4ff; border: 1px dashed #bcd1f7; font-size: .88rem; animation: pop .35s ease; }
+  .row b { min-width: 3.2em; }
+  .row .input { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-family: ui-monospace, Menlo, Consolas, monospace; min-height: 1.6em; }
+  .row.wrong { background: var(--bad-bg); border-color: var(--bad); }
+  .row .flag { font-size: .72rem; font-weight: 800; color: var(--bad); text-transform: uppercase; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--good); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.show { display: block; }
+  .result.bad { background: var(--bad-bg); border: 1px solid var(--bad); }
+  .result.good { background: var(--good-bg); border: 1px solid #b9e2cc; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/react/README">&larr; React lessons</a>
+    <a href="../../../viewer.html?note=learn/react/04-lists-and-keys">Open the lesson &#8599;</a>
+  </div>
+  <h1>Delete the first row: index keys against id keys</h1>
+  <p class="sub">A list of three people. Each row has a box where you can type a note. You type a note in the first row, then delete that person. Press Next and watch React's memory boxes.</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="predict">
+    <b>Predict first.</b> You typed <code>hello</code> in Ann's row, then deleted Ann. Which row shows <code>hello</code> now: Ben, Cleo or nobody? Write your guess, then step through both tabs.<br>
+    <input id="guess" placeholder="example: Ben" autocomplete="off">
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>1. Your data (the array)</h2>
+      <div class="chips" id="data"></div>
+      <p class="hint" id="keyhint"></p>
+    </div>
+    <div class="panel">
+      <h2>3. What the user sees</h2>
+      <div class="screen" id="screen"></div>
+    </div>
+    <div class="panel wide">
+      <h2>2. What React keeps in memory (one box for each key)</h2>
+      <div class="boxes" id="boxes"></div>
+      <p class="hint">The typed note lives in the box. React finds the box by its key.</p>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">&larr; Back</button>
+    <button id="next1" class="primary">Next &rarr;</button>
+    <button id="play">&#9654; Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> React matches rows by key. If the key is the position, the memory stays in the position. If the key is the id, the memory follows the person.</p>
+</div>
+
+<script>
+// The steps are computed, not typed by hand. A "box" is what React keeps for one key: the name it last drew and the note typed in it.
+// The array has ids 11, 12, 13. With index keys the key is the position (0, 1, 2). With id keys the key is the id.
+const PEOPLE = [{ id: 11, name: "Ann" }, { id: 12, name: "Ben" }, { id: 13, name: "Cleo" }];
+const MODES = [
+  { id: "index", name: "1. key = index (the bug)", keyOf: (p, i) => i },
+  { id: "id", name: "2. key = id (correct)", keyOf: (p, i) => p.id }
+];
+
+function buildSteps(mode) {
+  const keyOf = mode.keyOf;
+  const steps = [];
+  let boxes = PEOPLE.map((p, i) => ({ key: keyOf(p, i), shows: p.name, text: "", tag: "" }));
+  const snap = (data, note, extra) => steps.push(Object.assign({
+    data: data.map((p, i) => ({ name: p.name, key: keyOf(p, i) })),
+    boxes: boxes.map(b => Object.assign({}, b)),
+    screen: boxes.map(b => ({ name: b.shows, text: b.text })),
+    note: note
+  }, extra || {}));
+
+  snap(PEOPLE,
+    "React draws three rows. For each key it makes one memory box. " + (mode.id === "index" ? "The keys are the positions <code>0, 1, 2</code>." : "The keys are the ids <code>11, 12, 13</code>."));
+
+  boxes[0].text = "hello";
+  snap(PEOPLE,
+    "You type <code>hello</code> in <b>Ann's</b> row. The text goes into the box for Ann's key (<code>" + keyOf(PEOPLE[0], 0) + "</code>). The name <code>Ann</code> is not part of the box key.");
+
+  const after = PEOPLE.slice(1);
+  const newKeys = after.map((p, i) => keyOf(p, i));
+  boxes.forEach(b => { b.tag = newKeys.includes(b.key) ? "kept" : "gone"; });
+  snap(after,
+    "You delete Ann. The array now has Ben and Cleo. Their keys are <code>" + newKeys.join(", ") + "</code>. React asks: which old boxes have a key that is still in the list? The screen has not changed yet.");
+
+  const keptBoxes = boxes.filter(b => b.tag === "kept");
+  boxes = keptBoxes.map(b => { const idx = newKeys.indexOf(b.key); return { key: b.key, shows: after[idx].name, text: b.text, tag: "" }; });
+  // the "gone" boxes were shown in the step before, they are dropped here
+  snap(after,
+    mode.id === "index"
+      ? "Key <code>0</code> is still in the list, so React keeps box 0 and only changes its name from Ann to <b>Ben</b>. The box still holds <code>hello</code>. React throws away box <code>2</code>, which was empty."
+      : "Key <code>11</code> is gone, so React throws away Ann's box, and <code>hello</code> goes with it. Ben (<code>12</code>) and Cleo (<code>13</code>) keep their own boxes.",
+    { verdict: mode.id });
+
+  return steps;
+}
+
+const STEPS = {};
+MODES.forEach(m => { STEPS[m.id] = buildSteps(m); });
+
+const $ = id => document.getElementById(id);
+let m = 0, i = 0, timer = null;
+
+function tabs() {
+  $("tabs").innerHTML = MODES.map((x, k) => '<button class="' + (k === m ? "on" : "") + '" data-k="' + k + '">' + x.name + '</button>').join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { stop(); m = +b.dataset.k; i = 0; tabs(); render(); });
+}
+function render() {
+  const mode = MODES[m], steps = STEPS[mode.id], s = steps[i];
+  $("data").innerHTML = s.data.map(d => '<span class="chip">' + d.name + ' <small>key ' + d.key + '</small></span>').join("");
+  $("keyhint").textContent = mode.id === "index" ? "key = the position in the array" : "key = the id from the data";
+  $("boxes").innerHTML = s.boxes.length ? s.boxes.map(b =>
+    '<div class="box ' + b.tag + '">' + (b.tag ? '<span class="tag">' + (b.tag === "kept" ? "key still here" : "key gone") + '</span>' : '') +
+    '<span class="k">key ' + b.key + '</span> &middot; drawn as <b>' + b.shows + '</b> &middot; note: <span class="t">' + (b.text || "&nbsp;&nbsp;") + '</span></div>'
+  ).join("") : '<span class="empty">no boxes</span>';
+  $("screen").innerHTML = s.screen.map(r => {
+    const wrong = mode.id === "index" && s.verdict && r.text && r.name !== "Ann";
+    return '<div class="row ' + (wrong ? "wrong" : "") + '"><b>' + r.name + '</b><span class="input">' + (r.text || "") + '</span>' + (wrong ? '<span class="flag">wrong row</span>' : "") + '</div>';
+  }).join("");
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + steps.length;
+  $("bar").style.width = ((i + 1) / steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === steps.length - 1;
+
+  const r = $("result");
+  if (s.verdict) {
+    const g = $("guess").value.trim().replace(/[<>&]/g, "");
+    const said = g ? "You wrote: <i>" + g + "</i>. " : "";
+    if (s.verdict === "index") {
+      r.className = "result show bad";
+      r.innerHTML = said + "<b>With index keys, Ben's row shows Ann's text.</b> The note stayed in the box for position 0. Nothing crashed and no warning appeared. The user just sees a wrong row. Now press the second tab.";
+    } else {
+      r.className = "result show good";
+      r.innerHTML = said + "<b>With id keys, nobody shows hello.</b> The note was part of Ann, so it left with Ann. This is the right answer. Compare it with the first tab.";
+    }
+  } else r.className = "result";
+}
+function go(d) { const n = STEPS[MODES[m].id].length; i = Math.max(0, Math.min(n - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= STEPS[MODES[m].id].length - 1) return stop(); go(1); }, 1800);
+};
+tabs(); render();
+</script>
+</body>
+</html>

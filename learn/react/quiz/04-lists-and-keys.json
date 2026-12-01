@@ -1,0 +1,60 @@
+[
+  {
+    "q": "What is a key for, in the simplest words?",
+    "options": [
+      "It tells React which item each row belongs to, so React can match old rows to new rows",
+      "It makes the list render faster by skipping the map",
+      "It gives every row a unique CSS class",
+      "It is a prop that your component reads to get its id"
+    ],
+    "answer": 0,
+    "why": "A key is the identity of an item among its siblings. React uses it to match rows between renders. A component never receives key as a prop. Pass the id as a second prop if the component needs it."
+  },
+  {
+    "type": "order",
+    "q": "A list uses key={index}. The user types in row 1 (Ann), then deletes Ann. Put what happens in order.",
+    "items": [
+      "The user types hello in Ann's row, so React's memory for key 0 holds hello",
+      "The user deletes Ann and the list is now Ben, Cleo with keys 0 and 1",
+      "React sees key 0 still exists, so it keeps the old row for key 0",
+      "Ben's row shows the text hello, which belongs to Ann"
+    ],
+    "why": "The key is the position, not the person. Key 0 still exists after the delete, so React keeps its memory and only changes the name. The typed text now sits on the wrong row."
+  },
+  {
+    "type": "tf",
+    "q": "key={index} is a safe choice for a list that never reorders, never gets inserts and never gets deletes, and whose rows hold no state.",
+    "answer": true,
+    "why": "Yes. The react.dev docs use a poem as the example, because its lines never reorder. The bugs only show up when the list changes or when rows keep state such as typed text."
+  },
+  {
+    "type": "multi",
+    "q": "Which of these are good keys for a list of cart items that the user can reorder and delete?",
+    "options": [
+      "The id from the database, such as item.id",
+      "An id made with crypto.randomUUID() when the item is added to the list",
+      "Math.random() written inside the map",
+      "The array index from the map"
+    ],
+    "answer": [0, 1],
+    "why": "A good key is stable (it stays the same for the same item) and unique among siblings. A database id or an id made once when the item is created both qualify. Math.random() gives a new key on every render, and the index changes when items move."
+  },
+  {
+    "type": "fill",
+    "q": "Type the missing prop name so that changing the user also clears the draft text inside Chat.",
+    "code": "<Chat ___={user.id} user={user} />",
+    "answer": ["key", "key="],
+    "why": "A different key tells React this is a different component. React throws away the old one, with all its state, and starts a new one. This is the documented way to reset state on purpose."
+  },
+  {
+    "q": "Two separate lists on the same page each contain an item with the key 5. What happens?",
+    "options": [
+      "Nothing is wrong. Keys only need to be unique among siblings in the same list",
+      "React shows a warning, because keys must be unique on the whole page",
+      "The second list loses its state",
+      "React renders only one of the two items"
+    ],
+    "answer": 0,
+    "why": "Keys are only compared among siblings, the children of the same parent. Two different lists have different parents, so the same key in both is fine. Two siblings in one list with the same key is the real problem."
+  }
+]

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React: render, compare, commit</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --same: #6b7a86; --same-bg: #eef0f2;
+    --changed: #b86a00; --changed-bg: #fdecd2;
+    --new: #1f7a52; --new-bg: #dff3ea;
+    --gone: #b42318; --gone-bg: #fde4e1;
+    --kept: #2f6fd1; --kept-bg: #e3eefe;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { font: inherit; font-weight: 650; font-size: .9rem; border: 1px solid var(--border); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 160px; max-width: 100%; }
+
+  .phases { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pill { flex: 1 1 90px; text-align: center; border-radius: 10px; padding: 7px 8px; font-size: .8rem; font-weight: 700;
+    background: var(--same-bg); color: var(--muted); border: 2px solid transparent; }
+  .pill small { display: block; font-weight: 500; font-size: .7rem; }
+  .pill.on { background: var(--accent); color: var(--ink); border-color: #d9a91f; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .wide { grid-column: 1 / -1; }
+
+  pre.code { margin: 0; font-size: .8rem; line-height: 1.55; overflow-x: auto; }
+  pre.code span { display: block; padding: 0 6px; border-radius: 4px; white-space: pre; min-height: 1.55em; }
+  pre.code span.hl { background: #fff1b8; font-weight: 700; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--kept-bg); border: 1px solid rgba(0,0,0,.12); border-radius: 8px; padding: 3px 9px; font-size: .78rem; font-weight: 650; animation: pop .35s ease; }
+  .chip.latest { background: var(--accent); }
+  .chip.state { background: #efe8fd; }
+  .chip.gone { background: var(--gone-bg); color: var(--gone); text-decoration: line-through; }
+  .empty { color: var(--muted); font-size: .78rem; font-style: italic; }
+  @keyframes pop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .trees { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .trees { grid-template-columns: 1fr; } }
+  .tree h3 { font-size: .74rem; margin: 0 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .row { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; padding: 3px 8px; border-radius: 6px; margin-bottom: 3px;
+    display: flex; justify-content: space-between; gap: 6px; background: var(--same-bg); color: var(--ink); animation: pop .35s ease; }
+  .row .tag { font-family: -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: .68rem; white-space: nowrap; }
+  .row.same { background: var(--same-bg); } .row.same .tag { color: var(--same); }
+  .row.changed { background: var(--changed-bg); } .row.changed .tag { color: var(--changed); }
+  .row.new { background: var(--new-bg); } .row.new .tag { color: var(--new); }
+  .row.gone { background: var(--gone-bg); } .row.gone .tag { color: var(--gone); }
+  .row.kept { background: var(--kept-bg); } .row.kept .tag { color: var(--kept); }
+  .blank { color: var(--muted); font-style: italic; font-size: .8rem; }
+
+  .screen { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; min-height: 150px; background: #fff; font-size: .88rem; }
+  .screen .line { margin-bottom: 6px; }
+  .screen input { font: inherit; padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; width: 150px; max-width: 100%; }
+  .screen .btn { display: inline-block; border: 1px solid var(--border); border-radius: 8px; padding: 2px 12px; background: #f4f4f4; }
+  .screen .flash { background: var(--accent); border-radius: 4px; padding: 0 4px; animation: pop .35s ease; }
+  .touched { margin-top: 8px; font-size: .8rem; font-weight: 700; }
+
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 90px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--new); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; background: #e9f7ef; border: 1px solid #b9e2cc; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.show { display: block; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/react/README">← React lessons</a>
+    <a href="../../../viewer.html?note=learn/react/03-rendering-and-reconciliation">Open the lesson ↗</a>
+  </div>
+  <h1>Render, compare, commit</h1>
+  <p class="sub">Press Next and watch React handle one update. Look at three things: which functions run, how the old and new elements are compared, and what really changes on the page.</p>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="predict" id="predict"></div>
+
+  <div class="phases" id="phases">
+    <div class="pill" data-p="trigger">1. Trigger<small>ask for a render</small></div>
+    <div class="pill" data-p="render">2. Render<small>call functions, compare</small></div>
+    <div class="pill" data-p="commit">3. Commit<small>change the page</small></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Your code (current line)</h2>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel">
+      <h2>Functions React has called</h2>
+      <div class="chips" id="calls"></div>
+      <h2 style="margin-top:12px">State React is holding</h2>
+      <div class="chips" id="state"></div>
+    </div>
+    <div class="panel wide">
+      <h2>Element trees: last time against now</h2>
+      <div class="trees">
+        <div class="tree"><h3>Last render</h3><div id="oldTree"></div></div>
+        <div class="tree"><h3>This render</h3><div id="newTree"></div></div>
+      </div>
+    </div>
+    <div class="panel wide">
+      <h2>The real page the user sees</h2>
+      <div class="screen" id="screen"></div>
+      <div class="touched" id="touched"></div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">← Back</button>
+    <button id="next1" class="primary">Next →</button>
+    <button id="play">▶ Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> render only calls functions and compares. Commit is the only step that changes the page. Same type at the same spot keeps its state. A different type throws it away.</p>
+</div>
+
+<script>
+// Every step lists what is true NOW. The steps were checked against real React 19.3.1 (react-dom in jsdom):
+// a click on "Add" called ProductPage, Header, CartBadge and Footer once each, and changed exactly one text node.
+// Switching Form (edit) to Form (new) kept the typed text. Form to p and back to Form gave an empty input.
+
+const SCENES = {
+  A: {
+    tab: "A. A click on Add",
+    predict: "<b>Predict first.</b> You click Add once. How many component functions run, and how many things change on the real page? Write two numbers, then step to the end.",
+    placeholder: "example: 2 and 3",
+    code: [
+      "function ProductPage() {",
+      "  const [qty, setQty] =",
+      "    useState(0);",
+      "  return (",
+      "    <div>",
+      "      <Header />",
+      "      <CartBadge qty={qty} />",
+      "      <button onClick={() =>",
+      "        setQty(qty + 1)}>Add</button>",
+      "      <Footer />",
+      "    </div>",
+      "  );",
+      "}"
+    ],
+    treeOld: qty => [
+      [0, "<div>", "same", "last time"],
+      [1, "<Header />", "same", ""],
+      [1, "<CartBadge qty=" + qty + " />", "same", "Cart: " + qty],
+      [1, "<button>", "same", ""],
+      [1, "<Footer />", "same", ""]
+    ],
+    treeNew: (qty, statuses) => [
+      [0, "<div>", statuses ? "same" : "", statuses ? "same type" : ""],
+      [1, "<Header />", statuses ? "same" : "", statuses ? "same type" : ""],
+      [1, "<CartBadge qty=" + qty + " />", statuses ? "changed" : "", statuses ? "text changed" : ""],
+      [1, "<button>", statuses ? "same" : "", statuses ? "same type" : ""],
+      [1, "<Footer />", statuses ? "same" : "", statuses ? "same type" : ""]
+    ],
+    steps: [
+      { phase: "", line: [], calls: [], state: ["qty = 0"], oldT: 0, newT: null, page: { cart: 0, flash: false }, touched: "",
+        note: "The page is on screen and shows <code>Cart: 0</code>. React keeps the elements from the last render." },
+      { phase: "trigger", line: [7, 8], calls: [], state: ["qty = 0", "waiting: setQty(1)"], oldT: 0, newT: null, page: { cart: 0, flash: false }, touched: "Page touched: 0 times",
+        note: "You click Add. Your handler calls <code>setQty(qty + 1)</code>. It does <b>not</b> change <code>qty</code> in this render. It only asks React for a new render." },
+      { phase: "trigger", line: [], calls: [], state: ["qty = 0", "render queued"], oldT: 0, newT: null, page: { cart: 0, flash: false }, touched: "Page touched: 0 times",
+        note: "<b>Trigger.</b> React puts one render of <code>ProductPage</code> in a queue. No function has run yet." },
+      { phase: "render", line: [1, 2, 3], calls: ["ProductPage"], state: ["qty = 1"], oldT: 0, newT: "pending", page: { cart: 0, flash: false }, touched: "Page touched: 0 times",
+        note: "<b>Render.</b> React calls <code>ProductPage</code>. <code>useState</code> hands back 1 this time. The function returns a new list of elements. The page still says <code>Cart: 0</code>." },
+      { phase: "render", line: [5, 6, 9], calls: ["ProductPage", "Header", "CartBadge", "Footer"], state: ["qty = 1"], oldT: 0, newT: "pending", page: { cart: 0, flash: false }, touched: "Page touched: 0 times",
+        note: "React also calls the children, in order. <code>Header</code> and <code>Footer</code> got no new props. They run anyway, because their parent ran." },
+      { phase: "render", line: [], calls: ["ProductPage", "Header", "CartBadge", "Footer"], state: ["qty = 1"], oldT: 0, newT: "compared", page: { cart: 0, flash: false }, touched: "Page touched: 0 times",
+        note: "<b>Compare.</b> React lines up old and new elements spot by spot. Every spot has the same type, so nothing is thrown away. Only the text in <code>CartBadge</code> is different. That is one change." },
+      { phase: "commit", line: [], calls: ["ProductPage", "Header", "CartBadge", "Footer"], state: ["qty = 1"], oldT: 0, newT: "compared", page: { cart: 1, flash: true }, touched: "Page touched: 1 change (one text)",
+        note: "<b>Commit.</b> React changes that one text. Nothing else on the page is touched." },
+      { phase: "commit", line: [], calls: ["ProductPage", "Header", "CartBadge", "Footer"], state: ["qty = 1"], oldT: 0, newT: "compared", page: { cart: 1, flash: false }, touched: "Page touched: 1 change (one text)", finish: true,
+        note: "Done. Four functions ran. One thing on the page changed. Running many functions and changing little is normal in React." }
+    ],
+    answer: "<b>Answer:</b> <b>4</b> functions run (ProductPage, Header, CartBadge, Footer) and <b>1</b> thing changes on the page (one text). In development with Strict Mode, React calls each function twice to catch mistakes. That is only a check, and it does not happen in production."
+  },
+  B: {
+    tab: "B. Same type or a new type",
+    predict: "<b>Predict first.</b> You typed <code>Sneakers</code> in the form. You switch from edit to new. Is the text still there? Then you go to Read only and back to new. Is it there now? Write two words (yes or no).",
+    placeholder: "example: no, yes",
+    code: [
+      "function Page() {",
+      "  const [view, setView] =",
+      "    useState(\"edit\");",
+      "  // buttons call setView(...)",
+      "  if (view === \"edit\")",
+      "    return <Form mode=\"edit\" />;",
+      "  if (view === \"new\")",
+      "    return <Form mode=\"new\" />;",
+      "  return <p>Read only</p>;",
+      "}",
+      "",
+      "function Form({ mode }) {",
+      "  const [name, setName] =",
+      "    useState(\"\");",
+      "  // shows mode and an input",
+      "}"
+    ],
+    steps: [
+      { phase: "", line: [], calls: [], state: ["Page: view = edit", "Form: name = Sneakers"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<Form mode=edit />", "same", "state kept here"]], newT: null,
+        page: { kind: "form", mode: "edit", name: "Sneakers" }, touched: "",
+        note: "The page shows the <b>edit</b> form. You typed <code>Sneakers</code>. That text is the state of <code>Form</code>. React holds it for the spot where <code>Form</code> sits." },
+      { phase: "render", line: [6, 7], calls: ["Page"], state: ["Page: view = new", "Form: name = Sneakers"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<Form mode=edit />", "same", "state kept here"]],
+        newT: [[0, "<Page>", "", ""], [1, "<Form mode=new />", "", ""]],
+        page: { kind: "form", mode: "edit", name: "Sneakers" }, touched: "Page touched: 0 times",
+        note: "You press <b>Switch to new</b>. That is a trigger. React calls <code>Page</code>. It now returns <code>&lt;Form mode=\"new\" /&gt;</code>." },
+      { phase: "render", line: [11, 12, 13], calls: ["Page", "Form"], state: ["Page: view = new", "Form: name = Sneakers"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<Form mode=edit />", "same", "state kept here"]],
+        newT: [[0, "<Page>", "same", "same type"], [1, "<Form mode=new />", "kept", "same type, same spot"]],
+        page: { kind: "form", mode: "edit", name: "Sneakers" }, touched: "Page touched: 0 times",
+        note: "<b>Compare.</b> Spot 1 held a <code>Form</code> and now holds a <code>Form</code>. Same type, same spot. React keeps it and its state. Only the prop <code>mode</code> changed." },
+      { phase: "commit", line: [], calls: ["Page", "Form"], state: ["Page: view = new", "Form: name = Sneakers"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<Form mode=edit />", "same", ""]],
+        newT: [[0, "<Page>", "same", ""], [1, "<Form mode=new />", "kept", "state kept"]],
+        page: { kind: "form", mode: "new", name: "Sneakers", flash: true }, touched: "Page touched: 1 change (the label)",
+        note: "<b>Commit.</b> Only the label changes. The input still says <code>Sneakers</code>, on the <b>new</b> form. This surprises people. The key card in the lesson shows the fix." },
+      { phase: "render", line: [8], calls: ["Page"], state: ["Page: view = ro", "Form: name = Sneakers"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<Form mode=new />", "same", "state kept here"]],
+        newT: [[0, "<Page>", "", ""], [1, "<p>Read only</p>", "", ""]],
+        page: { kind: "form", mode: "new", name: "Sneakers" }, touched: "Page touched: 0 times",
+        note: "You press <b>Read only</b>. React calls <code>Page</code>. This time it returns a <code>&lt;p&gt;</code>, not a <code>Form</code>." },
+      { phase: "render", line: [], calls: ["Page"], state: ["Page: view = ro", "Form: thrown away"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<Form mode=new />", "gone", "thrown away"]],
+        newT: [[0, "<Page>", "same", "same type"], [1, "<p>Read only</p>", "new", "new element"]],
+        page: { kind: "form", mode: "new", name: "Sneakers" }, touched: "Page touched: 0 times",
+        note: "<b>Compare.</b> Spot 1 held a <code>Form</code> and now holds a <code>p</code>. Different type. React throws the old <code>Form</code> away, and its state with it. It builds a new <code>p</code>." },
+      { phase: "commit", line: [], calls: ["Page"], state: ["Page: view = ro", "Form: gone"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<Form mode=new />", "gone", "removed"]],
+        newT: [[0, "<Page>", "same", ""], [1, "<p>Read only</p>", "new", "added"]],
+        page: { kind: "ro" }, touched: "Page touched: the form was removed, a paragraph was added",
+        note: "<b>Commit.</b> React removes the form from the page and adds the paragraph. The <code>Sneakers</code> text is gone for good." },
+      { phase: "commit", line: [11, 12, 13], calls: ["Page", "Form"], state: ["Page: view = new", "Form: name = (empty)"],
+        oldT: [[0, "<Page>", "same", ""], [1, "<p>Read only</p>", "gone", "thrown away"]],
+        newT: [[0, "<Page>", "same", ""], [1, "<Form mode=new />", "new", "brand new Form"]],
+        page: { kind: "form", mode: "new", name: "", flash: true }, touched: "Page touched: a new form was added", finish: true,
+        note: "You press <b>Switch to new</b> again. Spot 1 held a <code>p</code> and now holds a <code>Form</code>. Different type, so React builds a brand new <code>Form</code>. Its state starts empty." }
+    ],
+    answer: "<b>Answer:</b> <b>yes, no</b>. Form to Form is the same type at the same spot, so the text stayed. Form to p threw the state away, and the new Form started empty. Giving each form a different <code>key</code> is how you ask for a fresh start on purpose (see the key card)."
+  }
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+let scene = "A", i = 0, timer = null;
+
+function treeHtml(rows) {
+  if (!rows) return '<div class="blank">Not built yet.</div>';
+  return rows.map(r => {
+    const pad = "&nbsp;&nbsp;".repeat(r[0]);
+    const cls = r[2] ? " " + r[2] : "";
+    const tag = r[3] ? '<span class="tag">' + esc(r[3]) + "</span>" : "";
+    return '<div class="row' + cls + '"><span>' + pad + esc(r[1]) + "</span>" + tag + "</div>";
+  }).join("");
+}
+function chips(id, list, cls, latestLast) {
+  $(id).innerHTML = list.length
+    ? list.map((t, k) => '<span class="chip ' + (cls || "") + (latestLast && k === list.length - 1 ? " latest" : "") + (/gone|thrown/.test(t) ? " gone" : "") + '">' + esc(t) + "</span>").join("")
+    : '<span class="empty">none yet</span>';
+}
+function pageHtml(p) {
+  if (scene === "A") {
+    return '<div class="line"><b>Shop</b></div>' +
+      '<div class="line"><span class="' + (p.flash ? "flash" : "") + '">Cart: ' + p.cart + "</span></div>" +
+      '<div class="line"><span class="btn">Add</span></div>' +
+      '<div class="line" style="color:#6b7a86">Free delivery</div>';
+  }
+  if (p.kind === "ro") return '<div class="line">Read only</div>';
+  return '<div class="line"><span class="' + (p.flash ? "flash" : "") + '">Product form (' + p.mode + ")</span></div>" +
+    '<div class="line">Name: <input value="' + esc(p.name) + '" readonly></div>';
+}
+function render() {
+  const S = SCENES[scene], s = S.steps[i];
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.s === scene));
+  document.querySelectorAll("#phases .pill").forEach(p => p.classList.toggle("on", p.dataset.p === s.phase));
+  $("code").innerHTML = S.code.map((l, k) => '<span class="' + (s.line.includes(k) ? "hl" : "") + '">' + (esc(l) || " ") + "</span>").join("");
+  chips("calls", s.calls, "", true);
+  chips("state", s.state, "state", false);
+
+  let oldRows, newRows;
+  if (scene === "A") {
+    oldRows = S.treeOld(0);
+    newRows = s.newT === null ? null : S.treeNew(1, s.newT === "compared");
+    if (s.newT === "pending") newRows = S.treeNew(1, false);
+  } else { oldRows = s.oldT; newRows = s.newT; }
+  $("oldTree").innerHTML = treeHtml(oldRows);
+  $("newTree").innerHTML = treeHtml(newRows);
+
+  $("screen").innerHTML = pageHtml(s.page);
+  $("touched").textContent = s.touched;
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + S.steps.length;
+  $("bar").style.width = ((i + 1) / S.steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === S.steps.length - 1;
+  const r = $("result");
+  if (s.finish) {
+    const g = ($("guess") && $("guess").value.trim()) || "";
+    r.className = "result show";
+    r.innerHTML = S.answer + (g ? " You wrote: <i>" + esc(g) + "</i>." : "");
+  } else r.className = "result";
+}
+function setScene(k) {
+  stop(); scene = k; i = 0;
+  const S = SCENES[k];
+  $("predict").innerHTML = S.predict + '<br><input id="guess" placeholder="' + esc(S.placeholder) + '" autocomplete="off">';
+  render();
+}
+function go(d) { i = Math.max(0, Math.min(SCENES[scene].steps.length - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("tabs").innerHTML = Object.keys(SCENES).map(k => '<button data-s="' + k + '">' + esc(SCENES[k].tab) + "</button>").join("");
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) setScene(b.dataset.s); };
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= SCENES[scene].steps.length - 1) return stop(); go(1); }, 2200);
+};
+setScene("A");
+</script>
+</body>
+</html>

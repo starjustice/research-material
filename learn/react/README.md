@@ -35,10 +35,10 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
-| 01 | Components and JSX `01-components-and-jsx.md` | what JSX compiles to, components as functions | planned |
-| 02 | Props and state `02-props-and-state.md` | data down, events up, when state lives where | planned |
-| 03 | Rendering and reconciliation `03-rendering-and-reconciliation.md` | what a render is, the virtual DOM diff, why keys matter | planned |
-| 04 | Lists and keys `04-lists-and-keys.md` | what goes wrong with index keys | planned |
+| 01 | [Components and JSX](01-components-and-jsx.md) | what JSX compiles to, components as functions | ready |
+| 02 | [Props and state](02-props-and-state.md) | data down, events up, when state lives where | ready |
+| 03 | [Rendering and reconciliation](03-rendering-and-reconciliation.md) | what a render is, the virtual DOM diff, why keys matter | ready |
+| 04 | [Lists and keys](04-lists-and-keys.md) | what goes wrong with index keys | ready |
 
 ### Hooks
 
@@ -91,11 +91,19 @@ Open in the browser. Everything visible on one page.
 
 Press Next and watch it move.
 
+- [JSX to elements to screen](visuals/01-jsx-to-elements.html) - what a tag becomes and when your function runs (lesson 01)
+- [Data down, events up](visuals/02-data-down-events-up.html) - props, callbacks and lifting state (lesson 02)
+- [Render and diff](visuals/03-render-and-diff.html) - trigger, render, commit, and what React keeps (lesson 03)
+- [The index key bug](visuals/04-index-key-bug.html) - typed text sticks to the wrong row (lesson 04)
 - [Server side, client side and the mix](visuals/19-server-vs-client.html) - the same page built three ways
 - [Next.js request journey](visuals/14-request-journey.html) - one visit: shell, streaming, hydration
 
 ## Practice
 
+- [Tiny JSX to string (lesson 01)](practice/01-jsx-to-elements.js) - run `node --test learn/react/practice/01-jsx-to-elements.test.js`
+- [Props and state model (lesson 02)](practice/02-props-and-state.js) - run `node --test learn/react/practice/02-props-and-state.test.js`
+- [Tiny diff (lesson 03)](practice/03-tiny-diff.js) - run `node --test learn/react/practice/03-tiny-diff.test.js`
+- [Match rows by key (lesson 04)](practice/04-match-by-key.js) - run `node --test learn/react/practice/04-match-by-key.test.js`
 - [Two ways to build a page (lesson 19)](practice/19-two-ways.js) - run `node --test learn/react/practice/19-two-ways.test.js`
 - [Tiny cache with tags (lesson 17)](practice/17-tiny-cache.js) - run `node --test learn/react/practice/17-tiny-cache.test.js`
 
