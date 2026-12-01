@@ -55,7 +55,9 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 - [From TypeScript to JavaScript](visuals/01-from-ts-to-js.html) - lesson 01: check the types, erase them, run the code, and see why bad data still crashes.
 - [Narrowing step by step](visuals/04-narrowing-steps.html) - lesson 04: watch the compiler's belief about a variable get smaller after each check.
 
-## Coding workbook
+## Guides already here
+
+Longer material for hands-on practice and revision.
 
 - [TypeScript coding workbook](typescript-coding-workbook.md) - 16 coding tasks in 4 levels (shapes, narrowing, generics, utility types and API data). You write the code, tests run it and the real `tsc` checks your types. Hints and answers are hidden.
 
