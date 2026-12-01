@@ -62,12 +62,16 @@ A design answer is not a perfect drawing. It is: **ask what is needed, do a smal
 
 ## The 6 questions most likely to come up
 
-1. "Walk me through how you approach a design question." (01)
-2. "The API is slow. Bigger server or more servers?" Then load balancer, cache, queue. (02, 03, 04, 06)
-3. "What can go wrong with a cache?" Stale data, stampede, delete after write. (04)
-4. "A payment request timed out and the client retried. How do you charge once?" (13)
-5. "Design a rate limiter / URL shortener / chat / checkout." (08, 09, 10, 12)
-6. "Why did you choose this database or tool? What did it cost?" (15)
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "Walk me through how you approach a design question." (01) | Four steps, said out loud: requirements, a small estimate, the simple drawing, then deep dives on what each choice costs. Do not jump to boxes before you know what is needed. If you freeze, go back one step. Never say "the best". Say what you gave up. |
+| 2 | "The API is slow. Bigger server or more servers?" Then load balancer, cache, queue. (02, 03, 04, 06) | A bigger server is simple, but it has a limit and one point of failure. More servers only work when the servers are stateless (they keep no user data in their own memory). Put a load balancer in front: it picks a server per request and skips dead ones. Then cache repeated reads, and move slow work to a queue with a worker. |
+| 3 | "What can go wrong with a cache?" (04) | A cache is a fast copy, and a copy can go old (stale data). On a write, change the database first, then delete the cache key, and keep a TTL as a limit. A stampede is many misses at once: let the first miss refill the cache and make the others wait. |
+| 4 | "A payment request timed out and the client retried. How do you charge once?" (13) | A timeout means "I do not know", so the retry must be safe to repeat. The client sends an idempotency key, and a unique rule in the database picks the winner. Insert first and let the unique rule refuse the second one. Never "check if it exists, then insert". The payment company confirms with a webhook. |
+| 5 | "Design a rate limiter / URL shortener / chat / checkout." (08, 09, 10, 12) | Use the same four steps each time, then the one idea of that design. Rate limiter: token bucket, with the count in one shared Redis, changed in one step. URL shortener: a short code is a key in a table, reads are about 100 times the writes so cache them, and a counter never repeats a code. Chat: one open line per phone plus a map in Redis, save first, then ack, then deliver. Checkout: hold the stock in one step, let the payment company say "paid" through a webhook, and run undo steps on failure. |
+| 6 | "Why did you choose this database or tool? What did it cost?" (15) | Say five things: the limits you had, what you compared, what you picked, what it cost, and what would change your mind. Never say "the best". A choice with no cost sounds shallow. |
 
 ## If you have limited time
 

@@ -78,14 +78,18 @@ For the full frontend design round, see [system design lesson 31](../system-desi
 
 ## The 8 questions most likely to come up
 
-1. "Explain the event loop. What does this print?" (1.3)
-2. "What is a closure? What is the stale closure bug?" (1.2, 2.4)
-3. "How does React decide what to re-render? Why do keys matter?" (2.2, 2.3)
-4. "When would you use `useMemo`? What does the compiler change?" (2.10)
-5. "Redux, Context or Zustand?" Start with "is it server state?". (3.7)
-6. "Server Components: what do they give you and what do they cost?" (2.11, [lesson 16](16-server-and-client-components.md))
-7. "How does caching work in Next.js 16? How do you refresh after a change?" ([lesson 17](17-nextjs-caching-and-revalidation.md))
-8. "What are Server Actions and what are the security risks?" ([lesson 18](18-server-actions.md))
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "Explain the event loop. What does this print?" (1.3) | One task runs, then all microtasks (promises) drain, then the browser may paint. So the order is: sync code, microtasks, then timers. A long task (over 50 ms) blocks paint and hurts INP. |
+| 2 | "What is a closure? What is the stale closure bug?" (1.2, 2.4) | A hook closes over the values of one render. An effect with missing dependencies keeps reading the old values. Fix it with the right dependency list, or with `setCount(c => c + 1)`. The [JavaScript closures lesson](../javascript/05-closures.md) shows the picture. |
+| 3 | "How does React decide what to re-render? Why do keys matter?" (2.2, 2.3, lessons 03 and 04) | A component runs again when its own state changes or its parent runs. Same props does not stop it. A render only calls your function. Then React compares the old and new elements, and commit changes only what is different. Keys are identity, like name tags, not seat numbers. With an index as the key, delete a row and the typed text lands on the wrong row. |
+| 4 | "When would you use `useMemo`? What does the compiler change?" (2.10) | Measure first. Memoizing costs memory and comparisons. The React Compiler 1.0 (Oct 2025) now does it at build time. One unstable prop (a new object or function each render) defeats `memo`. |
+| 5 | "Redux, Context or Zustand?" Start with "is it server state?". (3.7) | Split server state from client state first. Server state goes to React Query or SWR. Small client state goes to Zustand or Context. Context re-renders every consumer, so keep it small. Redux is not the default any more. |
+| 6 | "Server Components: what do they give you and what do they cost?" (2.11, lesson 16) | They run only on the server, can read the database directly, and send their result with zero JavaScript. `"use client"` marks the entry to the browser side, so keep it at the leaves. The cost is more complexity, and being tied to a framework. Props across the boundary must be serializable. |
+| 7 | "How does caching work in Next.js 16? How do you refresh after a change?" (lesson 17) | Nothing is cached unless you write `use cache`. The arguments are the key. `cacheLife` sets how fresh it stays, and `cacheTag` names the data. After a change, `updateTag` (Server Actions only) makes the next read wait for fresh data. `revalidateTag(tag, 'max')` serves old data first and refreshes in the background. |
+| 8 | "What are Server Actions and what are the security risks?" (lesson 18) | A function marked `'use server'`, called by a POST. It is a public endpoint, so anyone can call it. Check the session, the owner and the input inside every action. Hiding the button is not security, and never take the user id from the form. |
 
 ## Practice
 

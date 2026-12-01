@@ -54,11 +54,15 @@ This page is a short map of the 27 database lessons. It tells you which ones to 
 
 ## The 5 questions most likely to come up
 
-1. "A query is slow. What do you do?" Run EXPLAIN ANALYZE, find the costly node, check for a missing or wrong index, check stats. (11, 9, 10)
-2. "How does an index work, and why not index everything?" (9, 26)
-3. "What are the isolation levels? What is a lost update?" (14)
-4. "Our GraphQL list page is slow but every query is fast." That is N+1. (12)
-5. "OFFSET is slow on a big table. What now?" Keyset pagination. (17)
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "A query is slow. What do you do?" (11, 9, 10) | Run `EXPLAIN ANALYZE` and read the plan from the inside out. Find the node that throws away many rows or takes most of the time. Check for a missing or wrong index (equal columns first, then the sort or range column). Compare guessed rows with actual rows: a big gap means old stats, so run `ANALYZE`. Fix one thing, then measure again. |
+| 2 | "How does an index work, and why not index everything?" (9, 26) | An index is a sorted list of one column with the address of each row. It turns "read the whole table" into "read a few pages", and it also helps `ORDER BY` and ranges. It is not free: every index is written on every `INSERT`, and it takes space. Postgres skips an index when most rows match. Index only what your queries use. |
+| 3 | "What are the isolation levels? What is a lost update?" (14) | Postgres has three real levels: `READ COMMITTED` (the default), `REPEATABLE READ` and `SERIALIZABLE`. A lost update is read, compute in code, write back: two users overwrite each other. Fix it with `UPDATE ... SET n = n + 1` or a lock (`FOR UPDATE`). Write skew only stops with `SERIALIZABLE`, so be ready to retry. |
+| 4 | "Our GraphQL list page is slow but every query is fast." (12) | That is N+1. Count the trips to the database, not the speed of one query. Fix: one query for the list, one query for all the children, then group them in code (DataLoader). Make the DataLoader once per request, because a shared one can leak data between users. |
+| 5 | "OFFSET is slow on a big table. What now?" (17) | `OFFSET` reads and throws away every skipped row, so later pages get slower. Use keyset pagination instead: "give me the rows after this one". The sort must be unique, so add the primary key as the last sort column. |
 
 ## Practice from the lessons
 

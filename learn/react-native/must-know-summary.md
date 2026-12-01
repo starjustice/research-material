@@ -42,12 +42,16 @@ This page is a short map of what interviewers ask about React Native. You worked
 
 ## The 6 questions most likely to come up
 
-1. "Explain the React Native bridge vs the New Architecture." (guide, key concepts)
-2. "FlatList or ScrollView? What props matter?" 
-3. "Expo or bare React Native?"
-4. "How does an OTA update work, and what are its limits?"
-5. "How would you debug jank in a production app?"
-6. "How does navigation and deep linking work with no URL?"
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "Explain the React Native bridge vs the New Architecture." (lesson 01, 05) | The old bridge passed messages between JavaScript and native code, asynchronously. The New Architecture replaces it with JSI (JavaScript talks to native directly), Fabric (the new renderer) and TurboModules (native modules). React Native 0.82 (Oct 2025) removed the old bridge, so there is only one architecture now. Do not describe the old bridge as the current way. |
+| 2 | "FlatList or ScrollView? What props matter?" (lesson 04) | `ScrollView` renders everything at once, so use it for short content. `FlatList` renders only what is near the screen. FlashList is faster for big lists. Set `keyExtractor`, avoid inline functions in `renderItem`, and use `getItemLayout` when the heights are fixed. |
+| 3 | "Expo or bare React Native?" (lesson 07) | Expo gives speed and tooling (EAS builds, updates). Bare gives full native control. With `prebuild` the gap is small now, because Expo can make the native folders for you. Say what your project used and why. |
+| 4 | "How does an OTA update work, and what are its limits?" (lesson 08) | JavaScript and assets can ship over the air without store review. Native code cannot, ever. An update only goes to builds with the same `runtimeVersion`. The risk is that it skips the review gate, so you need a way to roll back. Store builds take days, an OTA update takes minutes. |
+| 5 | "How would you debug jank in a production app?" (lesson 10) | Use React Native DevTools (Flipper is dead). Look for three things: list re-renders, big JavaScript work that blocks the thread, and large images. For animations, use the native driver or Reanimated, so they run off the JavaScript thread. |
+| 6 | "How does navigation and deep linking work with no URL?" (lesson 03) | There is no browser URL, so screens are registered by name. A deep link maps a link pattern to a screen. React Navigation is low level and works in bare. Expo Router is file based and sits on top of it. |
 
 ## Honest notes
 

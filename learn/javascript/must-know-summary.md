@@ -32,12 +32,16 @@ This page is a short map of the 11 JavaScript lessons. JavaScript fundamentals a
 
 ## The 6 questions most likely to come up
 
-1. "What does this code print?" with `setTimeout` and promises. (11)
-2. "What is a closure? Give an example and a use." (05)
-3. "`var`, `let`, `const`, and hoisting." (01)
-4. "How does `this` work? What do call, apply and bind do?" (06)
-5. "Shallow vs deep copy. Why did my React state not update?" (03)
-6. "Write `map`, `filter` or `reduce` yourself." (09)
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "What does this code print?" with `setTimeout` and promises. (11) | Go in order. Sync code runs first. Then all microtasks (promise callbacks) run. Then one task (a timer) runs, and after each task the microtasks drain again. A timer of 0 ms means "at least 0 ms", not "now". Say out loud what each queue holds at each step. |
+| 2 | "What is a closure? Give an example and a use." (05) | A function carries a link to the box (scope) where it was made. The box stays alive as long as something points at it. Example: `makeCounter()` returns a function that keeps its own `count`, and two counters do not share it. Use it for private state and callbacks. In React, the same idea causes the stale closure bug. |
+| 3 | "`var`, `let`, `const`, and hoisting." (01) | Before line 1 runs, JavaScript makes a slot for every name. A `var` slot starts as `undefined`. A `let` or `const` slot is locked until its line, and reading it early throws a `ReferenceError`. Your code does not move. `const` locks the name, not the inside of an object. Use `const` by default, and `let` when the value must change. |
+| 4 | "How does `this` work? What do call, apply and bind do?" (06) | `this` is decided by how the function is called, not where it is written. An arrow function takes `this` from where it was made. `call` runs the function now with a chosen `this` and arguments with commas. `apply` is the same with an array. `bind` gives back a new function to run later. Copy a method out of its object and the dot stays behind, so `this` is lost. |
+| 5 | "Shallow vs deep copy. Why did my React state not update?" (03) | `=` copies what is in the slot. For an object, that is an arrow to the same object. Spread makes a shallow copy: nested objects are still shared. Use `structuredClone` for a deep copy. React compares by reference, so if you change state in place, it is still the same arrow and React sees no change. Make a new object instead. |
+| 6 | "Write `map`, `filter` or `reduce` yourself." (09) | Loop over the array. `map` pushes `fn(item, index)` into a new array. `filter` pushes the item only when `fn` returns true. `reduce` starts with the start value, then sets `acc = fn(acc, item)` for each item and returns `acc`. Always give `reduce` a start value, and do not change the original array. |
 
 ## The pattern behind every answer
 

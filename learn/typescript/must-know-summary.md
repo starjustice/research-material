@@ -39,11 +39,15 @@ This page is a short map of what interviewers ask about TypeScript. You use it e
 
 ## The questions most likely to come up
 
-1. "Do types exist at run time? How do you validate an API response?"
-2. "`type` or `interface`? What is the difference?"
-3. "What is a discriminated union, and how do you make a `switch` exhaustive?"
-4. "`any` vs `unknown`?"
-5. "What does strict mode do?"
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "Do types exist at run time? How do you validate an API response?" (lesson 01) | No. The compiler checks types before the code runs, then removes them, so the running program is plain JavaScript. `JSON.parse` returns whatever was in the text, and `as User` checks nothing. Check data once, where it comes in (`fetch`, JSON, storage, a form), with a type guard or a schema. After that check, the type is true. |
+| 2 | "`type` or `interface`? What is the difference?" (lesson 03) | Both describe object shapes and both vanish at run time. Only `type` can name a union, a tuple or a mapped type. Only `interface` merges when you declare it twice. Most of the time, pick one rule for the team. Also know that `extends` shows a clash at the declaration, while `&` hides it and turns the field into `never`. |
+| 3 | "What is a discriminated union, and how do you make a `switch` exhaustive?" (lesson 04) | A union where every member has a field (like `kind`) with one exact word. A `switch` on that field narrows each case. Put `assertNever(x)` in the default branch. `x` is only of type `never` if you handled every case, so a new kind becomes a compile error. |
+| 4 | "`any` vs `unknown`?" (lesson 02, 07) | `any` switches checking off, so a wrong call compiles and crashes later. `unknown` accepts any value, but you must narrow it (`typeof`, `in`, a type guard) before you use it. Prefer `unknown`. Lesson 07 is still planned. |
+| 5 | "What does strict mode do?" (lesson 02) | It turns on a group of stricter checks, such as no implicit `any` and strict null checks. It is on by default since TypeScript 6.0. The big effect: `undefined` and `null` become types you must handle, so the compiler catches "cannot read property of undefined" before it runs. |
 
 ## Honest notes
 

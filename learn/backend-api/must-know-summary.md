@@ -48,13 +48,17 @@ This page is a short map of the 21 backend and API lessons. It tells you which o
 
 ## The 7 questions most likely to come up
 
-1. "What happens when a request hits your Express app? How do you handle errors in one place?" (03, 10)
-2. "Sessions or JWT? Why access and refresh tokens?" (06, 07)
-3. "What is the N+1 problem and how do you fix it?" (05)
-4. "How do you stop a user from reading another user's data?" (08)
-5. "How do you store passwords?" (09)
-6. "A webhook arrives twice. What happens?" (13)
-7. "Can you hide an API call from the browser? How do you protect a secret key?" (21)
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "What happens when a request hits your Express app? How do you handle errors in one place?" (03, 10) | The request walks down the line of middleware in the order you added it. Each function calls `next()` or sends the answer. Put one error middleware (four parameters) last, so every error lands in one place. Send the client a short message and keep the details in your logs. |
+| 2 | "Sessions or JWT? Why access and refresh tokens?" (06, 07) | A session keeps the facts on the server and gives the browser a ticket number. A JWT carries the facts in the token, and it is signed, not locked. If sessions are enough, they are simpler and safer. The access token is short, so a stolen one dies fast. The refresh token is long, stored as a hash in the database, works once and is rotated. |
+| 3 | "What is the N+1 problem and how do you fix it?" (05) | One query for the list, then one more query for every item. With 100 items that is 101 trips. DataLoader collects the ids and runs one query for all of them. Make a new DataLoader for every request and never share one. |
+| 4 | "How do you stop a user from reading another user's data?" (08) | Ask three questions in order: who are you, which role, which row. Deny by default. Put the owner in the database query itself, and check on every request on the server. Hiding a button is only a hint. If you skip this, a user changes the id in the URL and sees someone else's data (IDOR). |
+| 5 | "How do you store passwords?" (09) | Hash them with argon2id (then scrypt, then bcrypt for old systems). A hash is one way, uses a new random salt for each password, and is slow on purpose. Never plain text, never encryption, never SHA-256. |
+| 6 | "A webhook arrives twice. What happens?" (13) | Check the signature on the raw bytes, save the event id, answer fast and do the work later. Make the work safe to repeat: write first and let a unique rule in the database say who is first. The second copy then does nothing. |
+| 7 | "Can you hide an API call from the browser? How do you protect a secret key?" (21) | No. Anything the browser sends shows in the Network tab. Keep the key on the server and call the third party from there. Check the login and the rate limit on every request, and send only the fields that are needed. Scrambling or encrypting in the browser does not help, because the key and the code ship to the user too. |
 
 ## Practice
 

@@ -42,10 +42,14 @@ Learn this answer first. Every lesson is one step of it.
 
 ## The 4 questions most likely to come up
 
-1. "What happens when you type a URL and press Enter?" (02, 03, 04, 05, 08)
-2. "I changed a DNS record an hour ago and some users still see the old site. Why?" (02)
-3. "My React app gets a CORS error calling my API. What is going on?" (06)
-4. "Polling, SSE or WebSockets?" (07)
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "What happens when you type a URL and press Enter?" (02, 03, 04, 05, 08) | Five steps. DNS turns the name into an IP address. TCP connects with a 3 message handshake. TLS makes the connection private. HTTP sends the request (over HTTP/1.1, 2 or 3). The browser builds the page: DOM, layout, paint. Each lesson is one step of this answer. |
+| 2 | "I changed a DNS record an hour ago and some users still see the old site. Why?" (02) | Answers are cached for the TTL. Resolvers keep the old IP until the old TTL runs out, so a DNS change is only as fast as the old TTL. Before a move, lower the TTL one full old TTL ahead of time. |
+| 3 | "My React app gets a CORS error calling my API. What is going on?" (06) | An origin is scheme + host + port, and your app and your API are different origins. The browser enforces CORS, and the server only sends headers. The server did get the request and answer it. The browser just blocks your JavaScript from reading the answer. Fix it on the server by allowing the exact origin. For cookies you also need `credentials: "include"`, one exact origin (not `*`), and `Allow-Credentials: true`. |
+| 4 | "Polling, SSE or WebSockets?" (07) | Polling asks on a timer and is fine for rare news. SSE is one way, server to browser, and the browser reconnects for you. A WebSocket is two way and does not reconnect for you, so plan for that. With several servers, you need a shared place (like Redis pub/sub) to reach the right connection. |
 
 ## Practice
 

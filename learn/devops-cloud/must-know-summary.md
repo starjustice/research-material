@@ -47,12 +47,16 @@ This page is a short map of the 20 DevOps and cloud lessons that exist today. It
 
 ## The 6 questions most likely to come up
 
-1. "Container vs VM?" (01)
-2. "Your Docker build is slow and the image is huge. Fix it." (02)
-3. "Walk me through a CI/CD pipeline. How do you roll back?" (05)
-4. "How do you handle secrets?" (09)
-5. "How would you run this Next.js, Express and Postgres app on AWS?" (15, 17, 26)
-6. "How do you know the app is healthy in production?" (10, 20)
+The answer is short and is the one to say out loud first. Open the lesson in brackets when you need the full picture.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "Container vs VM?" (01) | A VM has its own kernel. A container is a normal process that shares the host's kernel. Namespaces decide what it can see, and cgroups decide how much it can use. So a container starts fast and is light, but it is not a strong security boundary. |
+| 2 | "Your Docker build is slow and the image is huge. Fix it." (02) | An image is read-only layers, and Docker re-runs from the first changed line. Copy the library list first and install, then copy the source code. Use a multi-stage build to ship only what runs, on a small base image. Deleting a file in a later line only hides it, the bytes stay in the image. |
+| 3 | "Walk me through a CI/CD pipeline. How do you roll back?" (05) | A pipeline runs the same steps on a clean machine after every push. Cheap checks go first, then build once and tag the image with the commit id, then deploy. A rollback is a deploy of an older tag. CI tests every push, delivery waits for a person, and deployment goes all the way by itself. |
+| 4 | "How do you handle secrets?" (09) | Build once, and give each place its own settings from outside the code. Never commit a real secret. A secret in an image layer or an `ARG` ships with the image. If one leaked, change it. Values that start with `NEXT_PUBLIC_` are public. |
+| 5 | "How would you run this Next.js, Express and Postgres app on AWS?" (15, 17, 26) | Split it into six small jobs: files in S3, Postgres in RDS, DNS in Route 53, a CDN (CloudFront), a load balancer, and compute (ECS, EC2 or Lambda). Only the load balancer faces the internet. The app and the database live in private subnets. Then say what you have really run (Docker, CapRover) and how you would learn the rest. |
+| 6 | "How do you know the app is healthy in production?" (10, 20) | The app prints one JSON line per event to stdout, with a level and a request id. Watch three numbers per service: rate, errors and duration. Use `rate()` on counters, and never average percentiles. Alert on what users feel, not on every small thing. |
 
 ## Practice
 
