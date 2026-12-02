@@ -9,6 +9,8 @@
 <script src="viewer-helpers.js"></script>
 <script src="quiz-helpers.js"></script>
 <script src="quiz.js"></script>
+<script src="search-helpers.js"></script>
+<script src="search.js"></script>
 <style>
   :root {
     --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86;
@@ -29,7 +31,11 @@
   }
   nav.top a { color: var(--ink); font-weight: 600; text-decoration: none; font-size: .9rem; }
   nav.top a.gh { color: var(--muted); font-weight: 500; font-size: .8rem; margin-left: auto; }
-  @media (max-width: 700px) { nav.top a.opt { display: none; } } /* on a phone the header only has room for the main links */
+  @media (max-width: 700px) { nav.top a.opt { display: none; } #searchBtn .lbl { display: none; } } /* on a phone the header only has room for the main links */
+  #searchBtn {
+    background: var(--card); border: 1px solid var(--border); color: var(--ink);
+    border-radius: 8px; padding: 5px 10px; font-size: .85rem; font-weight: 600; cursor: pointer;
+  }
   #menuBtn {
     display: none; background: var(--card); border: 1px solid var(--border); color: var(--ink);
     border-radius: 8px; padding: 5px 10px; font-size: .85rem; font-weight: 600; cursor: pointer;
@@ -159,10 +165,11 @@
 <nav class="top">
   <button id="menuBtn" type="button" aria-label="Open lesson menu">☰ Lessons</button>
   <a href="index.html">← Study Hub</a>
+  <button type="button" id="searchBtn" data-quick-search aria-label="Search all lessons and sections"><span aria-hidden="true">🔍</span><span class="lbl"> Search</span></button>
   <a href="today.html">Today</a>
   <a class="opt" href="cards.html">Flashcards</a>
   <a class="opt" href="practice.html">Practice</a>
-  <a href="progress.html">My scores</a>
+  <a class="opt" href="progress.html">My scores</a>
   <a class="gh" id="ghLink" href="#" target="_blank" rel="noopener">View on GitHub ↗</a>
 </nav>
 
@@ -189,6 +196,7 @@
     return;
   }
 
+  window.QuickSearch && QuickSearch.setCurrent("viewer.html?note=" + slug); // sections of this lesson come first in the search
   document.getElementById("ghLink").href =
     "https://github.com/starjustice/research-material/blob/main/" + slug + ".md";
 

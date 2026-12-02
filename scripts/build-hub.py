@@ -173,6 +173,7 @@ def main():
 <header>
   <h1>Study Hub</h1>
   <p>Learn the concept first, then practice saying it</p>
+  <button type="button" class="hub-search" data-quick-search>🔍 Search every lesson and section <kbd>/</kbd></button>
 </header>
 
 <h2>Start here</h2>
@@ -207,7 +208,7 @@ def main():
     for f in sorted(os.listdir(rec)) if os.path.isdir(rec) else []:
         if f.endswith(".md") and f != "README.md":
             parts.append(card(viewer(f"{rec}/{f}"), "RECORDING", "note", first_heading(f"{rec}/{f}"), "My spoken explanation and the coach feedback"))
-    parts.append('\n<footer>Built by scripts/build-hub.py from the folders.</footer>\n</body>\n</html>\n')
+    parts.append('\n<footer>Built by scripts/build-hub.py from the folders.</footer>\n<script src="search-helpers.js"></script>\n<script src="search.js"></script>\n</body>\n</html>\n')
     open("index.html", "w", encoding="utf-8").write("".join(parts))
     print("index.html rebuilt")
 

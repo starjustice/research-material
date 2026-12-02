@@ -59,7 +59,7 @@ pre.src { font: 12.5px/1.45 "SF Mono", ui-monospace, Menlo, monospace; backgroun
 <link rel="stylesheet" href="calm.css">
 </head>
 <body class="calm page-practice can-dark">
-<div class="top"><a href="index.html">← Study Hub</a><a href="today.html">Today</a><a href="cards.html">Flashcards</a><a href="practice.html">All exercises</a></div>
+<div class="top"><a href="index.html">← Study Hub</a><a href="today.html">Today</a><a href="#" data-quick-search>🔍 Search</a><a href="cards.html">Flashcards</a><a href="practice.html">All exercises</a></div>
 <main id="app"></main>
 <script>
 (async function () {
@@ -81,6 +81,7 @@ pre.src { font: 12.5px/1.45 "SF Mono", ui-monospace, Menlo, monospace; backgroun
   const entry = index.find(e => e.id === params.get("set"));
 
   // ======================================================= the list of exercises
+  let subject = params.get("subject") || "all"; // kept outside drawList, so a chip click is not undone when the list is drawn again
   function drawList() {
     document.title = "Practice in the browser";
     $app.replaceChildren();
@@ -88,7 +89,6 @@ pre.src { font: 12.5px/1.45 "SF Mono", ui-monospace, Menlo, monospace; backgroun
     $app.appendChild(el("p", "sub", "Write the code on this page and run the tests here. Nothing to install. Your code is saved in this browser."));
     if (!index.length) { $app.appendChild(el("p", "muted", "Could not load the list of exercises.")); return; }
     const store = readStore();
-    let subject = params.get("subject") || "all";
     const subjects = [];
     index.forEach(e => { if (!subjects.some(s => s.id === e.subject)) subjects.push({ id: e.subject, name: e.subjectName }); });
     if (subject !== "all" && !subjects.some(s => s.id === subject)) subject = "all";
@@ -382,5 +382,7 @@ pre.src { font: 12.5px/1.45 "SF Mono", ui-monospace, Menlo, monospace; backgroun
   if (entry) await drawExercise(entry); else drawList();
 })();
 </script>
+<script src="search-helpers.js"></script>
+<script src="search.js"></script>
 </body>
 </html>
