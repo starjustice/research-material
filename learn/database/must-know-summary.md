@@ -64,6 +64,29 @@ The answer is short and is the one to say out loud first. Open the lesson in bra
 | 4 | "Our GraphQL list page is slow but every query is fast." (12) | That is N+1. Count the trips to the database, not the speed of one query. Fix: one query for the list, one query for all the children, then group them in code (DataLoader). Make the DataLoader once per request, because a shared one can leak data between users. |
 | 5 | "OFFSET is slow on a big table. What now?" (17) | `OFFSET` reads and throws away every skipped row, so later pages get slower. Use keyset pagination instead: "give me the rows after this one". The sort must be unique, so add the primary key as the last sort column. |
 
+## More questions to practice
+
+Short questions with a short answer each. Say the answer out loud first, then check it. **Added 2026-12-02**, adapted from a study guide I liked ([source](https://claude.ai/artifact/YLAub8pjgiUqLUDjENoFFx)) and reworded in plain English. They become flashcards on the Cards page.
+
+| # | Question | Short answer |
+|---|---|---|
+| 1 | "Why not index every column?" (09, 26) | Every index slows every write and takes disk and memory. Many single-column indexes also help multi-column queries less than one good composite index. Index for the queries you really run, and drop unused ones (look at `pg_stat_user_indexes`). |
+| 2 | "Does the column order in a composite index matter?" (10) | Yes. `(user_id, created_at)` finds "orders of user 42, newest first". `(created_at, user_id)` cannot jump straight to one user. Put the equality columns first, then the range or `ORDER BY` column. |
+| 3 | "My query does not use the index. Why?" (09, 10, 11) | Common causes: a function on the column (rewrite it as a range), a leading wildcard like `LIKE '%son'`, a type mismatch, skipping the first column of a composite index, or old statistics (run `ANALYZE`). Also, on a small table or when most rows match, a full scan is simply cheaper. |
+| 4 | "Clustered or non-clustered index?" (09) | A clustered index keeps the table rows themselves in index order, so a table can have only one. In MySQL InnoDB the primary key is the clustered index. PostgreSQL keeps rows in an unordered heap, and every index points into it. |
+| 5 | "`EXPLAIN` guessed 10 rows but 500,000 came back. What does that mean?" (11) | The planner's statistics are wrong, so it may pick a bad plan. A nested loop is great for 10 rows and terrible for 500,000. Run `ANALYZE`. If that is not enough, raise the statistics target or add extended statistics. |
+| 6 | "Is a Seq Scan always bad?" (11) | No. On a small table, or when most rows match, reading in order is cheaper than jumping through an index. It is a problem when the table is big and you want only a few rows. |
+| 7 | "What is N+1 and how do you find it?" (12) | One query for a list, then one more query for each item. Find it by logging queries in development or counting queries per request in your monitoring. Fix it with eager loading, a join, or one batched `IN` query. |
+| 8 | "What is the downside of keyset pagination?" (17) | You cannot jump to "page 37". You need a stable, unique sort key (add `id` as a tie breaker) and an index that matches the sort. In return, every page costs the same, unlike `OFFSET`. |
+| 9 | "Why avoid `SELECT *`?" (01) | It sends columns you do not use, blocks index-only scans, and can break your code when columns change. Naming the columns also shows what the code depends on. |
+| 10 | "When would you denormalize?" (07) | When a read is very frequent and a join or sum is measurably too slow, like a feed or a counter. Options: a cached column updated in the same transaction, a summary table, or a materialized view. Say the cost: harder writes, and copies that can drift apart. |
+| 11 | "How do you store money?" (08) | As `NUMERIC` with a fixed scale, or as whole cents in an integer. Floats cannot hold 0.1 exactly, so sums drift. Store the currency code next to the amount. |
+| 12 | "Auto-increment IDs or UUIDs?" (06) | Auto-increment is small, fast and ordered, but guessable and hard to use across several databases. A random UUID (v4) is unique everywhere and not guessable, but it is bigger and its random order scatters inserts in the index. UUID v7 is time ordered, so it keeps most benefits and inserts in order. |
+| 13 | "Optimistic or pessimistic locking?" (15, 13) | Optimistic when conflicts are rare (editing a profile): no lock, just retry on the rare conflict. Pessimistic when conflicts are common or a retry is costly (the last seat, money): lock first with `FOR UPDATE`. |
+| 14 | "Two buyers want the last item. How do you stop a double sale?" (13, 15) | Make the check and the change one step: `UPDATE items SET stock = stock - 1 WHERE id = ? AND stock > 0`, then check how many rows changed. Or use `SELECT ... FOR UPDATE` in a transaction. Add `CHECK (stock >= 0)` as a safety net. The wrong way: read the stock in the app, then write it. |
+| 15 | "What causes a deadlock, and how do you reduce them?" (15) | A holds row 1 and wants row 2, while B holds row 2 and wants row 1. Reduce them: touch rows in the same order (by id), keep transactions short with no network calls inside, use indexes so fewer rows lock, and retry when the database reports a deadlock. |
+| 16 | "Do the SQL standard isolation levels match PostgreSQL?" (14) | Not exactly. PostgreSQL never allows dirty reads: `READ UNCOMMITTED` acts like `READ COMMITTED`. Its `REPEATABLE READ` also blocks phantoms. Higher levels mean fewer surprises but more waiting or retries. |
+
 ## Practice from the lessons
 
 - Each lesson has a quiz in `learn/database/quiz/`. Start with the ★★★ lessons.

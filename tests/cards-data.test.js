@@ -1,4 +1,4 @@
-// cards.json is built from the "questions most likely to come up" tables. If this test fails, run:  node scripts/build-cards.js
+// cards.json is built from the "questions most likely to come up" and "More questions to practice" tables. If this test fails, run:  node scripts/build-cards.js
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");

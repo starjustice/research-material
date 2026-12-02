@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Builds cards.json (the flashcards) from the "questions most likely to come up" table of every
-// learn/<subject>/must-know-summary.md. Run it after you change one of those tables:
+// Builds cards.json (the flashcards) from the "questions most likely to come up" table and the "More questions to practice"
+// table of every learn/<subject>/must-know-summary.md. Run it after you change one of those tables:
 //
 //   node scripts/build-cards.js
 //
@@ -27,16 +27,18 @@ function splitRow(line) {
   return cells;
 }
 
-// The table rows of the section whose heading ends with "questions most likely to come up".
+// The table rows of the sections "... questions most likely to come up" and "More questions to practice".
+// A page can have both: the first is the short ranked list, the second holds the extra practice questions.
+const QUESTION_HEADING = /^##\s.*(questions most likely to come up|more questions to practice)/i;
+
 function questionRows(md) {
   const lines = md.split("\n");
-  const start = lines.findIndex(l => /^##\s.*questions most likely to come up/i.test(l));
-  if (start === -1) return [];
   const rows = [];
-  for (let i = start + 1; i < lines.length; i++) {
-    if (/^##\s/.test(lines[i])) break;
-    if (!/^\|/.test(lines[i])) continue;
-    const cells = splitRow(lines[i]);
+  let inside = false;
+  for (const line of lines) {
+    if (/^##\s/.test(line)) { inside = QUESTION_HEADING.test(line); continue; }
+    if (!inside || !/^\|/.test(line)) continue;
+    const cells = splitRow(line);
     if (cells.length >= 3 && /^\d+$/.test(cells[0])) rows.push({ n: Number(cells[0]), question: cells[1], answer: cells[2] });
   }
   return rows;

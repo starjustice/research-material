@@ -193,6 +193,255 @@
   ]
  },
  {
+  "id": "1ecb03n",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Why not index every column?",
+  "answer": "Every index slows every write and takes disk and memory. Many single-column indexes also help multi-column queries less than one good composite index. Index for the queries you really run, and drop unused ones (look at `pg_stat_user_indexes`).",
+  "lessons": [
+   {
+    "n": "09",
+    "title": "Indexes and B-trees",
+    "href": "viewer.html?note=learn/database/09-indexes-and-b-trees"
+   },
+   {
+    "n": "26",
+    "title": "What an index costs, and when Postgres ignores it",
+    "href": "viewer.html?note=learn/database/26-what-an-index-costs"
+   }
+  ]
+ },
+ {
+  "id": "1trn4un",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Does the column order in a composite index matter?",
+  "answer": "Yes. `(user_id, created_at)` finds \"orders of user 42, newest first\". `(created_at, user_id)` cannot jump straight to one user. Put the equality columns first, then the range or `ORDER BY` column.",
+  "lessons": [
+   {
+    "n": "10",
+    "title": "Composite, partial and covering indexes",
+    "href": "viewer.html?note=learn/database/10-composite-partial-and-covering-indexes"
+   }
+  ]
+ },
+ {
+  "id": "batekf",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "My query does not use the index. Why?",
+  "answer": "Common causes: a function on the column (rewrite it as a range), a leading wildcard like `LIKE '%son'`, a type mismatch, skipping the first column of a composite index, or old statistics (run `ANALYZE`). Also, on a small table or when most rows match, a full scan is simply cheaper.",
+  "lessons": [
+   {
+    "n": "09",
+    "title": "Indexes and B-trees",
+    "href": "viewer.html?note=learn/database/09-indexes-and-b-trees"
+   },
+   {
+    "n": "10",
+    "title": "Composite, partial and covering indexes",
+    "href": "viewer.html?note=learn/database/10-composite-partial-and-covering-indexes"
+   },
+   {
+    "n": "11",
+    "title": "Reading EXPLAIN",
+    "href": "viewer.html?note=learn/database/11-reading-explain"
+   }
+  ]
+ },
+ {
+  "id": "1v3ci9w",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Clustered or non-clustered index?",
+  "answer": "A clustered index keeps the table rows themselves in index order, so a table can have only one. In MySQL InnoDB the primary key is the clustered index. PostgreSQL keeps rows in an unordered heap, and every index points into it.",
+  "lessons": [
+   {
+    "n": "09",
+    "title": "Indexes and B-trees",
+    "href": "viewer.html?note=learn/database/09-indexes-and-b-trees"
+   }
+  ]
+ },
+ {
+  "id": "jpux68",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "`EXPLAIN` guessed 10 rows but 500,000 came back. What does that mean?",
+  "answer": "The planner's statistics are wrong, so it may pick a bad plan. A nested loop is great for 10 rows and terrible for 500,000. Run `ANALYZE`. If that is not enough, raise the statistics target or add extended statistics.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "Reading EXPLAIN",
+    "href": "viewer.html?note=learn/database/11-reading-explain"
+   }
+  ]
+ },
+ {
+  "id": "62xwk0",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Is a Seq Scan always bad?",
+  "answer": "No. On a small table, or when most rows match, reading in order is cheaper than jumping through an index. It is a problem when the table is big and you want only a few rows.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "Reading EXPLAIN",
+    "href": "viewer.html?note=learn/database/11-reading-explain"
+   }
+  ]
+ },
+ {
+  "id": "s2ai3u",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "What is N+1 and how do you find it?",
+  "answer": "One query for a list, then one more query for each item. Find it by logging queries in development or counting queries per request in your monitoring. Fix it with eager loading, a join, or one batched `IN` query.",
+  "lessons": [
+   {
+    "n": "12",
+    "title": "N+1 queries and ORMs",
+    "href": "viewer.html?note=learn/database/12-n-plus-1-queries-and-orms"
+   }
+  ]
+ },
+ {
+  "id": "7g0qad",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "What is the downside of keyset pagination?",
+  "answer": "You cannot jump to \"page 37\". You need a stable, unique sort key (add `id` as a tie breaker) and an index that matches the sort. In return, every page costs the same, unlike `OFFSET`.",
+  "lessons": [
+   {
+    "n": "17",
+    "title": "Pagination",
+    "href": "viewer.html?note=learn/database/17-pagination"
+   }
+  ]
+ },
+ {
+  "id": "1c0t9ys",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Why avoid `SELECT *`?",
+  "answer": "It sends columns you do not use, blocks index-only scans, and can break your code when columns change. Naming the columns also shows what the code depends on.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "SQL basics and the order a query runs",
+    "href": "viewer.html?note=learn/database/01-sql-basics-and-query-order"
+   }
+  ]
+ },
+ {
+  "id": "vhmynn",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "When would you denormalize?",
+  "answer": "When a read is very frequent and a join or sum is measurably too slow, like a feed or a counter. Options: a cached column updated in the same transaction, a summary table, or a materialized view. Say the cost: harder writes, and copies that can drift apart.",
+  "lessons": [
+   {
+    "n": "07",
+    "title": "Normalization",
+    "href": "viewer.html?note=learn/database/07-normalization"
+   }
+  ]
+ },
+ {
+  "id": "cu70ky",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "How do you store money?",
+  "answer": "As `NUMERIC` with a fixed scale, or as whole cents in an integer. Floats cannot hold 0.1 exactly, so sums drift. Store the currency code next to the amount.",
+  "lessons": [
+   {
+    "n": "08",
+    "title": "Constraints and data types",
+    "href": "viewer.html?note=learn/database/08-constraints-and-data-types"
+   }
+  ]
+ },
+ {
+  "id": "1f6vv5n",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Auto-increment IDs or UUIDs?",
+  "answer": "Auto-increment is small, fast and ordered, but guessable and hard to use across several databases. A random UUID (v4) is unique everywhere and not guessable, but it is bigger and its random order scatters inserts in the index. UUID v7 is time ordered, so it keeps most benefits and inserts in order.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "Keys and relationships",
+    "href": "viewer.html?note=learn/database/06-keys-and-relationships"
+   }
+  ]
+ },
+ {
+  "id": "1atovf1",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Optimistic or pessimistic locking?",
+  "answer": "Optimistic when conflicts are rare (editing a profile): no lock, just retry on the rare conflict. Pessimistic when conflicts are common or a retry is costly (the last seat, money): lock first with `FOR UPDATE`.",
+  "lessons": [
+   {
+    "n": "15",
+    "title": "Locks and deadlocks",
+    "href": "viewer.html?note=learn/database/15-locks-and-deadlocks"
+   },
+   {
+    "n": "13",
+    "title": "Transactions and ACID",
+    "href": "viewer.html?note=learn/database/13-transactions-and-acid"
+   }
+  ]
+ },
+ {
+  "id": "1w9qy7c",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Two buyers want the last item. How do you stop a double sale?",
+  "answer": "Make the check and the change one step: `UPDATE items SET stock = stock - 1 WHERE id = ? AND stock > 0`, then check how many rows changed. Or use `SELECT ... FOR UPDATE` in a transaction. Add `CHECK (stock >= 0)` as a safety net. The wrong way: read the stock in the app, then write it.",
+  "lessons": [
+   {
+    "n": "13",
+    "title": "Transactions and ACID",
+    "href": "viewer.html?note=learn/database/13-transactions-and-acid"
+   },
+   {
+    "n": "15",
+    "title": "Locks and deadlocks",
+    "href": "viewer.html?note=learn/database/15-locks-and-deadlocks"
+   }
+  ]
+ },
+ {
+  "id": "1ral0ns",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "What causes a deadlock, and how do you reduce them?",
+  "answer": "A holds row 1 and wants row 2, while B holds row 2 and wants row 1. Reduce them: touch rows in the same order (by id), keep transactions short with no network calls inside, use indexes so fewer rows lock, and retry when the database reports a deadlock.",
+  "lessons": [
+   {
+    "n": "15",
+    "title": "Locks and deadlocks",
+    "href": "viewer.html?note=learn/database/15-locks-and-deadlocks"
+   }
+  ]
+ },
+ {
+  "id": "1q2zf6e",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Do the SQL standard isolation levels match PostgreSQL?",
+  "answer": "Not exactly. PostgreSQL never allows dirty reads: `READ UNCOMMITTED` acts like `READ COMMITTED`. Its `REPEATABLE READ` also blocks phantoms. Higher levels mean fewer surprises but more waiting or retries.",
+  "lessons": [
+   {
+    "n": "14",
+    "title": "Isolation levels",
+    "href": "viewer.html?note=learn/database/14-isolation-levels"
+   }
+  ]
+ },
+ {
   "id": "hge6bi",
   "subject": "devops-cloud",
   "subjectName": "DevOps and Cloud",
@@ -372,6 +621,306 @@
     "n": "09",
     "title": "Arrays and higher order functions",
     "href": "viewer.html?note=learn/javascript/09-arrays-and-higher-order-functions"
+   }
+  ]
+ },
+ {
+  "id": "19v8hmv",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "JavaScript has one thread. How does it do slow work like network calls?",
+  "answer": "Your code runs one piece at a time. The browser or Node does the slow work (timers, network, files) on its own, then puts a callback in a queue. The event loop runs that callback when your own code is finished.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "The event loop",
+    "href": "viewer.html?note=learn/javascript/11-the-event-loop"
+   }
+  ]
+ },
+ {
+  "id": "1c09f92",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Why does `setTimeout(fn, 0)` not run right away?",
+  "answer": "It puts `fn` in the task queue, so it waits for the current code and for every promise callback first. Browsers also wait about 4 ms on nested timers. A 0 means \"as soon as possible\", not \"now\".",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "The event loop",
+    "href": "viewer.html?note=learn/javascript/11-the-event-loop"
+   }
+  ]
+ },
+ {
+  "id": "1556ssw",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Microtask or task: what is the difference?",
+  "answer": "Microtasks (promise callbacks, code after `await`) all run after each task, before the next task or a repaint. Tasks (timers, clicks, I/O) run one at a time. That is why a promise always beats a timer.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "The event loop",
+    "href": "viewer.html?note=learn/javascript/11-the-event-loop"
+   }
+  ]
+ },
+ {
+  "id": "1rxx1ig",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "What does this print? `console.log(1); setTimeout(() => console.log(2)); Promise.resolve().then(() => console.log(3)); console.log(4)`",
+  "answer": "`1 4 3 2`. Sync code first (1 and 4), then the promise callback (3), then the timer (2). Say what each queue holds at each step.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "The event loop",
+    "href": "viewer.html?note=learn/javascript/11-the-event-loop"
+   }
+  ]
+ },
+ {
+  "id": "rqmza1",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "What if promise callbacks keep adding more promise callbacks?",
+  "answer": "The microtask queue never gets empty, so timers, clicks and drawing never run, and the page freezes like an infinite loop. A long sync loop does the same. Split the work up or move it to a Web Worker.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "The event loop",
+    "href": "viewer.html?note=learn/javascript/11-the-event-loop"
+   }
+  ]
+ },
+ {
+  "id": "ogqr0r",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "How do you run async calls in parallel, not one after another?",
+  "answer": "`await` inside a `for` loop runs them one by one. Start them all, then wait together: `await Promise.all(ids.map(getUser))`. `all` fails on the first error, `allSettled` reports every result, `race` takes the first to finish, `any` takes the first success.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "The event loop",
+    "href": "viewer.html?note=learn/javascript/11-the-event-loop"
+   },
+   {
+    "n": "09",
+    "title": "Arrays and higher order functions",
+    "href": "viewer.html?note=learn/javascript/09-arrays-and-higher-order-functions"
+   }
+  ]
+ },
+ {
+  "id": "ydsw1k",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Explain the `var` loop bug. How do you fix it?",
+  "answer": "`var` makes one `i` for the whole function, so every callback sees the last value (`3 3 3`). Fix: use `let`, which makes a new `i` on each round. The old fix is to wrap the call in a function that takes the current value.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "Variables, scope and hoisting",
+    "href": "viewer.html?note=learn/javascript/01-variables-scope-and-hoisting"
+   },
+   {
+    "n": "05",
+    "title": "Closures",
+    "href": "viewer.html?note=learn/javascript/05-closures"
+   }
+  ]
+ },
+ {
+  "id": "8c0zuk",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "What is the temporal dead zone?",
+  "answer": "The gap between the start of a block and the line with `let` or `const`. The name exists but is locked, so reading it throws a `ReferenceError`. It catches use-before-declare bugs that `var` hides.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "Variables, scope and hoisting",
+    "href": "viewer.html?note=learn/javascript/01-variables-scope-and-hoisting"
+   }
+  ]
+ },
+ {
+  "id": "jrpnn1",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Can a closure cause a memory leak?",
+  "answer": "Yes. A closure keeps its outer variables alive as long as the closure itself can be reached. A forgotten listener or `setInterval` that holds a big object keeps that object in memory. Remove listeners and clear timers when you are done.",
+  "lessons": [
+   {
+    "n": "05",
+    "title": "Closures",
+    "href": "viewer.html?note=learn/javascript/05-closures"
+   }
+  ]
+ },
+ {
+  "id": "1x5qx9r",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "When should you not use an arrow function?",
+  "answer": "As an object method that needs `this` to be the object, as a constructor (arrows cannot use `new`), and when you need `arguments`. Arrows are good for callbacks inside a method, where you want the outer `this`.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "this, call, apply and bind",
+    "href": "viewer.html?note=learn/javascript/06-this-call-apply-and-bind"
+   },
+   {
+    "n": "04",
+    "title": "Functions",
+    "href": "viewer.html?note=learn/javascript/04-functions"
+   }
+  ]
+ },
+ {
+  "id": "lbtneh",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Write your own `bind`.",
+  "answer": "Return a new function that calls the original with `apply`, using the saved `this` and the saved arguments first: `fn.apply(ctx, [...preset, ...args])`. Real `bind` also works with `new`, so mention that for extra credit.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "this, call, apply and bind",
+    "href": "viewer.html?note=learn/javascript/06-this-call-apply-and-bind"
+   }
+  ]
+ },
+ {
+  "id": "1mau5me",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "`__proto__` or `prototype`?",
+  "answer": "`prototype` is a property on a function: the object its instances will inherit from. `__proto__` is the link on every object to what it inherits from. So `new Dog().__proto__ === Dog.prototype`. Prefer `Object.getPrototypeOf`.",
+  "lessons": [
+   {
+    "n": "07",
+    "title": "Objects and prototypes",
+    "href": "viewer.html?note=learn/javascript/07-objects-and-prototypes"
+   }
+  ]
+ },
+ {
+  "id": "140d1r8",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "What does `new` do, step by step?",
+  "answer": "Four steps: make an empty object, link it to `Fn.prototype`, run `Fn` with `this` set to that object, and return the object (unless `Fn` returns a different object).",
+  "lessons": [
+   {
+    "n": "07",
+    "title": "Objects and prototypes",
+    "href": "viewer.html?note=learn/javascript/07-objects-and-prototypes"
+   },
+   {
+    "n": "08",
+    "title": "Classes",
+    "href": "viewer.html?note=learn/javascript/08-classes"
+   }
+  ]
+ },
+ {
+  "id": "1gerdq6",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Is a `class` different from a constructor function?",
+  "answer": "Same model underneath: a function plus a prototype. The differences: class code is always strict, you must call it with `new`, it is locked until its line (like `let`), its methods are not enumerable, and `extends`, `super` and `#private` work cleanly.",
+  "lessons": [
+   {
+    "n": "08",
+    "title": "Classes",
+    "href": "viewer.html?note=learn/javascript/08-classes"
+   }
+  ]
+ },
+ {
+  "id": "4lby1z",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Is JavaScript pass by value or pass by reference?",
+  "answer": "Always by value, but for an object the value is an arrow to the object. Changing the object inside a function changes it for the caller. Giving the parameter a new value does not.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Reference vs copy",
+    "href": "viewer.html?note=learn/javascript/03-reference-vs-copy"
+   }
+  ]
+ },
+ {
+  "id": "1f7kclu",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Shallow copy or deep copy? How do you make each?",
+  "answer": "A shallow copy covers the top level only: spread, `Object.assign`, `slice`. A deep copy covers every level: `structuredClone` (handles dates, maps, sets and loops, but not functions). `JSON.parse(JSON.stringify(x))` is the old trick and loses dates, `undefined`, functions and maps.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Reference vs copy",
+    "href": "viewer.html?note=learn/javascript/03-reference-vs-copy"
+   }
+  ]
+ },
+ {
+  "id": "lzsz8",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "How do you compare two objects by content?",
+  "answer": "`===` compares the arrow, not the content. Write a deep equal (same keys, then compare each value), or use a tested helper: `util.isDeepStrictEqual`, Lodash `_.isEqual`, or `toEqual` in tests. `JSON.stringify` breaks when the key order differs.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Reference vs copy",
+    "href": "viewer.html?note=learn/javascript/03-reference-vs-copy"
+   }
+  ]
+ },
+ {
+  "id": "1efzv39",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Name the falsy values.",
+  "answer": "`false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined`, `NaN`. The trap: `if (count)` treats a real `0` as missing.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Values, types and coercion",
+    "href": "viewer.html?note=learn/javascript/02-values-types-and-coercion"
+   }
+  ]
+ },
+ {
+  "id": "nm7p78",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "`||` or `??` for a default value?",
+  "answer": "`a || b` uses `b` for any falsy `a`, so `0` and `\"\"` get replaced. `a ?? b` uses `b` only for `null` and `undefined`. For `volume = input ?? 50`, `??` is usually what you want.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Values, types and coercion",
+    "href": "viewer.html?note=learn/javascript/02-values-types-and-coercion"
+   }
+  ]
+ },
+ {
+  "id": "1knw2xl",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Is there a good reason to use `==`?",
+  "answer": "One: `x == null` checks for `null` and `undefined` in one go. Everywhere else use `===`.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Values, types and coercion",
+    "href": "viewer.html?note=learn/javascript/02-values-types-and-coercion"
    }
   ]
  },
@@ -830,6 +1379,338 @@
     "href": "viewer.html?note=learn/system-design/15-choosing-tools-and-explaining-why"
    }
   ]
+ },
+ {
+  "id": "lzdob",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "A design question starts. What do you ask first?",
+  "answer": "Who uses it and what the main features are. Then the size and goals: how many users, read-heavy or write-heavy, how fast, how reliable. Example: \"Is it okay if a new post shows up after a few seconds?\" Then say what you will leave out.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "The interview framework",
+    "href": "viewer.html?note=learn/system-design/01-the-interview-framework"
+   }
+  ]
+ },
+ {
+  "id": "lmtkr5",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "How do you estimate requests per second quickly?",
+  "answer": "Users per day × actions per user ÷ 100,000 (a round 86,400). Peak is 2 to 3 times the average. Example: 10 million users × 10 reads = 100 million a day, about 1,000 per second, and 2,000 to 3,000 at peak. Round freely: only the size matters.",
+  "lessons": [
+   {
+    "n": "16",
+    "title": "Latency numbers and estimation",
+    "href": "viewer.html?note=learn/system-design/16-latency-numbers-and-estimation"
+   }
+  ]
+ },
+ {
+  "id": "6h5y1t",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "URL shortener: 301 or 302 redirect?",
+  "answer": "A 301 is cached by browsers, so repeat clicks skip your servers: less load, but no click counts. A 302 sends every click through you: more load, full analytics. Naming this trade-off is the point of the question.",
+  "lessons": [
+   {
+    "n": "08",
+    "title": "Design a URL shortener",
+    "href": "viewer.html?note=learn/system-design/08-design-a-url-shortener"
+   }
+  ]
+ },
+ {
+  "id": "17d2t87",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "The interviewer names a tool you do not know. What do you say?",
+  "answer": "Say so, then reason from what it must do. \"I have not used Cassandra, but if it is a wide-column store made for writes, it fits this activity log.\" Reasoning beats name dropping.",
+  "lessons": [
+   {
+    "n": "15",
+    "title": "Choosing tools and explaining why",
+    "href": "viewer.html?note=learn/system-design/15-choosing-tools-and-explaining-why"
+   }
+  ]
+ },
+ {
+  "id": "1cc21y3",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Why should app servers be stateless?",
+  "answer": "If a server keeps a user's session in its own memory, that user must come back to that server, and a crash logs them out. Keep state outside (Redis, a database, a signed token). Then the load balancer can send any request anywhere, and you can add or remove servers freely.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Scaling up vs out",
+    "href": "viewer.html?note=learn/system-design/02-scaling-up-vs-out"
+   },
+   {
+    "n": "03",
+    "title": "Load balancers",
+    "href": "viewer.html?note=learn/system-design/03-load-balancers"
+   }
+  ]
+ },
+ {
+  "id": "1wpuyox",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "When do you move from a bigger server to more servers?",
+  "answer": "Start bigger: it is simple and needs no code change. Go to more servers when you reach the biggest machine, when you need to survive a crash (one machine is a single point of failure), or when you need to follow traffic up and down. App servers scale out easily; databases are harder.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Scaling up vs out",
+    "href": "viewer.html?note=learn/system-design/02-scaling-up-vs-out"
+   }
+  ]
+ },
+ {
+  "id": "1fhazwu",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "What if the load balancer itself dies?",
+  "answer": "It is a single point of failure, so run two (one active, one waiting, sharing one address) or use a managed cloud load balancer that is already redundant. Ask \"what if this box dies?\" about every box in the drawing.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Load balancers",
+    "href": "viewer.html?note=learn/system-design/03-load-balancers"
+   }
+  ]
+ },
+ {
+  "id": "15wahpe",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Where do uploaded images go?",
+  "answer": "Into object storage (like S3), not the database. Keep only the file key and details in the database, serve files through a CDN, and let the client upload straight to storage with a presigned URL so the bytes skip your servers.",
+  "lessons": [
+   {
+    "n": "18",
+    "title": "Object storage and presigned uploads",
+    "href": "viewer.html?note=learn/system-design/18-object-storage-and-presigned-uploads"
+   }
+  ]
+ },
+ {
+  "id": "1gd6tuh",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Why is cache invalidation hard?",
+  "answer": "Every copy can go old: a write skips the cache, two updates race, or another region keeps the old value. You trade freshness for speed. Decide per piece of data how old is fine (product text: minutes, stock at checkout: never) and pick the TTL to match.",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Caching",
+    "href": "viewer.html?note=learn/system-design/04-caching"
+   }
+  ]
+ },
+ {
+  "id": "15195es",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "After a write, delete the cache key or update it?",
+  "answer": "Usually delete. Two updates can reach the cache in the wrong order and leave an old value until the TTL ends. After a delete, the next read loads the current value from the database.",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Caching",
+    "href": "viewer.html?note=learn/system-design/04-caching"
+   }
+  ]
+ },
+ {
+  "id": "c4c4vc",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "How do you stop a cache stampede?",
+  "answer": "A hot key expires and many requests hit the database at once. Fixes: let one request rebuild the key while the others wait (a lock, or \"single flight\"), add random jitter to TTLs, and refresh hot keys before they expire.",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Caching",
+    "href": "viewer.html?note=learn/system-design/04-caching"
+   }
+  ]
+ },
+ {
+  "id": "dr088b",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "What happens if Redis goes down?",
+  "answer": "All reads fall through to the database, which may not survive the load. Plan for it: replicate Redis, set timeouts so a slow cache does not slow every request, and make sure the database can handle a short outage (or limit traffic until the cache is back).",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Caching",
+    "href": "viewer.html?note=learn/system-design/04-caching"
+   }
+  ]
+ },
+ {
+  "id": "15wjia5",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "The database is slow. What do you try, in order?",
+  "answer": "Measure first. Then fix queries and indexes, then cache hot reads, then add read replicas, then a bigger primary. Shard last, because the extra complexity never goes away.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Scaling up vs out",
+    "href": "viewer.html?note=learn/system-design/02-scaling-up-vs-out"
+   },
+   {
+    "n": "04",
+    "title": "Caching",
+    "href": "viewer.html?note=learn/system-design/04-caching"
+   },
+   {
+    "n": "19",
+    "title": "Replication and quorums",
+    "href": "viewer.html?note=learn/system-design/19-replication-and-quorums"
+   }
+  ]
+ },
+ {
+  "id": "jncme3",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "A user saves their profile, refreshes and sees the old data. Why?",
+  "answer": "Replication lag. The write went to the primary, but the read came from a replica that is still behind. Fix: for a short time after a user writes, read from the primary, or always read that user's own data from the primary.",
+  "lessons": [
+   {
+    "n": "19",
+    "title": "Replication and quorums",
+    "href": "viewer.html?note=learn/system-design/19-replication-and-quorums"
+   }
+  ]
+ },
+ {
+  "id": "1v5qs09",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "How do you pick a shard key?",
+  "answer": "It should spread data and traffic evenly (many different values, no giant one) and match the main access pattern, so most queries hit one shard. `user_id` is common. Bad keys: country (one country dominates) and `created_at` (all new writes hit one shard).",
+  "lessons": [
+   {
+    "n": "20",
+    "title": "Consistent hashing",
+    "href": "viewer.html?note=learn/system-design/20-consistent-hashing"
+   }
+  ]
+ },
+ {
+  "id": "1anee9n",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Explain CAP with an example.",
+  "answer": "Two data centres lose the link between them. A bank should refuse writes it cannot confirm on both sides (consistency over availability). A social feed should keep taking posts and catch up later (availability over consistency). With no failure you get both: CAP is about what you give up during one.",
+  "lessons": [
+   {
+    "n": "07",
+    "title": "Consistency and CAP",
+    "href": "viewer.html?note=learn/system-design/07-consistency-and-cap"
+   }
+  ]
+ },
+ {
+  "id": "wv06ma",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Why send emails through a queue, not in the request?",
+  "answer": "The email service can be slow or down. In the request, the user waits or sees an error for something they do not need to wait for. With a queue, the request returns at once, a worker sends the email, and failures are retried quietly.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "Message queues",
+    "href": "viewer.html?note=learn/system-design/06-message-queues"
+   }
+  ]
+ },
+ {
+  "id": "19xuc8f",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "What does idempotent mean? Give an example.",
+  "answer": "Doing it twice has the same effect as doing it once. `SET status = 'paid'` is idempotent. `balance = balance - 10` is not. Make the second kind safe with a unique id (an idempotency key) and skip ids you already handled.",
+  "lessons": [
+   {
+    "n": "13",
+    "title": "Idempotency and retries",
+    "href": "viewer.html?note=learn/system-design/13-idempotency-and-retries"
+   }
+  ]
+ },
+ {
+  "id": "pisn5e",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "At-least-once or exactly-once delivery?",
+  "answer": "At-least-once: a message is never lost but may arrive twice. Most queues work this way. Exactly-once across a network is very hard. In practice: at-least-once plus idempotent consumers gives exactly-once results.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "Message queues",
+    "href": "viewer.html?note=learn/system-design/06-message-queues"
+   },
+   {
+    "n": "13",
+    "title": "Idempotency and retries",
+    "href": "viewer.html?note=learn/system-design/13-idempotency-and-retries"
+   }
+  ]
+ },
+ {
+  "id": "kzfvpl",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "The queue keeps growing because consumers cannot keep up. What now?",
+  "answer": "Short term, add workers (if a shared database is not the bottleneck). Then find the real bottleneck, batch the work, and alert on queue length and the age of the oldest message. If you cannot slow the producers, use backpressure or rate limits, and decide what can wait or be dropped.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "Message queues",
+    "href": "viewer.html?note=learn/system-design/06-message-queues"
+   }
+  ]
+ },
+ {
+  "id": "112he45",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "How do you use AI tools in your work?",
+  "answer": "Plan, hand out, check. \"I write a short design and fix the interfaces myself, split the work into small tasks, give the AI each task with context and a clear done list, then read every diff and run the tests. I keep it away from final calls on security and data migrations.\" Add one real example from your own work.",
+  "lessons": []
+ },
+ {
+  "id": "11plvro",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "How do you know AI-written code is correct?",
+  "answer": "Small tasks, so every diff is easy to review. Tests that you wrote or checked, with edge cases. Read every line and doubt anything you could not explain. Run it, check types and lint, and watch for invented functions or packages.",
+  "lessons": []
+ },
+ {
+  "id": "a8ferl",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "When would you not trust AI?",
+  "answer": "When you cannot judge the result, and in risky areas: login and permissions, encryption, payments, production data migrations, locking and concurrency. It can draft there, but every line needs an expert review and strong tests.",
+  "lessons": []
+ },
+ {
+  "id": "cbvjzc",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Why does a plan make AI work better?",
+  "answer": "AI fills gaps with guesses. A plan removes the gaps: fixed interfaces, small tasks and a clear \"done\" rule. Without a plan you get fast code that solves the wrong problem, or code that differs from file to file.",
+  "lessons": []
  },
  {
   "id": "1tqe9o8",
