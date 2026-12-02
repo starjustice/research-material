@@ -4,6 +4,8 @@ This folder is for **understanding concepts**, one subject per folder. Interview
 
 **Short on time, or lessons feel hard?** Start with [what is most important to know](must-know-summary.md). It lists the top 25 ideas and ranks every lesson by how often interviewers ask it.
 
+**Want one page to refresh before an interview?** Open the [interview refresh](interview-refresh-cheatsheet.html): 17 topics from JavaScript, databases and system design, each with a picture, short notes, code and questions to answer out loud.
+
 ```mermaid
 graph LR
     JS["JavaScript"] --> TS["TypeScript"]

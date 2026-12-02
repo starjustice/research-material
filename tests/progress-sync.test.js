@@ -72,3 +72,14 @@ test("describe counts the progress in each part", () => {
     { topicsExplained: 1, quizLessons: 1, cardsAnswered: 2 });
   assert.deepStrictEqual(P.describe({}), { topicsExplained: 0, quizLessons: 0, cardsAnswered: 0 });
 });
+
+test("refresh page: a topic reviewed on either device stays reviewed, and it travels in the file", () => {
+  const m = P.mergeRefresh({ "event-loop": true }, { closures: true, "event-loop": true });
+  assert.deepStrictEqual(m, { "event-loop": true, closures: true });
+  const file = P.buildFile({ refresh: { closures: true } });
+  assert.deepStrictEqual(P.parseFile(JSON.stringify(file)).file.refresh, { closures: true });
+  assert.match(P.parseFile('{"app":"ailearner-progress","version":1,"refresh":[1]}').reason, /refresh part/);
+  const merged = P.merge({ refresh: { a: true } }, { refresh: { b: true } });
+  assert.deepStrictEqual(merged.refresh, { a: true, b: true });
+  assert.strictEqual(P.merge({ refresh: { a: true } }, { study: null }).refresh.a, true); // a file without the part leaves it alone
+});

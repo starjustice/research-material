@@ -184,6 +184,8 @@ def main():
     parts.append(card("study.html", "START HERE", "map", *DESC.get("study.html", ["Study Route", ""])))
     parts.append(card(viewer("learn/must-know-summary.md"), "START HERE", "map",
                       *DESC.get("learn/must-know-summary.md", ["What is most important to know", ""])))
+    parts.append(card("learn/interview-refresh-cheatsheet.html", "START HERE", "map", "Interview refresh: JavaScript, database, system design",
+                      "17 topics on one page, each with a bakery picture, short notes, code and the questions to answer out loud. Mark each topic reviewed"))
     parts.append(card("cards.html", "PRACTICE", "note", "Interview flashcards",
                       "The most likely interview questions, one at a time. Say your answer out loud, check it, and the cards you miss come back sooner"))
     parts.append(card("practice.html", "PRACTICE", "note", "Practice in the browser",

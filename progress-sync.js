@@ -1,6 +1,6 @@
 // Moves your progress from one browser to another (today.html). No DOM here, so node:test can run it (tests/progress-sync.test.js).
-// Progress lives in three places in the browser: the Study Route steps, the quiz scores and the flashcards.
-// Export puts all three in one JSON file. Import merges that file into what this browser already has. It never throws away
+// Progress lives in four places in the browser: the Study Route steps, the quiz scores, the flashcards and the reviewed marks of the interview refresh page.
+// Export puts all four in one JSON file. Import merges that file into what this browser already has. It never throws away
 // anything that is only here, so you can import the same file twice, or on two devices in turn, and nothing is lost.
 (function () {
   "use strict";
@@ -12,9 +12,9 @@
   const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
   const total = (q) => (q ? (q.right || 0) + (q.wrong || 0) : 0);
 
-  // parts: { study, quiz, cards }, each one an object read from the browser, or null when this browser has nothing yet.
+  // parts: { study, quiz, cards, refresh }, each one an object read from the browser, or null when this browser has nothing yet.
   function buildFile(parts, now = Date.now()) {
-    return { app: APP, version: VERSION, exportedAt: new Date(now).toISOString(), study: parts.study || null, quiz: parts.quiz || null, cards: parts.cards || null };
+    return { app: APP, version: VERSION, exportedAt: new Date(now).toISOString(), study: parts.study || null, quiz: parts.quiz || null, cards: parts.cards || null, refresh: parts.refresh || null };
   }
 
   // Reads the text of a file. Returns { ok: true, file } or { ok: false, reason }.
@@ -23,7 +23,7 @@
     try { file = JSON.parse(text); } catch (e) { return { ok: false, reason: "This is not a progress file. It is not valid JSON." }; }
     if (!isObj(file) || file.app !== APP) return { ok: false, reason: "This is not a progress file from this study site." };
     if (file.version !== VERSION) return { ok: false, reason: "This file was made by a newer version of the site. Update the site and try again." };
-    for (const k of ["study", "quiz", "cards"]) {
+    for (const k of ["study", "quiz", "cards", "refresh"]) {
       if (file[k] != null && !isObj(file[k])) return { ok: false, reason: "The " + k + " part of the file is damaged." };
     }
     return { ok: true, file };
@@ -86,12 +86,18 @@
     return { v: 1, cards, days };
   }
 
-  // local and incoming are { study, quiz, cards }. A part that the incoming file does not have is left as it is here.
+  // Interview refresh page: { topicId: true }. A topic marked reviewed on either device stays reviewed.
+  function mergeRefresh(a, b) {
+    return union(a, b);
+  }
+
+  // local and incoming are { study, quiz, cards, refresh }. A part that the incoming file does not have is left as it is here.
   function merge(local, incoming) {
     const out = {};
     out.study = incoming.study ? mergeStudy(local.study, incoming.study) : local.study || null;
     out.quiz = incoming.quiz ? mergeQuiz(local.quiz, incoming.quiz) : local.quiz || null;
     out.cards = incoming.cards ? mergeCards(local.cards, incoming.cards) : local.cards || null;
+    out.refresh = incoming.refresh ? mergeRefresh(local.refresh, incoming.refresh) : local.refresh || null;
     return out;
   }
 
@@ -107,7 +113,7 @@
     };
   }
 
-  const api = { APP, VERSION, buildFile, parseFile, merge, mergeStudy, mergeQuiz, mergeCards, describe };
+  const api = { APP, VERSION, buildFile, parseFile, merge, mergeStudy, mergeQuiz, mergeCards, mergeRefresh, describe };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.ProgressSync = api;
 })();

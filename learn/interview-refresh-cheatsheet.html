@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript, database and system design interview refresh</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e3f2f7);--soft:light-dark(#3b5965,#a3c3cf);--panel:light-dark(#ffffff,#0b3343);--rule:light-dark(#b7d7e2,#1e4b5c);--pink:#ff2e7e;--db:light-dark(#06222e,#7fd3ee);--code:#03202b;--codeink:#e3f2f7;--hl:light-dark(#fff0f5,#3a1a2a);--sd:light-dark(#1f6feb,#79a8ff);--warm:light-dark(#fbefdc,#2b2416);--warmrule:light-dark(#ead3b0,#4a3d24)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:clamp(21px,2.4vw,26px)}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:10px max(5vw,16px)}
+nav a{text-decoration:none;font-weight:500;padding:8px 2px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover{text-decoration:underline}
+nav .sp{flex:1}
+nav button{font:inherit;font-size:14px;background:transparent;color:inherit;border:1px solid color-mix(in srgb,var(--bg) 50%,transparent);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+@media(max-width:900px){nav{position:static}}
+.top{display:grid;gap:20px 40px;align-items:end;margin-bottom:28px}
+@media(min-width:760px){.top{grid-template-columns:minmax(0,1fr) auto}}
+.lede{font-size:17px;color:var(--soft);max-width:60ch;margin:14px 0 0}
+.prog{min-width:220px}
+.prog b{font:500 clamp(40px,6vw,60px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.prog span{color:var(--soft)}
+.meter{height:10px;border-radius:5px;background:var(--rule);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
+.map{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:clamp(18px,3vw,34px);display:grid;gap:34px}
+.line{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;align-items:start}
+.line h3{font-size:20px;padding-top:2px}
+.line h3 small{display:block;font:400 14px/1.4 Inter,sans-serif;color:var(--soft);letter-spacing:0;margin-top:4px}
+.stops{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.stops::before{content:"";position:absolute;left:calc(50% / var(--n));right:calc(50% / var(--n));top:11px;height:8px;border-radius:4px;background:var(--c)}
+.stn{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;text-align:center;padding:0 4px;min-height:44px}
+.stn i{width:30px;height:30px;border-radius:50%;background:var(--panel);border:6px solid var(--c);display:block;transition:background .3s,transform .2s}
+.stn:hover i,.stn:focus-visible i{transform:scale(1.15)}
+.stn.on i{background:var(--c)}
+.stn b{font-weight:600;font-size:15px;line-height:1.25}
+.stn em{font-style:normal;font-size:13px;color:var(--soft);line-height:1.3}
+.js{--c:var(--pink)}
+.db{--c:var(--db)}
+.sd{--c:var(--sd)}
+@media(max-width:600px){.line{grid-template-columns:1fr}.stops{grid-template-columns:1fr;gap:14px}.stops::before{left:11px;right:auto;width:8px;height:auto;top:15px;bottom:15px}.stn{flex-direction:row;text-align:left;padding:0}.stn i{flex:none}.stn span{display:flex;flex-direction:column}}
+.how{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));margin-top:22px}
+.how div{border-top:2px solid var(--ink);padding-top:10px}
+.how b{display:block;font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:18px}
+.how p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.sec{border-top:1px solid var(--rule)}
+.sec>.wrap>p{color:var(--soft);max-width:65ch;margin:10px 0 26px}
+.topic{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:clamp(18px,3vw,32px);margin-bottom:22px;transition:border-color .3s}
+.topic.isdone{border-color:var(--c)}
+.topic>header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 20px;align-items:center;margin-bottom:18px}
+.topic>header h3{flex:1 1 22em}
+.done{display:inline-flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;white-space:nowrap}
+.done input{width:20px;height:20px;accent-color:var(--pink);margin:0}
+.done:has(input:focus-visible){outline:2px solid var(--pink);outline-offset:2px}
+.kitchen{background:var(--warm);border-radius:12px;padding:18px clamp(16px,2.4vw,24px);margin-bottom:22px}
+.kitchen h4{font:500 19px/1.2 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 8px;color:var(--ink)}
+.kitchen p{margin:0 0 12px;max-width:75ch}
+.kitchen dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;margin:0}
+.kitchen dt,.kitchen dd{padding:7px 0;border-top:1px solid var(--warmrule);margin:0;font-size:15px}
+.kitchen dt{font-weight:500}
+.kitchen dd{color:var(--soft)}
+@media(max-width:600px){.kitchen dl{grid-template-columns:1fr}.kitchen dd{border-top:0;padding-top:0}}
+.cols{display:grid;gap:22px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.cols h4,.qs h4{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--soft)}
+ul{margin:0;padding-left:1.2em}
+li{margin-bottom:6px}
+code{font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+li code,p code,td code{background:var(--hl);padding:1px 5px;border-radius:5px;font-size:.9em}
+.code{position:relative}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:12px;padding:18px 18px 16px;overflow-x:auto}
+pre code{overflow-wrap:normal;white-space:pre}
+.c{color:#8fb4c2}
+.o{color:#ff8fb6}
+.copy{position:absolute;top:8px;right:8px;font:500 13px Inter,sans-serif;background:#123c4c;color:#e3f2f7;border:0;border-radius:7px;padding:7px 10px;cursor:pointer;min-height:32px}
+.copy:hover{background:#1c5469}
+.qs{margin-top:22px}
+.real{margin-top:26px;padding-top:22px;border-top:1px solid var(--rule)}
+.real>h4{font:500 19px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 8px}
+.real>p{margin:0 0 18px;max-width:75ch}
+details{border-top:1px solid var(--rule)}
+details:last-child{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:12px 0;font-weight:600;list-style-position:outside;margin-left:1.1em}
+summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+details p,details ul{margin:0 0 14px 1.1em;color:var(--ink)}
+details p+p{margin-top:-6px}
+.tbl{overflow-x:auto;margin:6px 0 14px 1.1em}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+.res{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
+.res a{display:block;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px;text-decoration:none;min-height:44px}
+.res a:hover{border-color:var(--pink)}
+.res b{display:block;font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:19px;margin-bottom:4px}
+.res span{color:var(--soft);font-size:15px}
+footer{color:var(--soft);font-size:14px}
+.term{cursor:help;text-decoration:underline dotted var(--pink);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
+.term:hover,.term.on{background:var(--hl)}
+.term:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
+#tip{position:absolute;z-index:30;width:max-content;max-width:min(320px,calc(100vw - 24px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.45;box-shadow:0 8px 24px rgb(0 0 0 / .22)}
+#tip[hidden]{display:none}
+#tip a{color:inherit;font-weight:600;display:inline-block;margin-top:8px;min-height:24px}
+.hint{font-size:15px;color:var(--soft);margin:10px 0 0}
+.hint span{text-decoration:underline dotted var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.meter i,.stn i,.topic{transition:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+
+nav .back{font-weight:600}
+.more{margin:18px 0 0;font-size:14px;color:var(--soft)}
+.more a{color:var(--ink)}
+.src{margin-top:10px;font-size:14px;color:var(--soft)}
+.stn span{display:flex;flex-direction:column;align-items:center;gap:2px}
+@media(max-width:600px){.stn span{align-items:flex-start}}
+
+</style>
+<link rel="stylesheet" href="../calm.css">
+</head>
+<body class="calm page-sheet">
+
+<nav aria-label="Sections"><div class="wrap">
+  <a class="back" href="../index.html">&larr; Study Hub</a>
+  <a href="#js">JavaScript</a>
+  <a href="#db">Databases</a>
+  <a href="#sd">System design</a>
+  <a href="#resources">Resources</a>
+  <span class="sp"></span>
+  <a href="../cards.html">Flashcards</a>
+  <button type="button" id="toggleAll">Show all answers</button>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>JavaScript, database and system design interview refresh</h1>
+      <p class="lede">The topics interviewers ask most, one card each. Read the bakery picture and the notes, run the code in your head, say the answers out loud before you open them, then mark the topic reviewed.</p>
+      <p class="src">Written 2026-12-02. Adapted from a study guide I liked (<a href="https://claude.ai/artifact/YLAub8pjgiUqLUDjENoFFx" target="_blank" rel="noopener">source</a>), reworded and checked. The questions are also on the <a href="../cards.html">flashcards</a>.</p>
+    </div>
+    <div class="prog" aria-live="polite">
+      <b id="count">0</b> <span>of <span id="total">17</span> topics reviewed</span>
+      <div class="meter"><i id="bar"></i></div>
+    </div>
+  </div>
+
+  <div class="map" aria-label="Topic map">
+    <div class="line js">
+      <h3>JavaScript<small>How the language works</small></h3>
+      <div class="stops" style="--n:6">
+        <a class="stn" href="#event-loop"><i></i><span><b>Event loop</b><em>async order</em></span></a>
+        <a class="stn" href="#closures"><i></i><span><b>Scope and closures</b><em>var, let, hoisting</em></span></a>
+        <a class="stn" href="#this"><i></i><span><b>this</b><em>call, bind, arrows</em></span></a>
+        <a class="stn" href="#prototypes"><i></i><span><b>Prototypes</b><em>classes, new</em></span></a>
+        <a class="stn" href="#references"><i></i><span><b>References</b><em>copy, compare</em></span></a>
+        <a class="stn" href="#coercion"><i></i><span><b>Coercion</b><em>== and falsy</em></span></a>
+      </div>
+    </div>
+    <div class="line db">
+      <h3>Databases<small>How to make them fast and safe</small></h3>
+      <div class="stops" style="--n:5">
+        <a class="stn" href="#indexes"><i></i><span><b>Indexes</b><em>B-tree, composite</em></span></a>
+        <a class="stn" href="#explain"><i></i><span><b>EXPLAIN</b><em>reading plans</em></span></a>
+        <a class="stn" href="#queries"><i></i><span><b>Query patterns</b><em>N+1, pagination</em></span></a>
+        <a class="stn" href="#schema"><i></i><span><b>Schema design</b><em>normal forms, types</em></span></a>
+        <a class="stn" href="#transactions"><i></i><span><b>Transactions</b><em>isolation, locks</em></span></a>
+      </div>
+    </div>
+    <div class="line sd">
+      <h3>System design<small>How to plan a system</small></h3>
+      <div class="stops" style="--n:6">
+        <a class="stn" href="#sd-framework"><i></i><span><b>Framework</b><em>the 45-minute plan</em></span></a>
+        <a class="stn" href="#sd-blocks"><i></i><span><b>Building blocks</b><em>LB, cache, queue</em></span></a>
+        <a class="stn" href="#sd-caching"><i></i><span><b>Caching</b><em>TTL, invalidation</em></span></a>
+        <a class="stn" href="#sd-scaling"><i></i><span><b>Scaling data</b><em>replicas, shards</em></span></a>
+        <a class="stn" href="#sd-queues"><i></i><span><b>Queues</b><em>retries, idempotency</em></span></a>
+        <a class="stn" href="#sd-ai"><i></i><span><b>Planning with AI</b><em>spec before prompt</em></span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="how" aria-label="How to answer">
+    <div><b>Define it</b><p>One plain sentence. "A closure is a function that keeps the variables of the place where it was made."</p></div>
+    <div><b>Show it</b><p>A tiny example, three to five lines, on the whiteboard or out loud.</p></div>
+    <div><b>Weigh it</b><p>Name the trade-off or the trap. This is what makes an answer senior.</p></div>
+    <div><b>Tie it to work</b><p>Use something that really happened to you. Only say facts you can defend.</p></div>
+  </div>
+</div></header>
+
+<section class="band sec" id="js"><div class="wrap">
+  <h2>JavaScript: six ideas behind most "how does JS work" questions</h2>
+  <p>Almost every tricky JavaScript question comes back to one of these. If you can explain all six with a small example, you can handle most "what does this print" and "why does this happen" questions.</p>
+
+  <article class="topic js" id="event-loop">
+    <header>
+      <h3>Event loop: all promise callbacks run before the next timer</h3>
+      <label class="done"><input type="checkbox" data-id="event-loop"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: One baker, many timers</h4>
+      <p>One baker follows the recipe one step at a time. When the bread goes in the oven, the baker sets a timer and carries on. After every step, the baker first clears all the sticky notes on the counter. Only then does the baker answer the oven timer or the doorbell.</p>
+      <dl><dt>The baker</dt><dd>the single JS thread</dd><dt>The step being done now</dt><dd>the call stack</dd><dt>Oven timer, doorbell, phone</dt><dd>tasks (<code>setTimeout</code>, I/O, clicks), taken one at a time</dd><dt>Sticky notes on the counter</dt><dd>microtasks (promise callbacks, code after <code>await</code>), all cleared first</dd><dt>Writing new sticky notes forever</dt><dd>microtask starvation: the timer rings and nobody answers</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li>JS runs on <b>one thread</b> with one <b>call stack</b>. Only one piece of your code runs at a time.</li>
+          <li>Slow work (timers, network, files) is handed to the browser or Node. When it finishes, its callback waits in a queue.</li>
+          <li><b>Task queue:</b> <code>setTimeout</code>, <code>setInterval</code>, I/O, clicks.</li>
+          <li><b>Microtask queue:</b> <code>.then</code>, <code>.catch</code>, <code>.finally</code>, code after <code>await</code>, <code>queueMicrotask</code>.</li>
+          <li><b>The loop:</b> when the stack is empty, run <b>every</b> microtask (even new ones added meanwhile), then take <b>one</b> task, and repeat. The browser may repaint between tasks.</li>
+          <li><code>await x</code> pauses the async function. The rest of it runs later as a microtask.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Predict the output</h4>
+        <div class="code"><pre><code>console.log("A");
+setTimeout(() =&gt; console.log("timer"), 0);
+Promise.resolve().then(() =&gt; console.log("promise"));
+(async () =&gt; {
+  console.log("async start");   <span class="c">// runs now (sync)</span>
+  await null;
+  console.log("after await");   <span class="c">// queued as a microtask</span>
+})();
+console.log("B");
+
+<span class="c">// Output: </span><span class="o">A, async start, B, promise, after await, timer</span><span class="c"></span>
+<span class="c">// sync first, then microtasks, then the task</span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>What is the call stack?</summary><p>A list of the functions that are running right now. Calling a function puts it on top. Returning takes it off. An error stack trace is a print of this list.</p></details>
+      <details><summary>JavaScript has one thread. How does it do slow work like network calls?</summary><p>Your code runs one piece at a time. The browser or Node does the slow work (timers, network, files) on its own, then puts a callback in a queue. The event loop runs that callback when your own code is finished.</p></details>
+      <details><summary>Why does <code>setTimeout(fn, 0)</code> not run right away?</summary><p>It puts <code>fn</code> in the task queue, so it waits for the current code and for every promise callback first. Browsers also wait about 4 ms on nested timers. A 0 means "as soon as possible", not "now".</p></details>
+      <details><summary>Microtask or task: what is the difference?</summary><p>Microtasks (promise callbacks, code after <code>await</code>) all run after each task, before the next task or a repaint. Tasks (timers, clicks, I/O) run one at a time. That is why a promise always beats a timer.</p></details>
+      <details><summary>What does this print? <code>console.log(1); setTimeout(() =&gt; console.log(2)); Promise.resolve().then(() =&gt; console.log(3)); console.log(4)</code></summary><p><code>1 4 3 2</code>. Sync code first (1 and 4), then the promise callback (3), then the timer (2). Say what each queue holds at each step.</p></details>
+      <details><summary>What if promise callbacks keep adding more promise callbacks?</summary><p>The microtask queue never gets empty, so timers, clicks and drawing never run, and the page freezes like an infinite loop. A long sync loop does the same. Split the work up or move it to a Web Worker.</p></details>
+      <details><summary>How do you run async calls in parallel, not one after another?</summary><p><code>await</code> inside a <code>for</code> loop runs them one by one. Start them all, then wait together: <code>await Promise.all(ids.map(getUser))</code>. <code>all</code> fails on the first error, <code>allSettled</code> reports every result, <code>race</code> takes the first to finish, <code>any</code> takes the first success.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/javascript/11-the-event-loop">11 The event loop</a></p>
+  </article>
+
+  <article class="topic js" id="closures">
+    <header>
+      <h3>Scope and closures: a function remembers where it was made</h3>
+      <label class="done"><input type="checkbox" data-id="closures"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: Labelled bowls and a jar of starter</h4>
+      <p>Before baking, you read the recipe and put out labelled bowls. Some are open and empty. Others are taped shut until their step. Later you give a friend a jar of your sourdough starter. The culture inside came from your kitchen and keeps living in that jar, and the only way to reach it is through the jar.</p>
+      <dl><dt>Reading the recipe and labelling the bowls first</dt><dd>hoisting</dd><dt>An open empty bowl</dt><dd><code>var</code>, which starts as <code>undefined</code></dd><dt>A bowl taped shut until its step</dt><dd><code>let</code> and <code>const</code> inside the temporal dead zone</dd><dt>One measuring cup shared by every batch</dt><dd><code>var</code> in a loop: every callback sees the last value</dd><dt>A fresh cup for each batch</dt><dd><code>let</code> in a loop</dd><dt>The jar of starter</dt><dd>a closure: it keeps its outer variables alive and private</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><code>var</code> is <b>function-scoped</b>. <code>let</code> and <code>const</code> are <b>block-scoped</b> (inside <code>{ }</code>).</li>
+          <li><b>Hoisting:</b> names are set up before the code runs. A <code>var</code> starts as <code>undefined</code>. A function declaration is fully usable early.</li>
+          <li><code>let</code> and <code>const</code> are hoisted too, but reading one before its line throws. That gap is the <b>temporal dead zone</b>.</li>
+          <li>A <b>closure</b> is a function plus the variables of the place it was made. It keeps them after the outer function has returned.</li>
+          <li>Real uses: private state, function factories, memoizing, event handlers, React hooks.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>The classic loop bug</h4>
+        <div class="code"><pre><code>for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i));
+}
+<span class="c">// </span><span class="o">3 3 3</span><span class="c">   one shared i, already 3 when the timers run</span>
+
+for (let j = 0; j &lt; 3; j++) {
+  setTimeout(() =&gt; console.log(j));
+}
+<span class="c">// </span><span class="o">0 1 2</span><span class="c">   let makes a new j on every round</span>
+
+<span class="c">// A closure for private state</span>
+function makeCounter() {
+  let count = 0;               <span class="c">// nobody outside can touch this</span>
+  return () =&gt; ++count;
+}
+const next = makeCounter();
+next(); next();                <span class="c">// </span><span class="o">2</span><span class="c"></span>
+const other = makeCounter();   <span class="c">// its own count, starts again</span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>What is a closure? Give a real use.</summary><p>A function that keeps access to the variables of the place where it was made, even after that place has finished. Example: <code>makeCounter</code> above keeps <code>count</code> private. Other uses: a <code>debounce</code> function that remembers its timer, or a factory like <code>makeMultiplier(2)</code>.</p></details>
+      <details><summary>Explain the <code>var</code> loop bug. How do you fix it?</summary><p><code>var</code> makes one <code>i</code> for the whole function, so every callback sees the last value (<code>3 3 3</code>). Fix: use <code>let</code>, which makes a new <code>i</code> on each round. The old fix is to wrap the call in a function that takes the current value.</p></details>
+      <details><summary>What is the temporal dead zone?</summary><p>The gap between the start of a block and the line with <code>let</code> or <code>const</code>. The name exists but is locked, so reading it throws a <code>ReferenceError</code>. It catches use-before-declare bugs that <code>var</code> hides.</p></details>
+      <details><summary>Can a closure cause a memory leak?</summary><p>Yes. A closure keeps its outer variables alive as long as the closure itself can be reached. A forgotten listener or <code>setInterval</code> that holds a big object keeps that object in memory. Remove listeners and clear timers when you are done.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/javascript/01-variables-scope-and-hoisting">01 Variables, scope and hoisting</a> · <a href="../viewer.html?note=learn/javascript/05-closures">05 Closures</a></p>
+  </article>
+
+  <article class="topic js" id="this">
+    <header>
+      <h3>this: look at the call, not at the function</h3>
+      <label class="done"><input type="checkbox" data-id="this"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: A recipe card that says "use the oven in front of you"</h4>
+      <p>The card is the same for every baker. Which oven it means depends on who is reading it at that moment, not on who wrote it. A baker with the card sewn into their apron always means their own oven, whoever reads it.</p>
+      <dl><dt>The recipe card</dt><dd>the function</dd><dt>The baker reading it now</dt><dd>the caller (what is left of the dot)</dd><dt>"The oven in front of you"</dt><dd><code>this</code></dd><dt>Taking the card to another kitchen</dt><dd>copying a method out: the dot stays behind</dd><dt>Card sewn into the apron</dt><dd>an arrow function: <code>this</code> comes from where it was made</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><code>this</code> is set <b>when the function is called</b>, not where it is written.</li>
+          <li><code>obj.method()</code> means <code>this</code> is <code>obj</code>. A plain <code>fn()</code> has no owner, so <code>this</code> is <code>undefined</code> (strict mode and modules) or the global object.</li>
+          <li><code>call(obj, a, b)</code> runs now with <code>this = obj</code>. <code>apply(obj, [a, b])</code> is the same with an array. <code>bind(obj)</code> returns a new function to run later.</li>
+          <li><code>new Fn()</code> makes a new object and sets <code>this</code> to it.</li>
+          <li><b>Arrow functions</b> have no <code>this</code> of their own. They use the <code>this</code> of the code around them.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Same function, different callers</h4>
+        <div class="code"><pre><code>function introduce() {
+  return "I am " + this.name;   <span class="c">// this = whoever calls it</span>
+}
+const ana = { name: "Ana", introduce };
+const ben = { name: "Ben", introduce };
+
+ana.introduce();   <span class="c">// </span><span class="o">"I am Ana"</span><span class="c">  ana is left of the dot</span>
+ben.introduce();   <span class="c">// </span><span class="o">"I am Ben"</span><span class="c"></span>
+
+const f = ana.introduce;   <span class="c">// copies the function, not ana</span>
+f();   <span class="c">// </span><span class="o">"I am undefined"</span><span class="c">  no dot, so this is not ana</span></code></pre></div>
+      </div>
+    </div>
+    <div class="real">
+      <h4>Rule of thumb: look at the call, not the function</h4>
+      <p>At the moment a function runs, ask "what is left of the dot?" That object is <code>this</code>. No dot means no owner. The function code is the same every time. Only the caller changes.</p>
+      <div class="cols"><div><h4>A real bug: a method used as a click handler</h4><div class="code"><pre><code>class Cart {
+  items = [];
+  add(item) { this.items.push(item); }
+}
+const cart = new Cart();
+
+cart.add("bread");   <span class="c">// works: cart is left of the dot</span>
+
+<span class="c">// Bug: we hand over the function, the BUTTON calls it later</span>
+button.addEventListener("click", cart.add);
+<span class="c">// this is the button, so: TypeError: Cannot read</span>
+<span class="c">// properties of undefined (reading 'push')</span>
+
+<span class="c">// Fix 1: an arrow wrapper keeps "cart." in front</span>
+button.addEventListener("click", () =&gt; cart.add("bread"));
+<span class="c">// Fix 2: bind locks this to cart</span>
+button.addEventListener("click", cart.add.bind(cart, "bread"));</code></pre></div></div><div><h4>Arrow functions keep this</h4><div class="code"><pre><code>class Timer {
+  seconds = 0;
+  start() {
+    <span class="c">// the arrow takes this from start(), so it is the Timer</span>
+    setInterval(() =&gt; this.seconds++, 1000);
+  }
+}</code></pre></div></div></div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>What do call, apply and bind do?</summary><p><code>call(obj, a, b)</code> and <code>apply(obj, [a, b])</code> run the function right now with <code>this = obj</code>. They only differ in how you pass the arguments. <code>bind(obj, a)</code> runs nothing. It returns a new function with <code>this</code> (and maybe some arguments) fixed for good.</p></details>
+      <details><summary>When should you not use an arrow function?</summary><p>As an object method that needs <code>this</code> to be the object, as a constructor (arrows cannot use <code>new</code>), and when you need <code>arguments</code>. Arrows are good for callbacks inside a method, where you want the outer <code>this</code>.</p></details>
+      <details><summary>Write your own <code>bind</code>.</summary><p>Return a new function that calls the original with <code>apply</code>, using the saved <code>this</code> and the saved arguments first: <code>fn.apply(ctx, [...preset, ...args])</code>. Real <code>bind</code> also works with <code>new</code>, so mention that for extra credit.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/javascript/06-this-call-apply-and-bind">06 this, call, apply and bind</a></p>
+  </article>
+
+  <article class="topic js" id="prototypes">
+    <header>
+      <h3>Prototypes: when a property is missing, ask the parent</h3>
+      <label class="done"><input type="checkbox" data-id="prototypes"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: The family recipe books</h4>
+      <p>You look for a rye bread recipe in your own notebook. It is not there, so you check your parent's notebook. Not there either, so you check the grandparent's, and so on until the chain ends. A new baker gets a blank notebook that points at the family book.</p>
+      <dl><dt>Your own notebook</dt><dd>the object itself</dd><dt>The parent's notebook</dt><dd>its prototype</dd><dt>The chain of notebooks</dt><dd>the prototype chain</dd><dt>The chain ends</dt><dd><code>null</code>: the property is <code>undefined</code></dd><dt>A blank notebook pointing at the family book</dt><dd><code>new Fn()</code></dd><dt>A neat printed cover for the same books</dt><dd><code>class</code>: nicer syntax over the same chain</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li>Reading a property walks up the <b>prototype chain</b> until it finds the name or reaches <code>null</code>.</li>
+          <li>Writing a property always changes the object you wrote on. It never changes the parent.</li>
+          <li>Put data on each object and shared functions on the prototype, so there is one copy of each method.</li>
+          <li><code>class</code> is syntax over this same system. A class is a function, and its methods live on <code>Class.prototype</code>.</li>
+          <li><code>extends</code> links one prototype to another. Call <code>super()</code> before you use <code>this</code> in a child constructor.</li>
+          <li>Check your own properties with <code>Object.hasOwn(obj, key)</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>The chain in code</h4>
+        <div class="code"><pre><code>function Dog(name) { this.name = name; }
+Dog.prototype.bark = function () { return this.name + " woof"; };
+
+const d = new Dog("Rex");
+d.bark();                                    <span class="c">// </span><span class="o">"Rex woof"</span><span class="c"></span>
+Object.getPrototypeOf(d) === Dog.prototype;  <span class="c">// </span><span class="o">true</span><span class="c"></span>
+Object.hasOwn(d, "bark");                    <span class="c">// </span><span class="o">false</span><span class="c">  it lives on the prototype</span>
+
+<span class="c">// The same thing with class</span>
+class Puppy {
+  #id = 1;                       <span class="c">// truly private</span>
+  bark() { return "woof"; }
+}
+Puppy();   <span class="c">// </span><span class="o">TypeError</span><span class="c">: Class constructor cannot be invoked without 'new'</span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary><code>__proto__</code> or <code>prototype</code>?</summary><p><code>prototype</code> is a property on a function: the object its instances will inherit from. <code>__proto__</code> is the link on every object to what it inherits from. So <code>new Dog().__proto__ === Dog.prototype</code>. Prefer <code>Object.getPrototypeOf</code>.</p></details>
+      <details><summary>What does <code>new</code> do, step by step?</summary><p>Four steps: make an empty object, link it to <code>Fn.prototype</code>, run <code>Fn</code> with <code>this</code> set to that object, and return the object (unless <code>Fn</code> returns a different object).</p></details>
+      <details><summary>Is a <code>class</code> different from a constructor function?</summary><p>Same model underneath: a function plus a prototype. The differences: class code is always strict, you must call it with <code>new</code>, it is locked until its line (like <code>let</code>), its methods are not enumerable, and <code>extends</code>, <code>super</code> and <code>#private</code> work cleanly.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/javascript/07-objects-and-prototypes">07 Objects and prototypes</a> · <a href="../viewer.html?note=learn/javascript/08-classes">08 Classes</a></p>
+  </article>
+
+  <article class="topic js" id="references">
+    <header>
+      <h3>Values and references: a copy of an object is a copy of an arrow</h3>
+      <label class="done"><input type="checkbox" data-id="references"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: A photocopy or the address of your kitchen</h4>
+      <p>Give a friend a photocopy of a recipe and they can scribble on it without changing yours. Give them the address of your kitchen and they can walk in and change your actual recipe. Primitives are photocopies. Objects are addresses.</p>
+      <dl><dt>A photocopy of the recipe</dt><dd>a primitive: the value is copied</dd><dt>The address of the kitchen</dt><dd>an object: the reference is copied</dd><dt>Two addresses, one kitchen</dt><dd>two variables, one object</dd><dt>Photocopying only the top page</dt><dd>a shallow copy (spread)</dd><dt>Copying every page and every note</dt><dd>a deep copy (<code>structuredClone</code>)</dd><dt>Two kitchens that look the same</dt><dd><code>===</code> is still false: different objects</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li>Numbers, strings, booleans, <code>null</code>, <code>undefined</code>, <code>symbol</code> and <code>bigint</code> are <b>primitives</b>. They are copied by value.</li>
+          <li>Objects, arrays and functions are copied by <b>reference</b>. <code>b = a</code> makes two names for one object.</li>
+          <li>Spread, <code>Object.assign</code> and <code>slice</code> make a <b>shallow</b> copy. Nested objects are still shared.</li>
+          <li><code>structuredClone</code> makes a <b>deep</b> copy. It cannot copy functions.</li>
+          <li><code>===</code> on objects compares identity, not content.</li>
+          <li>In React, never change state in place. React compares references, so a changed object with the same reference looks unchanged.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Shared, copied and compared</h4>
+        <div class="code"><pre><code>const a = { name: "Ana", tags: ["x"] };
+const b = a;               <span class="c">// same object, two names</span>
+b.name = "Ben";
+a.name;                    <span class="c">// </span><span class="o">"Ben"</span><span class="c"></span>
+
+const s = { ...a };        <span class="c">// shallow copy</span>
+s.tags.push("y");
+a.tags;                    <span class="c">// </span><span class="o">["x", "y"]</span><span class="c">  tags is still shared</span>
+
+const deep = structuredClone(a);
+deep.tags.push("z");
+a.tags;                    <span class="c">// </span><span class="o">["x", "y"]</span><span class="c">  untouched</span>
+
+{} === {};                 <span class="c">// </span><span class="o">false</span><span class="c">  two different objects</span>
+[1] === [1];               <span class="c">// </span><span class="o">false</span><span class="c"></span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>Is JavaScript pass by value or pass by reference?</summary><p>Always by value, but for an object the value is an arrow to the object. Changing the object inside a function changes it for the caller. Giving the parameter a new value does not.</p></details>
+      <details><summary>Shallow copy or deep copy? How do you make each?</summary><p>A shallow copy covers the top level only: spread, <code>Object.assign</code>, <code>slice</code>. A deep copy covers every level: <code>structuredClone</code> (handles dates, maps, sets and loops, but not functions). <code>JSON.parse(JSON.stringify(x))</code> is the old trick and loses dates, <code>undefined</code>, functions and maps.</p></details>
+      <details><summary>How do you compare two objects by content?</summary><p><code>===</code> compares the arrow, not the content. Write a deep equal (same keys, then compare each value), or use a tested helper: <code>util.isDeepStrictEqual</code>, Lodash <code>_.isEqual</code>, or <code>toEqual</code> in tests. <code>JSON.stringify</code> breaks when the key order differs.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/javascript/03-reference-vs-copy">03 Reference vs copy</a></p>
+  </article>
+
+  <article class="topic js" id="coercion">
+    <header>
+      <h3>Coercion: know the falsy list and use ===</h3>
+      <label class="done"><input type="checkbox" data-id="coercion"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: Is the bowl empty?</h4>
+      <p>A baker checks a bowl with a quick look: empty, zero spoons, a blank label and a missing bowl all count as "nothing here". That is falsy. But a bowl holding a tiny pinch still counts as something. Be exact about what you are checking.</p>
+      <dl><dt>Empty bowl, zero spoons, blank label, no bowl</dt><dd>falsy: <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code></dd><dt>A bowl with a pinch in it</dt><dd>truthy, even <code>"0"</code>, <code>[]</code> and <code>{}</code></dd><dt>"Is it the exact same bowl and type?"</dt><dd><code>===</code></dd><dt>"Do they look alike after some guessing?"</dt><dd><code>==</code> (coerces first)</dd><dt>Use the fallback only when there is no bowl</dt><dd><code>??</code> (only <code>null</code> and <code>undefined</code>)</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li>There are 8 falsy values: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy, including <code>[]</code> and <code>{}</code>.</li>
+          <li><code>==</code> converts types before it compares, with surprising rules. <code>===</code> does not. Use <code>===</code>.</li>
+          <li><code>||</code> falls back for any falsy value. <code>??</code> falls back only for <code>null</code> and <code>undefined</code>.</li>
+          <li><code>+</code> with a string joins. Other math operators turn strings into numbers.</li>
+          <li><code>typeof null</code> is <code>"object"</code> (an old bug that stayed). <code>NaN === NaN</code> is false: use <code>Number.isNaN</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Output questions you will meet</h4>
+        <div class="code"><pre><code>null == undefined;     <span class="c">// </span><span class="o">true</span><span class="c"></span>
+null == 0;             <span class="c">// </span><span class="o">false</span><span class="c"></span>
+[] == false;           <span class="c">// </span><span class="o">true</span><span class="c">   but [] is truthy!</span>
+"5" - 1;               <span class="c">// </span><span class="o">4</span><span class="c"></span>
+"5" + 1;               <span class="c">// </span><span class="o">"51"</span><span class="c"></span>
+0 || 5;                <span class="c">// </span><span class="o">5</span><span class="c">    0 is falsy</span>
+0 ?? 5;                <span class="c">// </span><span class="o">0</span><span class="c">    0 is not null</span>
+NaN === NaN;           <span class="c">// </span><span class="o">false</span><span class="c"></span>
+typeof null;           <span class="c">// </span><span class="o">"object"</span><span class="c"></span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>Name the falsy values.</summary><p><code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. The trap: <code>if (count)</code> treats a real <code>0</code> as missing.</p></details>
+      <details><summary><code>||</code> or <code>??</code> for a default value?</summary><p><code>a || b</code> uses <code>b</code> for any falsy <code>a</code>, so <code>0</code> and <code>""</code> get replaced. <code>a ?? b</code> uses <code>b</code> only for <code>null</code> and <code>undefined</code>. For <code>volume = input ?? 50</code>, <code>??</code> is usually what you want.</p></details>
+      <details><summary>Is there a good reason to use <code>==</code>?</summary><p>One: <code>x == null</code> checks for <code>null</code> and <code>undefined</code> in one go. Everywhere else use <code>===</code>.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/javascript/02-values-types-and-coercion">02 Values, types and coercion</a></p>
+  </article>
+</div></section>
+
+<section class="band sec" id="db"><div class="wrap">
+  <h2>Databases: five ideas behind "make this query fast" and "keep this data safe"</h2>
+  <p>The examples use PostgreSQL. The ideas are the same in MySQL and others. Say what you would measure first.</p>
+
+  <article class="topic db" id="indexes">
+    <header>
+      <h3>Indexes: a sorted shortcut, paid for on every write</h3>
+      <label class="done"><input type="checkbox" data-id="indexes"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: The index at the back of a cookbook</h4>
+      <p>To find "rye bread" you could read every page, or look in the index at the back, which lists names in order with a page number next to each. The index takes space, and every time a new recipe is added, the index must be updated too.</p>
+      <dl><dt>Reading every page</dt><dd>a sequential scan</dd><dt>The sorted index at the back</dt><dd>a B-tree index</dd><dt>Page number next to each name</dt><dd>a pointer to the row</dd><dt>An index by author, then by title</dt><dd>a composite index: order matters</dd><dt>Updating the index for every new recipe</dt><dd>the write cost of an index</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li>An index is a <b>sorted copy of one or more columns</b> with a pointer to each row. A B-tree finds a value in a few steps, even in millions of rows.</li>
+          <li>It speeds up <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code> and <code>UNIQUE</code> checks.</li>
+          <li>A <b>composite</b> index <code>(a, b)</code> helps queries on <code>a</code>, or on <code>a</code> and <code>b</code>. It does not help a query on <code>b</code> alone (the leftmost-prefix rule).</li>
+          <li>A <b>covering</b> index holds every column the query needs, so the database never reads the table.</li>
+          <li>Every index slows <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> and takes space. Index for real queries.</li>
+          <li>Primary keys and unique constraints already create an index. Foreign keys in Postgres do not.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Create and use an index</h4>
+        <div class="code"><pre><code><span class="c">-- Slow: reads the whole table</span>
+SELECT * FROM orders WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20;
+
+<span class="c">-- One composite index serves it: equality first, then the sort column</span>
+CREATE INDEX idx_orders_user_created ON orders (user_id, created_at DESC);
+
+<span class="c">-- A function on the column hides it from the index</span>
+WHERE date_trunc('day', created_at) = '2026-12-02'   <span class="c">-- </span><span class="o">cannot use the index</span><span class="c"></span>
+WHERE created_at &gt;= '2026-12-02' AND created_at &lt; '2026-12-03'   <span class="c">-- </span><span class="o">can</span><span class="c"></span>
+
+<span class="c">-- Partial index: only the rows you search</span>
+CREATE INDEX idx_orders_open ON orders (created_at) WHERE status = 'open';</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>Why not index every column?</summary><p>Every index slows every write and takes disk and memory. Many single-column indexes also help multi-column queries less than one good composite index. Index for the queries you really run, and drop unused ones (look at <code>pg_stat_user_indexes</code>).</p></details>
+      <details><summary>Does the column order in a composite index matter?</summary><p>Yes. <code>(user_id, created_at)</code> finds "orders of user 42, newest first". <code>(created_at, user_id)</code> cannot jump straight to one user. Put the equality columns first, then the range or <code>ORDER BY</code> column.</p></details>
+      <details><summary>My query does not use the index. Why?</summary><p>Common causes: a function on the column (rewrite it as a range), a leading wildcard like <code>LIKE '%son'</code>, a type mismatch, skipping the first column of a composite index, or old statistics (run <code>ANALYZE</code>). Also, on a small table or when most rows match, a full scan is simply cheaper.</p></details>
+      <details><summary>Clustered or non-clustered index?</summary><p>A clustered index keeps the table rows themselves in index order, so a table can have only one. In MySQL InnoDB the primary key is the clustered index. PostgreSQL keeps rows in an unordered heap, and every index points into it.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/database/09-indexes-and-b-trees">09 Indexes and B-trees</a> · <a href="../viewer.html?note=learn/database/10-composite-partial-and-covering-indexes">10 Composite, partial and covering indexes</a> · <a href="../viewer.html?note=learn/database/26-what-an-index-costs">26 What an index costs, and when Postgres ignores it</a></p>
+  </article>
+
+  <article class="topic db" id="explain">
+    <header>
+      <h3>EXPLAIN: ask the database how it will run your query</h3>
+      <label class="done"><input type="checkbox" data-id="explain"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: The head baker's plan versus the real bake</h4>
+      <p>Before a big order, the head baker says how they plan to do it: "I will use the big oven, then glaze." That is the plan. Afterwards you compare it with what really happened: how long each step took and how many loaves came out. The plan can be wrong if the baker's guess about the order size was wrong.</p>
+      <dl><dt>The baker's plan</dt><dd><code>EXPLAIN</code>: the estimated plan</dd><dt>Doing it and timing each step</dt><dd><code>EXPLAIN ANALYZE</code>: really runs the query</dd><dt>Guessing the order size</dt><dd>the planner's statistics (row estimates)</dd><dt>A guess far from reality</dt><dd>stale statistics: run <code>ANALYZE</code></dd><dt>Checking every shelf</dt><dd>Seq Scan</dd><dt>Using the index to jump</dt><dd>Index Scan</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><code>EXPLAIN</code> shows the plan. <code>EXPLAIN ANALYZE</code> also <b>runs</b> the query (careful with <code>UPDATE</code> and <code>DELETE</code>: wrap them in a transaction and roll back) and shows real times and row counts.</li>
+          <li>Read the plan from the <b>innermost line out</b>. Find the node with the most time or the most rows thrown away.</li>
+          <li><b>Seq Scan</b> reads the whole table. <b>Index Scan</b> and <b>Index Only Scan</b> use an index. <b>Bitmap Scan</b> is in between.</li>
+          <li>Join types: <b>Nested Loop</b> (good for few rows), <b>Hash Join</b> and <b>Merge Join</b> (good for many rows).</li>
+          <li>Compare <code>rows=</code> (estimate) with <code>actual rows=</code>. A big gap means the planner is guessing badly.</li>
+          <li>A Seq Scan is fine on a small table. It is a problem on a big table when you want a few rows.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Before and after (example output)</h4>
+        <div class="code"><pre><code>EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 42;
+
+<span class="c">-- Before: no index</span>
+Seq Scan on orders  (cost=0.00..18334.00 rows=100 width=64)
+                    (actual time=0.02..95.10 rows=98 loops=1)
+  Filter: (user_id = 42)
+  Rows Removed by Filter: 999902        <span class="c">-- </span><span class="o">read a million rows for 98</span><span class="c"></span>
+Execution Time: 95.3 ms
+
+CREATE INDEX ON orders (user_id);
+
+<span class="c">-- After</span>
+Index Scan using orders_user_id_idx on orders
+                    (actual time=0.03..0.12 rows=98 loops=1)
+  Index Cond: (user_id = 42)
+Execution Time: 0.2 ms                  <span class="c">-- </span><span class="o">about 475 times faster</span><span class="c"></span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary><code>EXPLAIN</code> guessed 10 rows but 500,000 came back. What does that mean?</summary><p>The planner's statistics are wrong, so it may pick a bad plan. A nested loop is great for 10 rows and terrible for 500,000. Run <code>ANALYZE</code>. If that is not enough, raise the statistics target or add extended statistics.</p></details>
+      <details><summary>Is a Seq Scan always bad?</summary><p>No. On a small table, or when most rows match, reading in order is cheaper than jumping through an index. It is a problem when the table is big and you want only a few rows.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/database/11-reading-explain">11 Reading EXPLAIN</a></p>
+  </article>
+
+  <article class="topic db" id="queries">
+    <header>
+      <h3>Query patterns: fewer trips, and pages that stay fast</h3>
+      <label class="done"><input type="checkbox" data-id="queries"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: One trip to the pantry, not one per ingredient</h4>
+      <p>To bake a cake you need ten ingredients. A slow baker walks to the pantry ten times, one ingredient each. A quick baker takes a list and brings everything in one trip. Asking for a page of results is similar: skipping 5,000 items by counting them one by one is slow. Remembering where you stopped is fast.</p>
+      <dl><dt>One walk to the pantry per ingredient</dt><dd>N+1: one query per item</dd><dt>One trip with a list</dt><dd>a join, or <code>IN</code>, or eager loading</dd><dt>Counting past 5,000 items to reach page 251</dt><dd><code>OFFSET</code>: reads and drops every skipped row</dd><dt>A bookmark where you stopped</dt><dd>keyset pagination</dd><dt>Bringing the whole pantry for one egg</dt><dd><code>SELECT *</code></dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><b>N+1:</b> one query for a list, then one more for each row. A page with 100 items runs 101 queries. Fix with a join, one <code>IN</code> query, or the ORM's eager loading.</li>
+          <li>Count queries per request in development. A fast query run 300 times is still slow.</li>
+          <li><b><code>OFFSET</code> pagination</b> gets slower on later pages. <b>Keyset pagination</b> uses <code>WHERE (created_at, id) &lt; (...)</code> with an index and costs the same on every page.</li>
+          <li>Keyset needs a stable, unique sort. Add <code>id</code> as a tie breaker. You cannot jump to page 37.</li>
+          <li>Select the columns you need, and add <code>LIMIT</code> to anything that returns a list.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>N+1 and its fix, then keyset</h4>
+        <div class="code"><pre><code><span class="c">// N+1: 1 query for orders + 1 per order</span>
+const orders = await db.query("SELECT * FROM orders LIMIT 100");
+for (const o of orders) {
+  o.user = await db.query("SELECT * FROM users WHERE id = $1", [o.user_id]);
+}   <span class="c">// </span><span class="o">101 queries</span><span class="c"></span>
+
+<span class="c">// Fix: one more query for all the users</span>
+const ids = orders.map(o =&gt; o.user_id);
+const users = await db.query("SELECT * FROM users WHERE id = ANY($1)", [ids]);
+<span class="c">// </span><span class="o">2 queries</span><span class="c">. Or one JOIN.</span>
+
+<span class="c">// Keyset pagination: "give me 20 rows after the last one I saw"</span>
+<span class="c">// SELECT * FROM orders</span>
+<span class="c">// WHERE (created_at, id) &lt; ($1, $2)</span>
+<span class="c">// ORDER BY created_at DESC, id DESC LIMIT 20;</span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>What is N+1 and how do you find it?</summary><p>One query for a list, then one more query for each item. Find it by logging queries in development or counting queries per request in your monitoring. Fix it with eager loading, a join, or one batched <code>IN</code> query.</p></details>
+      <details><summary>What is the downside of keyset pagination?</summary><p>You cannot jump to "page 37". You need a stable, unique sort key (add <code>id</code> as a tie breaker) and an index that matches the sort. In return, every page costs the same, unlike <code>OFFSET</code>.</p></details>
+      <details><summary>Why avoid <code>SELECT *</code>?</summary><p>It sends columns you do not use, blocks index-only scans, and can break your code when columns change. Naming the columns also shows what the code depends on.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/database/12-n-plus-1-queries-and-orms">12 N+1 queries and ORMs</a> · <a href="../viewer.html?note=learn/database/17-pagination">17 Pagination</a></p>
+  </article>
+
+  <article class="topic db" id="schema">
+    <header>
+      <h3>Schema design: store each fact once, and pick the right types</h3>
+      <label class="done"><input type="checkbox" data-id="schema"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: Pantry labels</h4>
+      <p>If you write the price of flour on ten different labels, then when it changes you must fix ten labels and some will be missed. Better: one price list, and the labels point to it. But sometimes a baker copies the price onto a label on purpose, because walking to the price list a hundred times a day is slow.</p>
+      <dl><dt>One price list, labels point to it</dt><dd>normalized tables with foreign keys</dd><dt>The same price on ten labels</dt><dd>duplicated data that can drift apart</dd><dt>A copy on the label for speed</dt><dd>denormalization, on purpose</dd><dt>A unique number on each jar</dt><dd>a primary key</dd><dt>Counting money in whole cents</dt><dd>integer cents or <code>NUMERIC</code>, never floats</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><b>1NF:</b> one value per cell, no repeating groups. <b>2NF:</b> every column depends on the whole key. <b>3NF:</b> columns depend on the key, not on each other.</li>
+          <li>Normalize first. Denormalize only when a read is measurably too slow, and say what it costs.</li>
+          <li>Use <b>foreign keys</b>, <code>NOT NULL</code>, <code>UNIQUE</code> and <code>CHECK</code> so the database blocks bad data.</li>
+          <li>Money: <code>NUMERIC(12,2)</code> or integer cents. Never floating point.</li>
+          <li>IDs: auto-increment is small and ordered. UUID v4 is unguessable but scatters index inserts. UUID v7 is a good middle.</li>
+          <li>Timestamps: use <code>timestamptz</code> and store UTC.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>A small schema</h4>
+        <div class="code"><pre><code>CREATE TABLE customers (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email      text NOT NULL UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer_id  bigint NOT NULL REFERENCES customers(id),
+  total_cents  integer NOT NULL CHECK (total_cents &gt;= 0),   <span class="c">-- </span><span class="o">money as whole cents</span><span class="c"></span>
+  status       text NOT NULL DEFAULT 'open',
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ON orders (customer_id);   <span class="c">-- </span><span class="o">Postgres does not index foreign keys for you</span><span class="c"></span></code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>When would you denormalize?</summary><p>When a read is very frequent and a join or sum is measurably too slow, like a feed or a counter. Options: a cached column updated in the same transaction, a summary table, or a materialized view. Say the cost: harder writes, and copies that can drift apart.</p></details>
+      <details><summary>How do you store money?</summary><p>As <code>NUMERIC</code> with a fixed scale, or as whole cents in an integer. Floats cannot hold 0.1 exactly, so sums drift. Store the currency code next to the amount.</p></details>
+      <details><summary>Auto-increment IDs or UUIDs?</summary><p>Auto-increment is small, fast and ordered, but guessable and hard to use across several databases. A random UUID (v4) is unique everywhere and not guessable, but it is bigger and its random order scatters inserts in the index. UUID v7 is time ordered, so it keeps most benefits and inserts in order.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/database/06-keys-and-relationships">06 Keys and relationships</a> · <a href="../viewer.html?note=learn/database/07-normalization">07 Normalization</a> · <a href="../viewer.html?note=learn/database/08-constraints-and-data-types">08 Constraints and data types</a></p>
+  </article>
+
+  <article class="topic db" id="transactions">
+    <header>
+      <h3>Transactions: all of it happens, or none of it</h3>
+      <label class="done"><input type="checkbox" data-id="transactions"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: The cash register at closing time</h4>
+      <p>A sale has two steps: take the money, hand over the bread. If the till jams between them, you must undo the first step, not keep half a sale. When two bakers reach for the last loaf at the same time, someone has to wait, or the shop sells the same loaf twice.</p>
+      <dl><dt>Take money and hand over bread as one sale</dt><dd>a transaction (<code>BEGIN</code> ... <code>COMMIT</code>)</dd><dt>Till jams, the sale is undone</dt><dd><code>ROLLBACK</code></dd><dt>Two bakers, one last loaf</dt><dd>a race condition</dd><dt>One baker holds the loaf, the other waits</dt><dd>a lock (<code>FOR UPDATE</code>)</dd><dt>Each baker waits for the loaf the other holds</dt><dd>a deadlock</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><b>ACID:</b> <b>A</b>tomic (all or nothing), <b>C</b>onsistent (rules stay true), <b>I</b>solated (transactions do not see each other's half work), <b>D</b>urable (committed means saved).</li>
+          <li>Isolation levels trade safety against speed. PostgreSQL's default is <code>READ COMMITTED</code>.</li>
+          <li>A <b>lost update</b> happens when two transactions read the same value, then both write. Fix with an atomic <code>UPDATE</code>, a row lock, or a version column.</li>
+          <li><b>Pessimistic</b> locking: lock first (<code>SELECT ... FOR UPDATE</code>). <b>Optimistic</b>: no lock, check a version number when you write, retry on conflict.</li>
+          <li><b>Deadlock:</b> A waits for B and B waits for A. The database stops one of them. Lock rows in the same order and keep transactions short.</li>
+          <li>Never call an API or wait for the user inside a transaction.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Transfer money, and sell the last item</h4>
+        <div class="code"><pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;      <span class="c">-- </span><span class="o">both happen, or neither</span><span class="c"></span>
+
+<span class="c">-- Two buyers, one item: make check and change ONE step</span>
+UPDATE items SET stock = stock - 1
+WHERE id = 7 AND stock &gt; 0;      <span class="c">-- </span><span class="o">check the number of rows changed</span><span class="c"></span>
+
+<span class="c">-- Or lock the row first</span>
+BEGIN;
+SELECT stock FROM items WHERE id = 7 FOR UPDATE;   <span class="c">-- others wait here</span>
+UPDATE items SET stock = stock - 1 WHERE id = 7;
+COMMIT;</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>What do the isolation levels prevent?</summary><div class="tbl"><table>
+<thead><tr><th>Level</th><th>Dirty read</th><th>Non-repeatable read</th><th>Phantom</th></tr></thead>
+<tbody>
+<tr><td><code>READ UNCOMMITTED</code></td><td>possible</td><td>possible</td><td>possible</td></tr>
+<tr><td><code>READ COMMITTED</code></td><td>prevented</td><td>possible</td><td>possible</td></tr>
+<tr><td><code>REPEATABLE READ</code></td><td>prevented</td><td>prevented</td><td>possible*</td></tr>
+<tr><td><code>SERIALIZABLE</code></td><td>prevented</td><td>prevented</td><td>prevented</td></tr>
+</tbody></table></div>
+<p>*That is the SQL standard. In PostgreSQL, <code>REPEATABLE READ</code> also blocks phantoms, and dirty reads never happen. Higher levels mean fewer surprises but more waiting or retries.</p></details>
+      <details><summary>Optimistic or pessimistic locking?</summary><p>Optimistic when conflicts are rare (editing a profile): no lock, just retry on the rare conflict. Pessimistic when conflicts are common or a retry is costly (the last seat, money): lock first with <code>FOR UPDATE</code>.</p></details>
+      <details><summary>Two buyers want the last item. How do you stop a double sale?</summary><p>Make the check and the change one step: <code>UPDATE items SET stock = stock - 1 WHERE id = ? AND stock &gt; 0</code>, then check how many rows changed. Or use <code>SELECT ... FOR UPDATE</code> in a transaction. Add <code>CHECK (stock &gt;= 0)</code> as a safety net. The wrong way: read the stock in the app, then write it.</p></details>
+      <details><summary>What causes a deadlock, and how do you reduce them?</summary><p>A holds row 1 and wants row 2, while B holds row 2 and wants row 1. Reduce them: touch rows in the same order (by id), keep transactions short with no network calls inside, use indexes so fewer rows lock, and retry when the database reports a deadlock.</p></details>
+      <details><summary>Do the SQL standard isolation levels match PostgreSQL?</summary><p>Not exactly. PostgreSQL never allows dirty reads: <code>READ UNCOMMITTED</code> acts like <code>READ COMMITTED</code>. Its <code>REPEATABLE READ</code> also blocks phantoms. Higher levels mean fewer surprises but more waiting or retries.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/database/13-transactions-and-acid">13 Transactions and ACID</a> · <a href="../viewer.html?note=learn/database/14-isolation-levels">14 Isolation levels</a> · <a href="../viewer.html?note=learn/database/15-locks-and-deadlocks">15 Locks and deadlocks</a></p>
+  </article>
+</div></section>
+
+<section class="band sec" id="sd"><div class="wrap">
+  <h2>System design: six topics behind "design X" and planning questions</h2>
+  <p>Common in mid-level and senior rounds. There is no single right answer. The interviewer wants to see you clarify, estimate, sketch, go deep on the hard part and name the trade-offs. The last topic is about planning work so that AI tools help you instead of guessing.</p>
+
+  <article class="topic sd" id="sd-framework">
+    <header>
+      <h3>The interview framework: clarify and estimate before you draw</h3>
+      <label class="done"><input type="checkbox" data-id="sd-framework"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: A cake order for a party</h4>
+      <p>A good baker does not start mixing. They ask how many guests, any allergies, and when it is needed. They work out how much flour that means, agree on the plan, and spend most of the time on the hard part, the tall tiers. They also say what they will not do.</p>
+      <dl><dt>How many guests? Any allergies?</dt><dd>requirements: functional and non-functional</dd><dt>How much flour and how many ovens?</dt><dd>estimates: requests per second, storage</dd><dt>A rough sketch on paper</dt><dd>the simple high-level design</dd><dt>The tall tiers</dt><dd>the deep dive on the hardest part</dd><dt>"I will not do custom lettering today"</dt><dd>stating the scope and trade-offs</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><b>1. Clarify</b> (5 min): who uses it, the main features, how big, how fast, how reliable.</li>
+          <li><b>2. Estimate</b> (5 min): requests per second, storage, bandwidth. Round freely. The size matters, not the digits.</li>
+          <li><b>3. API and data</b> (5 min): the two or three calls and the main tables.</li>
+          <li><b>4. Draw</b> (10 min): the simple version first: client, load balancer, servers, database.</li>
+          <li><b>5. Deep dive</b> (15 min): the part that is hard for this system (hot keys, fan-out, consistency).</li>
+          <li><b>6. Trade-offs</b> (5 min): what breaks first, what it costs, what you would change at 10 times the size.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Worked example: a URL shortener</h4>
+        <div class="code"><pre><code>Requirements   create a short link, redirect to the long URL
+Scale          100M new links a month, reads 10x writes
+Writes         100M / 2.6M seconds a month = about 40 per second
+Reads          40 x 10 = 400 per second, about 1,200 at peak
+Storage        100M x 500 bytes = 50 GB a month, about 3 TB in 5 years
+API            POST /links {url} -&gt; {code}      GET /:code -&gt; 301 or 302
+Data           links(code PRIMARY KEY, url, created_at, owner_id)
+Short code     7 characters of base62 = 3.5 trillion codes
+Trade-off      301 is cached by browsers (less load, no click counts)
+               302 hits you every time (more load, full analytics)</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>A design question starts. What do you ask first?</summary><p>Who uses it and what the main features are. Then the size and goals: how many users, read-heavy or write-heavy, how fast, how reliable. Example: "Is it okay if a new post shows up after a few seconds?" Then say what you will leave out.</p></details>
+      <details><summary>How do you estimate requests per second quickly?</summary><p>Users per day × actions per user ÷ 100,000 (a round 86,400). Peak is 2 to 3 times the average. Example: 10 million users × 10 reads = 100 million a day, about 1,000 per second, and 2,000 to 3,000 at peak. Round freely: only the size matters.</p></details>
+      <details><summary>URL shortener: 301 or 302 redirect?</summary><p>A 301 is cached by browsers, so repeat clicks skip your servers: less load, but no click counts. A 302 sends every click through you: more load, full analytics. Naming this trade-off is the point of the question.</p></details>
+      <details><summary>The interviewer names a tool you do not know. What do you say?</summary><p>Say so, then reason from what it must do. "I have not used Cassandra, but if it is a wide-column store made for writes, it fits this activity log." Reasoning beats name dropping.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/system-design/01-the-interview-framework">01 The interview framework</a> · <a href="../viewer.html?note=learn/system-design/16-latency-numbers-and-estimation">16 Latency numbers and estimation</a></p>
+  </article>
+
+  <article class="topic sd" id="sd-blocks">
+    <header>
+      <h3>Building blocks: most designs are the same seven boxes in a new order</h3>
+      <label class="done"><input type="checkbox" data-id="sd-blocks"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: A bakery chain</h4>
+      <p>At a busy bakery, a host at the door sends each customer to a free cashier. Any cashier can serve anyone, because orders go on a shared board, not into one cashier's head. Popular loaves wait in a display case by the door. Small kiosks near homes sell the common items. Order tickets go on a rail for the kitchen. Flour sacks live in the warehouse.</p>
+      <dl><dt>The host sending people to a free cashier</dt><dd>load balancer</dd><dt>Cashiers who remember nothing</dt><dd>stateless app servers</dd><dt>The display case</dt><dd>cache</dd><dt>Kiosks near homes</dt><dd>CDN</dd><dt>The order book in the back office</dt><dd>database: the source of truth</dd><dt>The ticket rail for the kitchen</dt><dd>message queue</dd><dt>The flour warehouse</dt><dd>object storage</dd><dt>Only one oven in the shop</dt><dd>a single point of failure</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><b>Load balancer:</b> spreads requests over servers and skips unhealthy ones (health checks).</li>
+          <li><b>Stateless app servers:</b> keep sessions in Redis, the database or a signed token, never in server memory. Then any server can serve any request.</li>
+          <li><b>CDN:</b> serves static files (images, JS, video) from a place near the user.</li>
+          <li><b>Database:</b> the source of truth. <b>Cache:</b> a fast in-memory copy of hot data, often Redis.</li>
+          <li><b>Queue:</b> holds work for later, so the request can return fast. <b>Object storage</b> (S3): files and blobs.</li>
+          <li><b>Vertical scaling</b> is a bigger machine: simple but has a ceiling. <b>Horizontal scaling</b> is more machines: needs stateless servers.</li>
+          <li>Look for every single point of failure and run at least two of the important ones.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>The standard web app</h4>
+        <div class="code"><pre><code>          Users
+            |
+            v
+           CDN  ------------&gt;  static files (images, JS)
+            |
+            v
+      Load balancer
+       /    |    \
+      v     v     v
+   App 1  App 2  App 3      stateless: add more when busy
+      \     |     /
+       v    v    v
+     Cache (Redis)          hit: answer in about 1 ms
+            | miss
+            v
+     Database primary  ---&gt;  read replicas
+            |
+            v
+     Queue  ---&gt;  Workers  ---&gt;  Object storage (S3)
+                 (emails, image resizing, reports)</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>Why should app servers be stateless?</summary><p>If a server keeps a user's session in its own memory, that user must come back to that server, and a crash logs them out. Keep state outside (Redis, a database, a signed token). Then the load balancer can send any request anywhere, and you can add or remove servers freely.</p></details>
+      <details><summary>When do you move from a bigger server to more servers?</summary><p>Start bigger: it is simple and needs no code change. Go to more servers when you reach the biggest machine, when you need to survive a crash (one machine is a single point of failure), or when you need to follow traffic up and down. App servers scale out easily; databases are harder.</p></details>
+      <details><summary>What if the load balancer itself dies?</summary><p>It is a single point of failure, so run two (one active, one waiting, sharing one address) or use a managed cloud load balancer that is already redundant. Ask "what if this box dies?" about every box in the drawing.</p></details>
+      <details><summary>Where do uploaded images go?</summary><p>Into object storage (like S3), not the database. Keep only the file key and details in the database, serve files through a CDN, and let the client upload straight to storage with a presigned URL so the bytes skip your servers.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/system-design/02-scaling-up-vs-out">02 Scaling up vs out</a> · <a href="../viewer.html?note=learn/system-design/03-load-balancers">03 Load balancers</a> · <a href="../viewer.html?note=learn/system-design/05-cdn">05 CDN</a> · <a href="../viewer.html?note=learn/system-design/18-object-storage-and-presigned-uploads">18 Object storage and presigned uploads</a></p>
+  </article>
+
+  <article class="topic sd" id="sd-caching">
+    <header>
+      <h3>Caching: a fast copy of hot data, and the risk that it goes old</h3>
+      <label class="done"><input type="checkbox" data-id="sd-caching"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: The display case</h4>
+      <p>Baking a loaf takes an hour, so the bakery keeps popular loaves in a display case. Most customers are served at once. But the case holds yesterday's bread if nobody replaces it, and when the whole case sells out at 8 am, everyone rushes the kitchen at the same moment.</p>
+      <dl><dt>A loaf in the display case</dt><dd>a cache hit</dd><dt>Not in the case, go to the kitchen</dt><dd>a cache miss, read the database</dd><dt>Throw out bread after a day</dt><dd>TTL (time to live)</dd><dt>Bread that is yesterday's</dt><dd>stale data</dd><dt>Everyone rushes the kitchen when the case empties</dt><dd>a cache stampede</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><b>Cache-aside:</b> read the cache. On a miss, read the database and put the result in the cache. On a write, update the database, then <b>delete</b> the cache key.</li>
+          <li>A <b>TTL</b> limits how old a copy can get, even if you forget to delete it.</li>
+          <li>You trade <b>freshness for speed</b>. Decide per data how old is fine: a product description minutes, a stock count at checkout never.</li>
+          <li>A <b>stampede</b> happens when a hot key expires and many requests rebuild it together. Use a lock, random TTL jitter, or refresh early.</li>
+          <li>Plan for the cache being down: the database must survive a short outage.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Cache-aside</h4>
+        <div class="code"><pre><code>async function getProduct(id) {
+  const key = "product:" + id;
+
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);            <span class="c">// </span><span class="o">fast path</span><span class="c"></span>
+
+  const row = await db.product.findUnique({ where: { id } });
+  <span class="c">// TTL with a little random jitter so keys do not expire together</span>
+  const ttl = 300 + Math.floor(Math.random() * 60);
+  await redis.set(key, JSON.stringify(row), { EX: ttl });
+  return row;
+}
+
+async function updateProduct(id, data) {
+  await db.product.update({ where: { id }, data });
+  await redis.del("product:" + id);           <span class="c">// </span><span class="o">delete, do not update</span><span class="c"></span>
+}</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>Why is cache invalidation hard?</summary><p>Every copy can go old: a write skips the cache, two updates race, or another region keeps the old value. You trade freshness for speed. Decide per piece of data how old is fine (product text: minutes, stock at checkout: never) and pick the TTL to match.</p></details>
+      <details><summary>After a write, delete the cache key or update it?</summary><p>Usually delete. Two updates can reach the cache in the wrong order and leave an old value until the TTL ends. After a delete, the next read loads the current value from the database.</p></details>
+      <details><summary>How do you stop a cache stampede?</summary><p>A hot key expires and many requests hit the database at once. Fixes: let one request rebuild the key while the others wait (a lock, or "single flight"), add random jitter to TTLs, and refresh hot keys before they expire.</p></details>
+      <details><summary>What happens if Redis goes down?</summary><p>All reads fall through to the database, which may not survive the load. Plan for it: replicate Redis, set timeouts so a slow cache does not slow every request, and make sure the database can handle a short outage (or limit traffic until the cache is back).</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/system-design/04-caching">04 Caching</a></p>
+  </article>
+
+  <article class="topic sd" id="sd-scaling">
+    <header>
+      <h3>Scaling data: replicas for reads, shards for writes</h3>
+      <label class="done"><input type="checkbox" data-id="sd-scaling"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: More notebooks, then more kitchens</h4>
+      <p>One order book gets too busy. First you make photocopies for people who only read it, but the copies are a few minutes behind. If even writing is too busy, you split orders by customer name across several kitchens, A to M in one, N to Z in another. Now each kitchen is smaller, but a question about all customers is harder.</p>
+      <dl><dt>Photocopies of the order book</dt><dd>read replicas</dd><dt>Copies a few minutes behind</dt><dd>replication lag</dd><dt>Split orders by customer name</dt><dd>sharding by a shard key</dd><dt>A to M in one kitchen</dt><dd>one shard</dd><dt>Everyone orders from the A to M kitchen</dt><dd>a hot shard (bad key)</dd><dt>Two shops cannot phone each other</dt><dd>a network partition (CAP)</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li><b>Read replicas</b> copy the primary. They add read capacity, but they can be behind (<b>replication lag</b>).</li>
+          <li>After a write, read your own data from the primary for a short time, or you may see old data.</li>
+          <li><b>Sharding</b> splits data across databases by a <b>shard key</b>. It adds capacity, but it makes cross-shard queries and transactions hard.</li>
+          <li>A good shard key spreads load evenly and matches the main access pattern. <code>user_id</code> is common. Country and <code>created_at</code> are usually bad.</li>
+          <li><b>Consistent hashing</b> lets you add a shard and move only a small part of the data.</li>
+          <li><b>CAP:</b> when the network splits, you choose consistency (refuse some requests) or availability (answer, maybe with old data).</li>
+          <li>Order to try: fix queries, add indexes, cache, add replicas, scale up, and shard last.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Replicas and shards</h4>
+        <div class="code"><pre><code>Writes ---&gt; Primary ---copy---&gt; Replica 1 ---&gt; reads
+                    \---copy---&gt; Replica 2 ---&gt; reads
+            (replicas can be a little behind)
+
+Sharding by user_id:
+  shard = hash(user_id) % 4
+
+  user 17 -&gt; shard 1      user 42 -&gt; shard 2
+  user 18 -&gt; shard 3      user 99 -&gt; shard 0
+
+Adding a 5th shard with "% 5" moves most users.
+Consistent hashing moves only about 1 in 5.</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>The database is slow. What do you try, in order?</summary><p>Measure first. Then fix queries and indexes, then cache hot reads, then add read replicas, then a bigger primary. Shard last, because the extra complexity never goes away.</p></details>
+      <details><summary>A user saves their profile, refreshes and sees the old data. Why?</summary><p>Replication lag. The write went to the primary, but the read came from a replica that is still behind. Fix: for a short time after a user writes, read from the primary, or always read that user's own data from the primary.</p></details>
+      <details><summary>How do you pick a shard key?</summary><p>It should spread data and traffic evenly (many different values, no giant one) and match the main access pattern, so most queries hit one shard. <code>user_id</code> is common. Bad keys: country (one country dominates) and <code>created_at</code> (all new writes hit one shard).</p></details>
+      <details><summary>Explain CAP with an example.</summary><p>Two data centres lose the link between them. A bank should refuse writes it cannot confirm on both sides (consistency over availability). A social feed should keep taking posts and catch up later (availability over consistency). With no failure you get both: CAP is about what you give up during one.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/system-design/19-replication-and-quorums">19 Replication and quorums</a> · <a href="../viewer.html?note=learn/system-design/20-consistent-hashing">20 Consistent hashing</a> · <a href="../viewer.html?note=learn/system-design/07-consistency-and-cap">07 Consistency and CAP</a></p>
+  </article>
+
+  <article class="topic sd" id="sd-queues">
+    <header>
+      <h3>Queues: do slow work later, and make retries safe</h3>
+      <label class="done"><input type="checkbox" data-id="sd-queues"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: The ticket rail in the kitchen</h4>
+      <p>The cashier clips an order ticket on the rail and returns to the customer at once. The kitchen takes tickets one by one when it can. If a ticket gets lost and reprinted, the kitchen might bake the same cake twice, unless it checks the ticket number first. A ticket that fails again and again goes to a separate tray for the manager.</p>
+      <dl><dt>The ticket on the rail</dt><dd>a message in the queue</dd><dt>The kitchen taking tickets</dt><dd>a worker or consumer</dd><dt>A reprinted ticket</dt><dd>a duplicate delivery</dd><dt>Checking the ticket number first</dt><dd>an idempotent consumer</dd><dt>The tray for failed tickets</dt><dd>a dead-letter queue</dd><dt>Too many tickets on the rail</dt><dd>backpressure</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li>A queue lets the request <b>return fast</b> while a worker does the slow job (email, resize, report).</li>
+          <li>Most queues give <b>at-least-once</b> delivery: nothing is lost, but a message can arrive twice.</li>
+          <li>So consumers must be <b>idempotent</b>: doing it twice has the same effect as doing it once. Use a unique message id.</li>
+          <li><b>Retries</b> need a delay that grows (<b>exponential backoff</b>) with some randomness (jitter), and a limit.</li>
+          <li>After the limit, move the message to a <b>dead-letter queue</b> and alert someone.</li>
+          <li>Watch the <b>queue length</b> and the <b>age of the oldest message</b>.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>An idempotent consumer</h4>
+        <div class="code"><pre><code>async function handle(message) {
+  <span class="c">// already done? skip it (the unique key makes this safe)</span>
+  const first = await db.processed.insert({ id: message.id }).onConflictDoNothing();
+  if (!first) return;                          <span class="c">// </span><span class="o">a duplicate, ignore</span><span class="c"></span>
+
+  await sendEmail(message.to, message.body);
+}
+
+async function withRetry(fn, tries = 5) {
+  for (let i = 0; i &lt; tries; i++) {
+    try { return await fn(); }
+    catch (e) {
+      const wait = 2 ** i * 100 + Math.random() * 100;   <span class="c">// </span><span class="o">backoff + jitter</span><span class="c"></span>
+      await new Promise(r =&gt; setTimeout(r, wait));
+    }
+  }
+  throw new Error("give up, send to the dead-letter queue");
+}</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>Why send emails through a queue, not in the request?</summary><p>The email service can be slow or down. In the request, the user waits or sees an error for something they do not need to wait for. With a queue, the request returns at once, a worker sends the email, and failures are retried quietly.</p></details>
+      <details><summary>What does idempotent mean? Give an example.</summary><p>Doing it twice has the same effect as doing it once. <code>SET status = 'paid'</code> is idempotent. <code>balance = balance - 10</code> is not. Make the second kind safe with a unique id (an idempotency key) and skip ids you already handled.</p></details>
+      <details><summary>At-least-once or exactly-once delivery?</summary><p>At-least-once: a message is never lost but may arrive twice. Most queues work this way. Exactly-once across a network is very hard. In practice: at-least-once plus idempotent consumers gives exactly-once results.</p></details>
+      <details><summary>The queue keeps growing because consumers cannot keep up. What now?</summary><p>Short term, add workers (if a shared database is not the bottleneck). Then find the real bottleneck, batch the work, and alert on queue length and the age of the oldest message. If you cannot slow the producers, use backpressure or rate limits, and decide what can wait or be dropped.</p></details>
+    </div>
+    <p class="more">Full lessons: <a href="../viewer.html?note=learn/system-design/06-message-queues">06 Message queues</a> · <a href="../viewer.html?note=learn/system-design/13-idempotency-and-retries">13 Idempotency and retries</a> · <a href="../viewer.html?note=learn/system-design/21-streams-vs-queues">21 Streams vs queues</a> · <a href="../viewer.html?note=learn/system-design/23-timeouts-retries-and-circuit-breakers">23 Timeouts, retries and circuit breakers</a></p>
+  </article>
+
+  <article class="topic sd" id="sd-ai">
+    <header>
+      <h3>Planning with AI: write the plan first, then check every diff</h3>
+      <label class="done"><input type="checkbox" data-id="sd-ai"> Reviewed</label>
+    </header>
+    <div class="kitchen">
+      <h4>In the bakery: The blueprint before the builders</h4>
+      <p>A builder with a clear blueprint can start fast, and a helper can build the wall while another does the roof. Without a blueprint, every helper guesses, and the wall and the roof do not meet. The plan is what lets other hands help without guessing.</p>
+      <dl><dt>The blueprint</dt><dd>a short design doc</dd><dt>Where the wall meets the roof</dt><dd>fixed interfaces and types</dd><dt>One job per helper</dt><dd>small tasks</dd><dt>"Done means the door opens"</dt><dd>acceptance criteria</dd><dt>The inspector walking the site</dt><dd>you reviewing every diff and running the tests</dd></dl>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Know this</h4>
+        <ul>
+          <li>AI fills gaps with <b>guesses</b>. A plan removes the gaps.</li>
+          <li>Write a short design first: goal, data shapes, the interfaces between parts, what is out of scope.</li>
+          <li>Split the work into <b>small tasks</b>. Each one gets context and a clear "done" list.</li>
+          <li>Ask for tests with the code, and read them yourself.</li>
+          <li><b>Review every diff.</b> Run it, run the tests, check types and lint. Watch for invented functions and packages.</li>
+          <li>Keep final decisions on security, payments and data migrations in human hands.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>A task prompt that works</h4>
+        <div class="code"><pre><code>Goal      Add rate limiting to POST /login (5 tries per minute per IP)
+Context   Express app, Redis already used in src/cache.ts
+Interface Add middleware rateLimit(opts) in src/middleware/rate-limit.ts
+          Do NOT change the route signatures
+Done when - 6th request in a minute returns 429 with Retry-After
+          - the limit resets after 60 seconds
+          - unit tests cover both cases
+Out of scope  changing how users are stored</code></pre></div>
+      </div>
+    </div>
+    <div class="qs">
+      <h4>Likely questions</h4>
+      <details><summary>How do you use AI tools in your work?</summary><p>Plan, hand out, check. "I write a short design and fix the interfaces myself, split the work into small tasks, give the AI each task with context and a clear done list, then read every diff and run the tests. I keep it away from final calls on security and data migrations." Add one real example from your own work.</p></details>
+      <details><summary>How do you know AI-written code is correct?</summary><p>Small tasks, so every diff is easy to review. Tests that you wrote or checked, with edge cases. Read every line and doubt anything you could not explain. Run it, check types and lint, and watch for invented functions or packages.</p></details>
+      <details><summary>When would you not trust AI?</summary><p>When you cannot judge the result, and in risky areas: login and permissions, encryption, payments, production data migrations, locking and concurrency. It can draft there, but every line needs an expert review and strong tests.</p></details>
+      <details><summary>Why does a plan make AI work better?</summary><p>AI fills gaps with guesses. A plan removes the gaps: fixed interfaces, small tasks and a clear "done" rule. Without a plan you get fast code that solves the wrong problem, or code that differs from file to file.</p></details>
+    </div>
+  </article>
+</div></section>
+
+<section class="band sec" id="resources"><div class="wrap">
+  <h2>Where to go deeper</h2>
+  <p style="color:var(--soft);margin:10px 0 24px">Free unless noted. With time for only two: javascript.info for JavaScript and Use The Index, Luke for databases.</p>
+  <div class="res">
+    <a href="https://javascript.info" target="_blank" rel="noopener"><b>javascript.info</b><span>A modern JavaScript guide. Start with the chapters on functions, prototypes and promises.</span></a>
+    <a href="https://github.com/getify/You-Dont-Know-JS" target="_blank" rel="noopener"><b>You Don't Know JS Yet</b><span>A deep look at scope, closures, this and objects.</span></a>
+    <a href="https://www.youtube.com/watch?v=8aGhZQkoFbQ" target="_blank" rel="noopener"><b>What the heck is the event loop?</b><span>Philip Roberts at JSConf EU. The classic picture of the event loop.</span></a>
+    <a href="https://www.youtube.com/watch?v=cCOL7MC4Pl0" target="_blank" rel="noopener"><b>In The Loop</b><span>Jake Archibald at JSConf Asia. Microtasks, tasks and rendering in depth.</span></a>
+    <a href="https://use-the-index-luke.com" target="_blank" rel="noopener"><b>Use The Index, Luke</b><span>Markus Winand on indexes and SQL speed.</span></a>
+    <a href="https://www.postgresql.org/docs/current/using-explain.html" target="_blank" rel="noopener"><b>PostgreSQL: Using EXPLAIN</b><span>The official guide to reading a query plan.</span></a>
+    <a href="https://dataintensive.net" target="_blank" rel="noopener"><b>Designing Data-Intensive Applications</b><span>Martin Kleppmann (a paid book). Transactions, replication and partitioning at the next level.</span></a>
+    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener"><b>MDN JavaScript</b><span>The reference for how any method or operator really behaves.</span></a>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Your reviewed marks are saved in this browser, and they move with the other progress when you export it on the Today page. Deeper material (V8 internals, memory leaks, browser rendering, full design case studies) is in the lessons.</div></footer>
+
+<script>
+{
+  const KEY = "interview-refresh-v1";
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+
+  const boxes = [...document.querySelectorAll("input[data-id]")];
+  const count = document.getElementById("count");
+  const total = document.getElementById("total");
+  const bar = document.getElementById("bar");
+
+  const render = () => {
+    let n = 0;
+    for (const b of boxes) {
+      const on = !!state[b.dataset.id];
+      b.checked = on;
+      if (on) n++;
+      const stn = document.querySelector('.stn[href="#' + b.dataset.id + '"]');
+      if (stn) stn.classList.toggle("on", on);
+      b.closest("article").classList.toggle("isdone", on);
+    }
+    count.textContent = n;
+    total.textContent = boxes.length;
+    bar.style.width = (n / boxes.length * 100) + "%";
+  };
+
+  for (const b of boxes) {
+    b.addEventListener("change", () => {
+      if (b.checked) state[b.dataset.id] = true; else delete state[b.dataset.id];
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    });
+  }
+
+  for (const wrap of document.querySelectorAll(".code")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", () => {
+      const text = wrap.querySelector("code").textContent;
+      const reset = () => setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+      try {
+        navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; reset(); })
+          .catch(() => { btn.textContent = "Copy blocked"; reset(); });
+      } catch (e) { btn.textContent = "Copy blocked"; reset(); }
+    });
+    wrap.appendChild(btn);
+  }
+
+  const toggle = document.getElementById("toggleAll");
+  let open = false;
+  toggle.addEventListener("click", () => {
+    open = !open;
+    for (const d of document.querySelectorAll("details")) d.open = open;
+    toggle.textContent = open ? "Hide all answers" : "Show all answers";
+  });
+
+  render();
+}
+</script>
+</body>
+</html>
