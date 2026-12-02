@@ -185,6 +185,8 @@ def main():
                       *DESC.get("learn/must-know-summary.md", ["What is most important to know", ""])))
     parts.append(card("cards.html", "PRACTICE", "note", "Interview flashcards",
                       "The most likely interview questions, one at a time. Say your answer out loud, check it, and the cards you miss come back sooner"))
+    parts.append(card("practice.html", "PRACTICE", "note", "Practice in the browser",
+                      "Write the code on the page and run the tests here. 100 exercises, nothing to install, your code is saved"))
     parts.append(card("speak.html", "PRACTICE", "note", *DESC.get("speak.html", ["Say it out loud", ""])))
     parts.append(card("progress.html", "PRACTICE", "note", "My quiz scores",
                       "Your score on each lesson quiz, and the questions to look at again"))

@@ -11,11 +11,7 @@ const { cardId } = require("../cards-helpers.js");
 
 const ROOT = path.resolve(__dirname, "..");
 
-const SUBJECT_NAMES = {
-  "backend-api": "Backend and API", database: "Database", "devops-cloud": "DevOps and Cloud", javascript: "JavaScript",
-  networking: "Networking", "problem-solving": "Problem Solving", react: "React", "react-native": "React Native",
-  "system-design": "System Design", typescript: "TypeScript",
-};
+const SUBJECT_NAMES = require("./subject-names.js");
 
 // Splits one table row into cells. A pipe inside a cell is written \| and stays in the cell.
 function splitRow(line) {

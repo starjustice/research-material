@@ -26,6 +26,7 @@ const GROUPS = [
   { name: "quiz scores", pageClass: "page-progress", files: all.filter(f => f === "progress.html") },
   { name: "flashcards", pageClass: "page-cards", files: all.filter(f => f === "cards.html") },
   { name: "today", pageClass: "page-today", files: all.filter(f => f === "today.html") },
+  { name: "practice", pageClass: "page-practice", files: all.filter(f => f === "practice.html") },
   { name: "step-by-step", pageClass: "page-step", files: all.filter(f => /^learn\/[^/]+\/visuals\/[^/]+\.html$/.test(f)) },
 ];
 

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice in the browser</title>
+<script src="practice-shims.js"></script>
+<style>
+:root {
+  --bg: #faf6ee; --card: #fffdf8; --ink: #1b1b1b; --muted: #5d6670; --line: #e6dfd2; --accent: #2457c5; --accent-ink: #fff;
+  --pass: #2f9e6a; --fail: #d1495b; --soft: #f1ead9; --code-bg: #fffdf8;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11161c; --card: #1a222b; --ink: #e8edf3; --muted: #9aa7b4; --line: #2b3643; --accent: #7aa2ff; --accent-ink: #11161c;
+    --pass: #4cc38a; --fail: #ff7b6f; --soft: #222c37; --code-bg: #141b22; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 0 16px 60px; }
+.top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 12px 16px; max-width: 860px; margin: 0 auto; }
+.top a { color: var(--ink); font-weight: 600; text-decoration: none; font-size: .9rem; }
+h1 { font-size: 1.8rem; margin: 8px 0 4px; line-height: 1.15; }
+h2 { font-size: 1.05rem; margin: 26px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+.muted { color: var(--muted); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row a { color: var(--ink); font-weight: 650; text-decoration: none; overflow-wrap: anywhere; }
+.row a:hover { text-decoration: underline; }
+.row.off a { color: var(--muted); font-weight: 500; }
+.chip { font-size: .78rem; font-weight: 700; border-radius: 8px; padding: 1px 8px; border: 1px solid var(--line); white-space: nowrap; color: var(--muted); }
+.chip.done { color: var(--pass); } .chip.some { color: var(--accent); }
+.editor { width: 100%; min-height: 280px; font: 14px/1.5 "SF Mono", ui-monospace, Menlo, Consolas, monospace; background: var(--code-bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px; tab-size: 2; white-space: pre; overflow: auto; resize: vertical; }
+@media (max-width: 600px) { .editor { font-size: 16px; } }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 8px; }
+.tab { font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 4px 10px; }
+.tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+button.big { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 10px 18px; min-height: 46px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.summary { font-weight: 700; font-size: 1.05rem; margin: 14px 0 8px; }
+.summary.ok { color: var(--pass); }
+.res { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.res li { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--card); overflow-wrap: anywhere; }
+.res li.fail { border-left: 5px solid var(--fail); }
+.res li.pass { border-left: 5px solid var(--pass); }
+.res .mark { font-weight: 800; margin-right: 6px; }
+.res li.fail .mark { color: var(--fail); } .res li.pass .mark { color: var(--pass); }
+.res pre { margin: 6px 0 0; font: 12.5px/1.45 "SF Mono", ui-monospace, Menlo, monospace; white-space: pre-wrap; background: var(--soft); border-radius: 8px; padding: 8px; }
+.err { border: 1px solid var(--fail); border-radius: 10px; padding: 10px 12px; background: var(--card); color: var(--ink); overflow-wrap: anywhere; }
+.note { background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin: 12px 0; }
+code { background: var(--soft); border-radius: 5px; padding: 1px 5px; font-size: .88em; font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+details summary { cursor: pointer; font-weight: 650; margin: 6px 0; }
+pre.src { font: 12.5px/1.45 "SF Mono", ui-monospace, Menlo, monospace; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow: auto; max-height: 360px; max-width: 100%; margin: 8px 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.filters .tab { border-radius: 999px; padding: 5px 12px; }
+</style>
+<link rel="stylesheet" href="calm.css">
+</head>
+<body class="calm page-practice can-dark">
+<div class="top"><a href="index.html">← Study Hub</a><a href="today.html">Today</a><a href="cards.html">Flashcards</a><a href="practice.html">All exercises</a></div>
+<main id="app"></main>
+<script>
+(async function () {
+  const S = PracticeShims;
+  const $app = document.getElementById("app");
+  const STORE_KEY = "ailearner-practice-v1";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // ---- saved work: your code for each exercise, and how many tests passed the last time ----
+  function readStore() {
+    try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && s.v === 1 && s.sets) return s; } catch (e) { /* start empty */ }
+    return { v: 1, sets: {} };
+  }
+  function writeStore(s) { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
+
+  let index = [];
+  try { index = await (await fetch("practice-index.json")).json(); } catch (e) { /* shown below */ }
+  const params = new URLSearchParams(location.search);
+  const entry = index.find(e => e.id === params.get("set"));
+
+  // ======================================================= the list of exercises
+  function drawList() {
+    document.title = "Practice in the browser";
+    $app.replaceChildren();
+    $app.appendChild(el("h1", "", "Practice in the browser"));
+    $app.appendChild(el("p", "sub", "Write the code on this page and run the tests here. Nothing to install. Your code is saved in this browser."));
+    if (!index.length) { $app.appendChild(el("p", "muted", "Could not load the list of exercises.")); return; }
+    const store = readStore();
+    let subject = params.get("subject") || "all";
+    const subjects = [];
+    index.forEach(e => { if (!subjects.some(s => s.id === e.subject)) subjects.push({ id: e.subject, name: e.subjectName }); });
+    if (subject !== "all" && !subjects.some(s => s.id === subject)) subject = "all";
+
+    const filters = el("div", "filters");
+    filters.setAttribute("role", "group");
+    [{ id: "all", name: "All subjects" }].concat(subjects).forEach(s => {
+      const b = el("button", "tab", s.name);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(s.id === subject));
+      b.addEventListener("click", () => { subject = s.id; history.replaceState(null, "", s.id === "all" ? "practice.html" : "practice.html?subject=" + s.id); drawList(); });
+      filters.appendChild(b);
+    });
+    $app.appendChild(filters);
+
+    subjects.filter(s => subject === "all" || s.id === subject).forEach(s => {
+      const group = index.filter(e => e.subject === s.id);
+      $app.appendChild(el("h2", "", s.name + " (" + group.filter(e => e.supported).length + " run here)"));
+      const ul = el("ul", "list");
+      group.forEach(e => {
+        const li = el("li", "row" + (e.supported ? "" : " off"));
+        const a = el("a", "", e.title + " ");
+        a.href = "practice.html?set=" + encodeURIComponent(e.id);
+        li.appendChild(a);
+        const rec = store.sets[e.id];
+        let chip;
+        if (!e.supported) chip = el("span", "chip", "needs a computer");
+        else if (rec && rec.total) chip = el("span", "chip " + (rec.passed === rec.total ? "done" : "some"), rec.passed + " of " + rec.total + " pass");
+        else chip = el("span", "chip", "not tried");
+        li.appendChild(chip);
+        ul.appendChild(li);
+      });
+      $app.appendChild(ul);
+    });
+  }
+
+  // ======================================================= one exercise
+  const posix = {
+    dirname: p => p.split("/").slice(0, -1).join("/"),
+    resolve(from, spec) {
+      const parts = posix.dirname(from).split("/");
+      for (const seg of spec.split("/")) {
+        if (seg === "." || seg === "") continue;
+        if (seg === "..") parts.pop(); else parts.push(seg);
+      }
+      return parts.join("/");
+    },
+  };
+
+  // node:vm in the browser: a context is a hidden iframe, which is a fresh JavaScript world with its own global variables.
+  function makeVm(realms) {
+    const contexts = new Map(); // sandbox -> { win, known }
+    function realmFor(sandbox) {
+      let c = contexts.get(sandbox);
+      if (!c) throw new TypeError("The sandbox must be given to vm.createContext first.");
+      if (!c.win) {
+        const frame = document.createElement("iframe");
+        frame.style.display = "none";
+        document.body.appendChild(frame);
+        realms.push(frame);
+        c.win = frame.contentWindow;
+        c.known = new Set(Object.getOwnPropertyNames(c.win));
+        for (const k of Object.keys(sandbox)) Object.defineProperty(c.win, k, { value: sandbox[k], writable: true, configurable: true, enumerable: true });
+      }
+      return c;
+    }
+    const vm = {
+      createContext(sandbox) { sandbox = sandbox || {}; if (!contexts.has(sandbox)) contexts.set(sandbox, { win: null, known: null }); return sandbox; },
+      isContext(o) { return contexts.has(o); },
+      runInContext(code, sandbox) {
+        const c = realmFor(sandbox);
+        for (const k of Object.keys(sandbox)) if (c.win[k] !== sandbox[k]) Object.defineProperty(c.win, k, { value: sandbox[k], writable: true, configurable: true, enumerable: true });
+        try { return c.win.eval(String(code)); }
+        finally { for (const k of Object.getOwnPropertyNames(c.win)) if (!c.known.has(k)) { try { sandbox[k] = c.win[k]; } catch (e) { /* skip */ } } }
+      },
+      runInNewContext(code, sandbox) { return vm.runInContext(code, vm.createContext(sandbox || {})); },
+      runInThisContext(code) { return (0, eval)(String(code)); },
+    };
+    return vm;
+  }
+
+  // Runs one test file against your code. Resolves to { results } or { loadError }.
+  async function runSet(e, testSrc, codeByFile, helperSrc, onResult) {
+    const runner = S.makeTestRunner();
+    const realms = [];
+    const testFn = Object.assign((...a) => runner.test(...a), { test: runner.test, it: runner.it, describe: runner.describe });
+    testFn.skip = runner.test.skip; testFn.todo = runner.test.todo;
+    const builtins = { "node:test": testFn, "node:assert": S.makeAssert(false), "node:assert/strict": S.makeAssert(true), "node:vm": makeVm(realms) };
+    const dir = posix.dirname(e.id);
+    const sources = {};
+    for (const f of e.files) sources[dir + "/" + f] = codeByFile[f];
+    for (const h of e.helpers) sources[h] = helperSrc[h];
+    const testPath = e.id + ".test.js";
+    sources[testPath] = testSrc;
+    const cache = {};
+    const proc = { env: {}, nextTick: (f, ...a) => queueMicrotask(() => f(...a)), exit() { throw new Error("process.exit() was called"); } };
+    const immediate = (f, ...a) => setTimeout(f, 0, ...a);
+    function makeRequire(from) {
+      return function require(spec) {
+        if (builtins[spec]) return builtins[spec];
+        if (spec.startsWith(".")) {
+          let p = posix.resolve(from, spec);
+          if (!(p in sources) && (p + ".js") in sources) p += ".js";
+          if (p in sources) return load(p);
+        }
+        throw new Error("Cannot find module '" + spec + "'");
+      };
+    }
+    function load(p) {
+      if (cache[p]) return cache[p].exports;
+      const module = { exports: {} };
+      cache[p] = module;
+      new Function("require", "module", "exports", "__filename", "__dirname", "process", "setImmediate", sources[p] + "\n//# sourceURL=" + p)(makeRequire(p), module, module.exports, p, posix.dirname(p), proc, immediate);
+      return module.exports;
+    }
+    try {
+      load(testPath);
+      return { results: await runner.run(onResult) };
+    } catch (err) {
+      return { loadError: (err && err.name ? err.name + ": " : "") + (err && err.message ? err.message : String(err)) };
+    } finally {
+      realms.forEach(f => f.remove());
+    }
+  }
+
+  async function getText(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(url + ": " + r.status);
+    return r.text();
+  }
+
+  async function drawExercise(e) {
+    document.title = e.title + " · Practice";
+    $app.replaceChildren();
+    $app.appendChild(el("h1", "", e.title));
+    const sub = el("p", "sub", e.subjectName + ". ");
+    if (e.lessonHref) { const a = el("a", "", "Open the lesson"); a.href = e.lessonHref; sub.appendChild(a); }
+    $app.appendChild(sub);
+
+    if (!e.supported) {
+      const box = el("div", "note");
+      box.appendChild(el("p", "", "This exercise cannot run in the browser. It needs " + e.reason + ", which only Node has."));
+      box.appendChild(el("p", "", "Run it on a computer instead:"));
+      const pre = el("pre", "src", "node --test " + e.id + ".test.js");
+      box.appendChild(pre);
+      $app.appendChild(box);
+      return;
+    }
+
+    let stubs = {}, testSrc = "", helpers = {};
+    const dir = posix.dirname(e.id);
+    try {
+      for (const f of e.files) stubs[f] = await getText(dir + "/" + f);
+      testSrc = await getText(e.id + ".test.js");
+      for (const h of e.helpers) helpers[h] = await getText(h);
+    } catch (err) {
+      $app.appendChild(el("p", "err", "Could not load the exercise files. " + err.message));
+      return;
+    }
+
+    const store = readStore();
+    const saved = (store.sets[e.id] && store.sets[e.id].code) || {};
+    const code = {};
+    e.files.forEach(f => { code[f] = typeof saved[f] === "string" ? saved[f] : stubs[f]; });
+    let current = e.files[0];
+
+    $app.appendChild(el("div", "note", "Read the comments in the code: they say what to do. Change the code, then press Run the tests. A failing test tells you what it expected."));
+    const tabs = el("div", "tabs");
+    const editor = el("textarea", "editor");
+    editor.spellcheck = false;
+    editor.setAttribute("autocapitalize", "off");
+    editor.setAttribute("autocomplete", "off");
+    editor.setAttribute("aria-label", "Your code");
+    let saveTimer = null;
+
+    function saveNow(extra) {
+      const s = readStore();
+      const prev = s.sets[e.id] || {};
+      s.sets[e.id] = Object.assign({}, prev, { code: Object.assign({}, code), t: Date.now() }, extra || {});
+      writeStore(s);
+    }
+    function drawTabs() {
+      tabs.replaceChildren();
+      if (e.files.length < 2) return;
+      e.files.forEach(f => {
+        const b = el("button", "tab", f);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(f === current));
+        b.addEventListener("click", () => { code[current] = editor.value; current = f; editor.value = code[f]; drawTabs(); });
+        tabs.appendChild(b);
+      });
+    }
+    editor.value = code[current];
+    editor.addEventListener("input", () => { code[current] = editor.value; clearTimeout(saveTimer); saveTimer = setTimeout(() => saveNow(), 400); });
+    editor.addEventListener("keydown", ev => {
+      if (ev.key === "Tab" && !ev.shiftKey) { // a Tab types two spaces instead of leaving the box
+        ev.preventDefault();
+        const a = editor.selectionStart, b = editor.selectionEnd;
+        editor.setRangeText("  ", a, b, "end");
+        editor.dispatchEvent(new Event("input"));
+      }
+    });
+    drawTabs();
+    $app.appendChild(tabs);
+    $app.appendChild(editor);
+
+    const bar = el("div", "bar");
+    const run = el("button", "big primary", "Run the tests");
+    run.type = "button";
+    const reset = el("button", "big", "Start again with the original code");
+    reset.type = "button";
+    const copy = el("button", "big", "Copy my code");
+    copy.type = "button";
+    bar.append(run, reset, copy);
+    $app.appendChild(bar);
+    $app.appendChild(el("p", "muted", "If the page freezes, your code probably loops forever. Close the tab and open it again. Your code is saved."));
+    const out = el("div");
+    out.setAttribute("aria-live", "polite");
+    $app.appendChild(out);
+
+    const det = el("details");
+    det.appendChild(el("summary", "", "Show the tests"));
+    det.appendChild(el("pre", "src", testSrc));
+    $app.appendChild(det);
+
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(editor.value); copy.textContent = "Copied"; } catch (err) { editor.select(); copy.textContent = "Select and copy by hand"; }
+      setTimeout(() => { copy.textContent = "Copy my code"; }, 1800);
+    });
+    reset.addEventListener("click", () => {
+      if (!confirm("Throw away your code and go back to the original starter code?")) return;
+      e.files.forEach(f => { code[f] = stubs[f]; });
+      editor.value = code[current];
+      saveNow({ passed: 0, total: 0 });
+      out.replaceChildren();
+    });
+    run.addEventListener("click", async () => {
+      code[current] = editor.value;
+      saveNow();
+      run.disabled = true;
+      run.textContent = "Running...";
+      out.replaceChildren();
+      await new Promise(r => setTimeout(r, 30)); // let the button repaint before the tests start
+      const res = await runSet(e, testSrc, code, helpers);
+      run.disabled = false;
+      run.textContent = "Run the tests";
+      showResults(res);
+    });
+
+    function showResults(res) {
+      out.replaceChildren();
+      if (res.loadError) {
+        out.appendChild(el("h2", "", "Your code could not run"));
+        out.appendChild(el("p", "err", res.loadError));
+        return;
+      }
+      const all = res.results.filter(r => r.status !== "skip");
+      const passed = all.filter(r => r.status === "pass").length;
+      saveNow({ passed, total: all.length });
+      const ok = passed === all.length;
+      out.appendChild(el("div", "summary" + (ok ? " ok" : ""), ok ? "All " + all.length + " tests pass." : passed + " of " + all.length + " tests pass."));
+      if (ok) out.appendChild(el("p", "muted", "Now say out loud why it works. Then try to break it with a different input."));
+      const failing = all.filter(r => r.status === "fail");
+      if (failing.length) {
+        const ul = el("ul", "res");
+        failing.forEach(r => {
+          const li = el("li", "fail");
+          li.appendChild(el("span", "mark", "✗"));
+          li.appendChild(document.createTextNode(r.name));
+          const detail = r.actual !== undefined ? "You got:  " + r.actual + "\nExpected: " + r.expected : r.message;
+          li.appendChild(el("pre", "", (r.errorName && r.actual === undefined ? r.errorName + ": " : "") + detail.slice(0, 900)));
+          ul.appendChild(li);
+        });
+        out.appendChild(ul);
+      }
+      const passing = all.filter(r => r.status === "pass");
+      if (passing.length) {
+        const d = el("details");
+        d.appendChild(el("summary", "", "Passing tests (" + passing.length + ")"));
+        const ul = el("ul", "res");
+        passing.forEach(r => { const li = el("li", "pass"); li.appendChild(el("span", "mark", "✓")); li.appendChild(document.createTextNode(r.name)); ul.appendChild(li); });
+        d.appendChild(ul);
+        out.appendChild(d);
+      }
+    }
+    window.__practice = { runSet }; // lets a browser check run any exercise
+  }
+
+  if (!index.length) { drawList(); return; }
+  if (params.get("set") && !entry) { $app.appendChild(el("p", "err", "No exercise with that name.")); drawList(); return; }
+  if (entry) await drawExercise(entry); else drawList();
+})();
+</script>
+</body>
+</html>

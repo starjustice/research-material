@@ -29,6 +29,7 @@
   }
   nav.top a { color: var(--ink); font-weight: 600; text-decoration: none; font-size: .9rem; }
   nav.top a.gh { color: var(--muted); font-weight: 500; font-size: .8rem; margin-left: auto; }
+  @media (max-width: 700px) { nav.top a.opt { display: none; } } /* on a phone the header only has room for the main links */
   #menuBtn {
     display: none; background: var(--card); border: 1px solid var(--border); color: var(--ink);
     border-radius: 8px; padding: 5px 10px; font-size: .85rem; font-weight: 600; cursor: pointer;
@@ -128,6 +129,8 @@
   .swipe-hint { font-size: .78rem; color: var(--muted); margin: 10px 0 -4px; }
   a.rec-btn { display: inline-block; background: #e0453a; color: #fff !important; text-decoration: none; font-weight: 700; border-radius: 10px; padding: 9px 16px; font-size: .92rem; }
   a.rec-btn:hover { background: #c93a30; }
+  a.run-btn { display: inline-block; background: var(--blue); color: #fff !important; text-decoration: none; font-weight: 700; border-radius: 10px; padding: 9px 16px; font-size: .92rem; }
+  a.run-btn:hover { filter: brightness(.92); }
   .error {
     background: #fbe4e8; border-left: 4px solid #e06377; border-radius: 8px;
     padding: 12px 14px; font-size: .9rem;
@@ -157,7 +160,8 @@
   <button id="menuBtn" type="button" aria-label="Open lesson menu">☰ Lessons</button>
   <a href="index.html">← Study Hub</a>
   <a href="today.html">Today</a>
-  <a href="cards.html">Flashcards</a>
+  <a class="opt" href="cards.html">Flashcards</a>
+  <a class="opt" href="practice.html">Practice</a>
   <a href="progress.html">My scores</a>
   <a class="gh" id="ghLink" href="#" target="_blank" rel="noopener">View on GitHub ↗</a>
 </nav>
@@ -326,6 +330,25 @@
   const quizRoot = content.querySelector("#quiz-root");
   if (quizRoot && quizQuestions) {
     Quiz.mount(quizRoot, { slug, title: h1 ? h1.textContent.replace(/^\s*\d+\.\s*/, "").trim() : slug, questions: quizQuestions });
+  }
+
+  // ---- Run the practice in the browser ----
+  // practice-index.json lists the exercises that run on practice.html. A lesson with one gets a button in its Practice card.
+  if (subject) {
+    fetch("practice-index.json").then(r => (r.ok ? r.json() : [])).then(list => {
+      const id = subjectDir + "/practice/" + slug.split("/").pop();
+      const hit = list.find(x => x.id === id && x.supported);
+      const card = content.querySelector('section.chunk[data-kind="practice"]');
+      if (!hit || !card) return;
+      const wrap = document.createElement("p");
+      const link = document.createElement("a");
+      link.className = "run-btn";
+      link.href = "practice.html?set=" + encodeURIComponent(hit.id);
+      link.textContent = "▶ Run the practice in your browser";
+      wrap.appendChild(link);
+      const h2 = card.querySelector("h2");
+      (h2 || card).insertAdjacentElement(h2 ? "afterend" : "afterbegin", wrap);
+    }).catch(() => { /* no practice index, no button */ });
   }
 
   // ---- Parse the subject README into groups of lessons and a few link lists ----
