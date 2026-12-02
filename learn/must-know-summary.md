@@ -82,7 +82,7 @@ If you only learn 25 things, learn these. Each one is a lesson or section you ca
 
 ## What is missing
 
-- **TypeScript** has lessons 01 to 04 so far (types vanish at run time, basic types, `type` vs `interface`, unions and narrowing). Generics, utility types and typing API data are still planned. See [TypeScript: what to know first](typescript/must-know-summary.md).
+- **TypeScript** has lessons 01 to 08 (types vanish at run time, basic types, `type` vs `interface`, unions and narrowing, generics, utility types, `any`/`unknown`/`never`, type guards). Mapped and conditional types, typing API data and tsconfig are still planned. See [TypeScript: what to know first](typescript/must-know-summary.md).
 - **React** and **React Native** have guides, not numbered lessons, so their pages summarise the guides.
 - **Other stacks** (.NET, Java Spring) are low priority unless the job uses them.
 - **Behavioral questions** (STAR) are in the interview folder, not in `learn/`. See [interview](../interview/README.md).

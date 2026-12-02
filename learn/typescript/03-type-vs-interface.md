@@ -102,7 +102,7 @@ Node can also run the `.ts` file directly. It removes the types and prints `obje
 
 <details class="more"><summary>📖 More detail: what this means for real work</summary>
 
-An API can send data that does not match your `interface User`. TypeScript cannot see that, because the interface is gone at run time. To trust outside data, you must check it with real code. Lesson 08 (planned) and lesson 10 (planned) cover this.
+An API can send data that does not match your `interface User`. TypeScript cannot see that, because the interface is gone at run time. To trust outside data, you must check it with real code. [Lesson 08](08-type-guards-and-assertion-functions.md) and lesson 10 (planned) cover this.
 
 Checked on 2026-11-27 with tsc 7.0.2 and Node 22.23.5.
 
@@ -392,7 +392,7 @@ export function lock<T extends object>(value: T): ReadOnlyCopy<T> {
 }
 ```
 
-Look at the pattern. `Admin` uses `extends`, so it does not copy the `User` fields. `Config` is written twice and the blocks merge. `Id`, `Pair` and `ReadOnlyCopy` are type aliases, because only a type can do those jobs. The `<T>` in `ReadOnlyCopy<T>` is a generic (a placeholder for a type). Lesson 05 (planned) explains it. For now, copy the pattern.
+Look at the pattern. `Admin` uses `extends`, so it does not copy the `User` fields. `Config` is written twice and the blocks merge. `Id`, `Pair` and `ReadOnlyCopy` are type aliases, because only a type can do those jobs. The `<T>` in `ReadOnlyCopy<T>` is a generic (a placeholder for a type). [Lesson 05](05-generics.md) explains it. For now, copy the pattern.
 
 </details>
 
@@ -453,6 +453,6 @@ Close this file. Explain the difference between `type` and `interface` to a new 
 
 - [Basic types and inference](02-basic-types-and-inference.md) - the building blocks you put into these shapes.
 - [Union types and narrowing](04-union-types-and-narrowing.md) - the unions that only a `type` can name, and how to use them.
-- Generics (planned) - the `<T>` you copied in `ReadOnlyCopy<T>`.
+- [Generics](05-generics.md) - the `<T>` you copied in `ReadOnlyCopy<T>`.
 - Mapped and conditional types (planned) - the `[K in keyof T]` pattern in full.
 - Typing API data end to end (planned) - what to do because types vanish at run time.

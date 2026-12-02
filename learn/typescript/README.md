@@ -35,10 +35,10 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
-| 05 | Generics `05-generics.md` | functions and types that work for many types, with constraints | planned |
-| 06 | Utility types `06-utility-types.md` | Partial, Pick, Omit, Record, ReturnType, and how they are built | planned |
-| 07 | any, unknown and never `07-any-unknown-and-never.md` | why unknown is safer than any, and where never shows up | planned |
-| 08 | Type guards and assertion functions `08-type-guards-and-assertion-functions.md` | custom is checks and asserts | planned |
+| 05 | [Generics](05-generics.md) | functions and types that work for many types, with constraints | ready |
+| 06 | [Utility types](06-utility-types.md) | Partial, Pick, Omit, Record, ReturnType, and how they are built | ready |
+| 07 | [any, unknown and never](07-any-unknown-and-never.md) | why unknown is safer than any, and where never shows up | ready |
+| 08 | [Type guards and assertion functions](08-type-guards-and-assertion-functions.md) | custom is checks and asserts | ready |
 
 ### Senior level
 
@@ -54,6 +54,10 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 
 - [From TypeScript to JavaScript](visuals/01-from-ts-to-js.html) - lesson 01: check the types, erase them, run the code, and see why bad data still crashes.
 - [Narrowing step by step](visuals/04-narrowing-steps.html) - lesson 04: watch the compiler's belief about a variable get smaller after each check.
+- [Fill in T](visuals/05-generics-fill-in-t.html) - lesson 05: watch a generic function get its type from each call.
+- [One type, many shapes](visuals/06-utility-types-reshape.html) - lesson 06: reshape one User type with Pick, Omit and Partial.
+- [any vs unknown](visuals/07-any-vs-unknown.html) - lesson 07: walk one typo through any and through unknown.
+- [A guard narrows](visuals/08-guard-narrows.html) - lesson 08: see the compiler's belief change after a guard returns true.
 
 ## Guides already here
 
@@ -63,7 +67,7 @@ Longer material for hands-on practice and revision.
 
 ## Practice
 
-Exercises are in [`practice/`](practice/). Run `cd learn/typescript/practice && npm install`, then `node --test 01-types-vanish.test.ts` (and the same for 02, 03 and 04). The workbook files are `workbook-1-shapes`, `workbook-2-narrowing`, `workbook-3-generics` and `workbook-4-utility-and-api`. Tests run your file with Node's built-in type stripping and also run the real `tsc` in strict mode.
+Exercises are in [`practice/`](practice/). Run `cd learn/typescript/practice && npm install`, then `node --test 01-types-vanish.test.ts` (and the same for 02 to 08). The workbook files are `workbook-1-shapes`, `workbook-2-narrowing`, `workbook-3-generics` and `workbook-4-utility-and-api`. Tests run your file with Node's built-in type stripping and also run the real `tsc` in strict mode.
 
 ## Watch and play
 

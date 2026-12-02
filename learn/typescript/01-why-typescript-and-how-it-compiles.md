@@ -421,7 +421,7 @@ Close this file. Explain TypeScript to a new junior, in 4 parts (problem, how, t
 ## Connected lessons
 
 - [Basic types and inference](02-basic-types-and-inference.md) - the types you write, and the ones the checker works out for you.
-- any, unknown and never (lesson 07, planned) - why `unknown` is safer than `any`.
-- Type guards and assertion functions (lesson 08, planned) - the `value is User` function in detail.
+- [any, unknown and never](07-any-unknown-and-never.md) (lesson 07) - why `unknown` is safer than `any`.
+- [Type guards and assertion functions](08-type-guards-and-assertion-functions.md) (lesson 08) - the `value is User` function in detail.
 - Typing API data end to end (lesson 10, planned) - checking data at the border in a real app.
 - tsconfig and strict mode (lesson 11, planned) - the flags that matter.

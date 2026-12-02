@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What a guard tells the compiler</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --c0: #3b82f6; --c0bg: #e3eefe;
+    --c1: #8b5cf6; --c1bg: #efe8fd;
+    --c2: #2f9e6b; --c2bg: #dff3ea;
+    --bad: #b42318; --badbg: #fdecea; --good: #1b6b45; --goodbg: #e9f7ef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 220px; max-width: 100%; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .lanes { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .lane { border-radius: 12px; padding: 8px 10px 10px; border: 2px solid; min-height: 62px; }
+  .lane h3 { font-size: .74rem; margin: 0 0 6px; letter-spacing: .04em; text-transform: uppercase; }
+  .lane.l0 { border-color: var(--c0); background: var(--c0bg); } .lane.l0 h3 { color: var(--c0); }
+  .lane.l1 { border-color: var(--c1); background: var(--c1bg); } .lane.l1 h3 { color: var(--c1); }
+  .lane.l2 { border-color: var(--c2); background: var(--c2bg); } .lane.l2 h3 { color: var(--c2); }
+  .lane.active { box-shadow: 0 0 0 4px rgba(245,197,66,.55); }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #fff; border-radius: 8px; padding: 4px 9px; font-size: .76rem; font-weight: 650; border: 1px solid rgba(0,0,0,.12); animation: pop .35s ease; }
+  .chip.bad { background: var(--badbg); color: var(--bad); border-color: #f0b4ae; }
+  .chip.good { background: var(--goodbg); color: var(--good); border-color: #b9e2cc; }
+  .empty { color: var(--muted); font-size: .76rem; font-style: italic; }
+  @keyframes pop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  table.mem { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  table.mem td { padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+  table.mem tr:first-child td { border-top: 0; }
+  table.mem td:first-child { font-weight: 700; width: 42%; }
+  table.mem tr { animation: pop .35s ease; }
+  .bad { color: var(--bad); } .good { color: var(--good); }
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--c2); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; background: var(--goodbg); border: 1px solid #b9e2cc; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.show { display: block; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/typescript/README">← TypeScript lessons</a>
+    <a href="../../../viewer.html?note=learn/typescript/08-type-guards-and-assertion-functions">Open the lesson ↗</a>
+  </div>
+  <h1>What a guard tells the compiler</h1>
+  <p class="sub">Press Next and watch what the compiler believes about <code>v</code> after a check. Pick a tab: a plain boolean helper, a type predicate, an assertion function, or a guard that lies.</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="predict">
+    <b>Predict first.</b> <code>v</code> has the type <code>unknown</code>. The function <code>isUser(v): v is User</code> returned <code>true</code>. What type does the compiler believe <code>v</code> has inside the <code>if</code>? And in the <code>else</code>?<br>
+    <input id="guess" placeholder="a type for each" autocomplete="off">
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>What the compiler believes</h2>
+      <table class="mem"><tbody id="mem"></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Who is working</h2>
+      <div class="lanes">
+        <div class="lane l0" id="lane0"><h3>Your code</h3><div class="items" id="chips0"></div></div>
+        <div class="lane l1" id="lane1"><h3>The compiler (tsc)</h3><div class="items" id="chips1"></div></div>
+        <div class="lane l2" id="lane2"><h3>What you may do with v</h3><div class="items" id="chips2"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">← Back</button>
+    <button id="next1" class="primary">Next →</button>
+    <button id="play">▶ Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> The compiler reads the return type of your helper, not its body. A plain <code>boolean</code> tells it nothing. <code>v is User</code> makes it believe you. It does not check, so a wrong guard is a lie.</p>
+</div>
+
+<script>
+const MODES = [
+  { name: "1. A plain boolean helper", steps: [
+    { who: 0, note: `You write a helper <code>isUser(v: unknown): boolean</code>. Its body does real checks and returns <code>true</code> for a real user. Another function gets <code>v: unknown</code> and calls the helper.`,
+      lanes: [["function isUser(v): boolean", "if (isUser(v)) { ... }"], [], []],
+      mem: [["v", "unknown"], ["isUser returns", "boolean"], ["Line", "the call isUser(v)"]] },
+    { who: 1, note: `The compiler looks at the <b>return type</b> of <code>isUser</code>. It is <code>boolean</code>. That says "true or false" and nothing about <code>v</code>. The compiler does not read the body to learn more.`,
+      lanes: [["if (isUser(v))"], ["reads: boolean", "learns nothing about v"], []],
+      mem: [["v", "unknown"], ["Inside the if", "unknown"], ["Else branch", "unknown"]] },
+    { who: 2, note: `You write <code>v.name</code> inside the <code>if</code>. The compiler says <code>'v' is of type 'unknown'</code> (TS18046). The check was real, but the compiler cannot use it.`,
+      lanes: [["return v.name"], ["!TS18046 v is of type unknown"], ["!nothing is allowed on unknown"]],
+      mem: [["v", "unknown"], ["Inside the if", "unknown"], ["Errors", "1"]], finish: true }
+  ]},
+  { name: "2. A type predicate", steps: [
+    { who: 0, note: `You change the return type of the helper to <code>v is User</code>. This is a <b>type predicate</b>. At run time the function still returns <code>true</code> or <code>false</code>. The new part is only a message to the compiler.`,
+      lanes: [["function isUser(v: unknown): v is User"], [], []],
+      mem: [["v", "unknown"], ["isUser returns", "v is User"], ["Line", "the signature"]] },
+    { who: 0, note: `Inside the guard, your checks make <code>v</code> smaller step by step. <code>typeof v === "object"</code> gives <code>object | null</code>. <code>v !== null</code> gives <code>object</code>. <code>"name" in v</code> gives <code>object &amp; Record&lt;"name", unknown&gt;</code>. Then <code>typeof v.name === "string"</code> proves the name is a string. The same for <code>age</code>.`,
+      lanes: [["typeof v === object", "v !== null", "name in v, typeof v.name", "age in v, typeof v.age"], ["+object | null", "+object", "+object and name"], ["the checks are the real work"]],
+      mem: [["v inside the guard", "object with name and age"], ["Return value", "true if all checks pass"], ["Line", "the body of isUser"]] },
+    { who: 1, note: `At the call, the compiler reads the signature: <code>v is User</code>. It believes: <b>if this returns true, <code>v</code> is a <code>User</code></b>. So inside the <code>if</code>, <code>v</code> becomes <code>User</code>.`,
+      lanes: [["if (isUser(v))"], ["+true means User"], []],
+      mem: [["v", "unknown"], ["Inside the if", "User"], ["Else branch", "not decided yet"]] },
+    { who: 2, note: `Now <code>v.name</code> is a <code>string</code> and <code>v.age</code> is a <code>number</code>. No error. This is the same result as narrowing with <code>typeof</code>, but now it works through a function you can reuse.`,
+      lanes: [["return v.name"], ["+v is User"], ["+v.name: string", "+v.age: number"]],
+      mem: [["v", "User"], ["Inside the if", "User"], ["Errors", "0"]] },
+    { who: 1, note: `In the <code>else</code>, <code>v</code> is still <code>unknown</code>. The compiler can only say "not a User", and it cannot remove one type from <code>unknown</code>. On a union like <code>Cat | Dog</code> it would remove <code>Cat</code> and leave <code>Dog</code>.`,
+      lanes: [["else"], ["+still unknown"], ["!v.name is still an error"]],
+      mem: [["v", "unknown"], ["Else branch", "unknown"], ["Errors", "0 if you do not use v.name here"]], finish: true }
+  ]},
+  { name: "3. An assertion function", steps: [
+    { who: 0, note: `You write <code>function assertIsUser(v: unknown): asserts v is User</code>. It returns nothing. It <b>throws</b> an error when <code>v</code> is not a user. Then you call it on a line of its own, with no <code>if</code>.`,
+      lanes: [["function assertIsUser(v): asserts v is User", "assertIsUser(v)"], [], []],
+      mem: [["v before the call", "unknown"], ["assertIsUser returns", "nothing, or it throws"], ["Line", "the call"]] },
+    { who: 0, note: `<b>If the check fails,</b> the function throws <code>Not a user</code>. The next line never runs. <b>If the check passes,</b> the function returns, and the program goes on to the next line.`,
+      lanes: [["throw new Error(Not a user)", "or return and go on"], [], ["!the next line is safe only if it runs"]],
+      mem: [["v before the call", "unknown"], ["Result if wrong", "an error stops the program here"], ["Result if right", "the next line runs"]] },
+    { who: 1, note: `The compiler thinks: "if the call came back, the check passed". So for the <b>rest of the scope</b>, <code>v</code> is a <code>User</code>. This is the difference from a guard: there is no <code>else</code> branch to write.`,
+      lanes: [["assertIsUser(v)"], ["+the code after is User"], []],
+      mem: [["v before the call", "unknown"], ["v after the call", "User"], ["Else branch", "does not exist"]] },
+    { who: 2, note: `You write <code>v.name</code> on the next line with no <code>if</code>. It is a <code>string</code>. The compiler is happy. At run time a wrong value never reaches this line.`,
+      lanes: [["return v.name"], ["+v is User"], ["+v.name: string"]],
+      mem: [["v", "User"], ["Errors", "0"]] },
+    { who: 1, note: `One rule: the name of an assertion function must have an explicit type. A <code>function</code> declaration is fine. A <code>const</code> arrow function without a type gives <code>TS2775: Assertions require every name in the call target to be declared with an explicit type annotation</code>. Use a function declaration.`,
+      lanes: [["const assertArrow = (v): asserts v is User => ..."], ["!TS2775 not explicit"], ["!use function assertIsUser(...)"]],
+      mem: [["function declaration", "works"], ["const arrow with no type", "TS2775"]], finish: true }
+  ]},
+  { name: "4. A guard that lies", steps: [
+    { who: 0, note: `You write a guard in a hurry: <code>function isUser(v: unknown): v is User { return true; }</code>. It says yes to everything.`,
+      lanes: [["function isUser(v): v is User", "return true"], [], []],
+      mem: [["isUser returns", "v is User"], ["Real body", "return true"], ["Line", "the guard"]] },
+    { who: 1, note: `You run <code>tsc</code>. <b>No error.</b> The compiler does not compare the body with <code>v is User</code>. It trusts you. The release notes say an explicit predicate is "no safer than a type assertion".`,
+      lanes: [["return true"], ["+compiles with no error"], []],
+      mem: [["Errors", "0"], ["Compiler trusts", "isUser(v) true means User"]] },
+    { who: 0, note: `At run time you call <code>show(42)</code>. The guard returns <code>true</code>, because it always does. The real value is the number <code>42</code>.`,
+      lanes: [["show(42)", "isUser(42) returns true"], [], []],
+      mem: [["Real value of v", "42"], ["Compiler believes", "User"]] },
+    { who: 2, note: `Inside the <code>if</code>, <code>v.name.toUpperCase()</code> compiles, because the compiler believes <code>v</code> is a <code>User</code>. At run time <code>42.name</code> is <code>undefined</code>, and the program crashes: <code>Cannot read properties of undefined (reading 'toUpperCase')</code>.`,
+      lanes: [["v.name.toUpperCase()"], ["+believes User"], ["!crash at run time"]],
+      mem: [["Real value of v", "42"], ["Compiler believes", "User"], ["Result", "TypeError at run time"]] },
+    { who: 1, note: `The fix is to make the guard as strict as the type: object, not null, a string <code>name</code>, a number <code>age</code>. The same is true for a guard that checks only <code>"name" in v</code>: it passes <code>{ name: "Ana" }</code>, and <code>v.age.toFixed(1)</code> crashes.`,
+      lanes: [["check every field of User"], ["+the guard now matches the type"], ["+a wrong value gives false"]],
+      mem: [["Rule", "the guard must be as strict as the type"], ["Who checks that", "you, not the compiler"]], finish: true }
+  ]}
+];
+const ANSWER = "<code>User</code> inside the <code>if</code>. In the <code>else</code> it stays <code>unknown</code>, because the compiler cannot take one type away from <code>unknown</code>. The compiler only trusts the guard: it never checks that the body is right. This was run with tsc 7.0.2.";
+const NL = 3;
+const $ = id => document.getElementById(id);
+let m = 0, i = 0, timer = null;
+function chips(k, list) {
+  $("chips" + k).innerHTML = list && list.length
+    ? list.map(t => { const bad = t.startsWith("!"), good = t.startsWith("+"); return '<span class="chip ' + (bad ? "bad" : good ? "good" : "") + '">' + (bad || good ? t.slice(1) : t) + "</span>"; }).join("")
+    : '<span class="empty">nothing</span>';
+}
+function tabs() {
+  $("tabs").innerHTML = MODES.map((x, k) => '<button class="' + (k === m ? "on" : "") + '" data-k="' + k + '">' + x.name + "</button>").join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { stop(); m = +b.dataset.k; i = 0; tabs(); render(); });
+  if (MODES.length < 2) $("tabs").style.display = "none";
+}
+function render() {
+  const steps = MODES[m].steps, s = steps[i];
+  for (let k = 0; k < NL; k++) { chips(k, s.lanes[k]); $("lane" + k).classList.toggle("active", s.who === k); }
+  $("mem").innerHTML = (s.mem || []).map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join("");
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + steps.length;
+  $("bar").style.width = ((i + 1) / steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === steps.length - 1;
+  const r = $("result");
+  if (s.finish) {
+    const g = $("guess").value.trim().replace(/[<>&]/g, "");
+    r.className = "result show";
+    r.innerHTML = "<b>Answer:</b> " + ANSWER + (g ? " You wrote: <i>" + g + "</i>." : "");
+  } else r.className = "result";
+}
+function go(d) { const n = MODES[m].steps.length; i = Math.max(0, Math.min(n - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= MODES[m].steps.length - 1) return stop(); go(1); }, 1900);
+};
+tabs(); render();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 >
 > **You will be able to:** write a union type, make it smaller with `typeof`, truthiness, `in` and `instanceof`, build a union with a `kind` field, and make the compiler tell you when a case is missing.
 >
-> **Before this:** [Type vs interface](03-type-vs-interface.md) · **Next:** Generics (planned)
+> **Before this:** [Type vs interface](03-type-vs-interface.md) · **Next:** [Generics](05-generics.md)
 >
 > **How to read it:** one card is one idea. Look at the picture, guess, then press the orange bar to check. The blue bars (📖 More detail) hold the longer explanation. Skip them on the first read, open them when you want more. About 25 minutes for the cards.
 
@@ -514,9 +514,9 @@ Close this file. Explain narrowing to a new junior, in 4 parts (problem, how, tr
 <details><summary>Checked on, other checks, and what comes later</summary>
 
 - **Checked on 2026-11-27** with tsc 7.0.2 (the native compiler) and Node 22.23.5, and against the Handbook pages "Narrowing" and "Everyday Types". The Handbook narrowing page lists these sections: typeof type guards, Truthiness narrowing, Equality narrowing, The in operator narrowing, instanceof narrowing, Assignments, Control flow analysis, Using type predicates, Assertion functions, Discriminated unions, The never type, Exhaustiveness checking.
-- **Type predicates** (your own check function that the compiler understands, such as `function isCat(p: Pet): p is Cat`) are in lesson 08 (planned).
-- **`unknown` and `never`** in more depth are in lesson 07 (planned).
-- **Generics:** the `Result` in the exercise holds a number. Lesson 05 (planned) shows how to make it hold any type.
+- **Type predicates** (your own check function that the compiler understands, such as `function isCat(p: Pet): p is Cat`) are in [lesson 08](08-type-guards-and-assertion-functions.md).
+- **`unknown` and `never`** in more depth are in [lesson 07](07-any-unknown-and-never.md).
+- **Generics:** the `Result` in the exercise holds a number. [Lesson 05](05-generics.md) shows how to make it hold any type.
 - **Optional properties:** `{ age?: number }` makes `u.age` of type `number | undefined`. I ran `u.age + 1` and got `error TS18048: 'u.age' is possibly 'undefined'.`
 
 </details>
@@ -526,4 +526,4 @@ Close this file. Explain narrowing to a new junior, in 4 parts (problem, how, tr
 - [Why TypeScript and how it compiles](01-why-typescript-and-how-it-compiles.md) - why a check must be real code, and why `as` is not one.
 - [Basic types and inference](02-basic-types-and-inference.md) - the types that unions are made of, and `null` and `undefined`.
 - [Type vs interface](03-type-vs-interface.md) - how to name the members of a union.
-- Generics (planned) - a union that works for any type, like `Result` of anything.
+- [Generics](05-generics.md) - a union that works for any type, like `Result` of anything.

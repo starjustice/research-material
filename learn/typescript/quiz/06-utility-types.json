@@ -1,0 +1,59 @@
+[
+  {
+    "q": "Shape is Circle | Square, and both members have a kind field. You write Omit<Shape, \"kind\">. What do you get?",
+    "options": [
+      "An object type with no fields, so radius and side are gone too",
+      "Omit<Circle, \"kind\"> | Omit<Square, \"kind\">, each member keeps its own field",
+      "never",
+      "A compile error on the word Omit"
+    ],
+    "answer": 0,
+    "why": "keyof a union only has the keys that every member shares, and here that is only kind. Omit works from that list, so radius and side are lost. To work on each member, write T extends unknown ? Omit<T, \"kind\"> : never."
+  },
+  {
+    "type": "multi",
+    "q": "Which statements about Partial<User> are true?",
+    "options": [
+      "Every field of User becomes optional",
+      "An empty object {} is a valid value",
+      "A field that is present is still checked, so { name: 5 } is an error",
+      "It also makes the fields of nested objects optional"
+    ],
+    "answer": [0, 1, 2],
+    "why": "Partial only adds a ? to each top level field. The field types are kept, so a wrong type is still an error. It is shallow: nested objects keep their required fields. That is also why an empty {} compiles, so do not use Partial for a create payload."
+  },
+  {
+    "type": "tf",
+    "q": "With the default compiler settings, scores is Record<string, number>. The type of scores[\"bob\"] is number | undefined.",
+    "answer": false,
+    "why": "No. The type is just number, even when bob is not in the object. At run time you get undefined, and a call like s.toFixed(1) crashes. The flag noUncheckedIndexedAccess changes it to number | undefined, or you can write Record<string, number | undefined>."
+  },
+  {
+    "type": "order",
+    "q": "Put the steps in order: how the compiler builds type UserPatch = Partial<Omit<User, \"id\">>.",
+    "items": [
+      "Start with User, which has four required fields",
+      "Omit<User, \"id\"> removes id, so three required fields are left",
+      "Partial puts a ? on each of the three fields that are left",
+      "{ email: \"x\" } and {} are valid, but { id: 2 } is an error"
+    ],
+    "why": "The inside runs first. Omit removes id, then Partial makes what is left optional. Because id is gone from the type, a patch cannot change it."
+  },
+  {
+    "q": "async function loadUser() { return { id: 1, name: \"Ana\" }; }  What is ReturnType<typeof loadUser>?",
+    "options": [
+      "{ id: number; name: string }",
+      "Promise<{ id: number; name: string }>",
+      "void",
+      "any"
+    ],
+    "answer": 1,
+    "why": "An async function always returns a Promise, so ReturnType gives the Promise. I ran this with tsc 7.0.2: assigning an object to it gives an error that says Promise<{ id: number; name: string }>. Wrap it with Awaited to get the user itself."
+  },
+  {
+    "type": "fill",
+    "q": "To get the type of the user after you await loadUser(), write ______<ReturnType<typeof loadUser>>. (one word)",
+    "answer": ["Awaited"],
+    "why": "Awaited unwraps a Promise the way await does. Awaited<ReturnType<typeof loadUser>> is the user type, without the Promise."
+  }
+]

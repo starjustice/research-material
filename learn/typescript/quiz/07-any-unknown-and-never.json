@@ -1,0 +1,60 @@
+[
+  {
+    "q": "Why is unknown safer than any for data that comes from JSON.parse or a network call?",
+    "options": [
+      "With unknown the compiler stops you until you check the value. With any it allows everything.",
+      "unknown checks the data for you at run time",
+      "unknown is faster than any when the program runs",
+      "any is not allowed in strict mode"
+    ],
+    "answer": 0,
+    "why": "Both accept any value. The difference is what you may do next. A value of type any can be used in every way and the compiler stays quiet, so a typo reaches the user. A value of type unknown has no properties until you narrow it. Neither type checks anything at run time."
+  },
+  {
+    "type": "multi",
+    "q": "A value has the type unknown. Which of these make it safe to use?",
+    "options": [
+      "typeof value === \"string\"",
+      "value instanceof Error",
+      "A function that checks the fields and returns value is User",
+      "value as User"
+    ],
+    "answer": [0, 1, 2],
+    "why": "typeof, instanceof and a guard function are real checks. They run in your code, and the compiler follows them. value as User checks nothing. It only tells the compiler to believe you, and it is removed when the types are removed."
+  },
+  {
+    "type": "tf",
+    "q": "You write const user = JSON.parse(text) as User. After this line, the program has checked at run time that user has the fields of User.",
+    "answer": false,
+    "why": "No. An as is a promise from you. It is removed at run time, so nothing is checked. If the data has the wrong shape, you find out later, far from the cause. Check with a guard or a schema first."
+  },
+  {
+    "type": "order",
+    "q": "Put the steps in order: how a typo on a value of type any reaches the user.",
+    "items": [
+      "JSON.parse gives back a value of type any",
+      "You write user.nmae, a typo for user.name",
+      "The compiler allows it, because an any value has every property",
+      "tsc reports 0 errors and the code is shipped",
+      "Node reads user.nmae as undefined and the next call crashes"
+    ],
+    "why": "any switches the checker off for that value, and the result of a property read is any again. So the typo passes. The crash is at run time, in front of the user. With unknown, the second step is a compile error."
+  },
+  {
+    "q": "A function quit(msg: string): void always throws. Another function fail(msg: string): never always throws. Inside f(x: string | undefined), you write if (x === undefined) quit(\"no x\"); and then x.length. What does the compiler say?",
+    "options": [
+      "It reports that x is possibly undefined, because void does not tell it the code stops",
+      "Nothing. It knows that quit always throws",
+      "It reports that quit must return never",
+      "It changes x to the type never"
+    ],
+    "answer": 0,
+    "why": "void means no useful value comes back. It does not say that the function never comes back. With fail, whose return type is never, the compiler knows the code after the call is not reached, so x is a string there. When a function always throws, write never."
+  },
+  {
+    "type": "fill",
+    "q": "In strict mode, the variable e in catch (e) has the type ______. (one word)",
+    "answer": ["unknown"],
+    "why": "Under strict, the flag useUnknownInCatchVariables is on. Anything can be thrown, even a string, so you must check with instanceof Error or typeof before you use e.message."
+  }
+]

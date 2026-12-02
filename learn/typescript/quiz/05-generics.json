@@ -1,0 +1,60 @@
+[
+  {
+    "q": "A function is written as function first(a: any[]): any. You call first([1, 2]). What is the problem?",
+    "options": [
+      "The result has the type any, so the compiler no longer knows it is a number and checks nothing about it",
+      "The call does not compile, because any[] cannot hold numbers",
+      "The function is slower at run time because of any",
+      "first returns undefined for every array"
+    ],
+    "answer": 0,
+    "why": "any accepts every type, but it forgets which type came in. first([1, 2]).toUpperCase() compiles and then crashes. With first<T>(a: T[]): T | undefined the result is number | undefined and the compiler stops that call."
+  },
+  {
+    "type": "multi",
+    "q": "Which statements about the type parameter T in function first<T>(a: T[]): T | undefined are true?",
+    "options": [
+      "T is a blank that the compiler fills in again at each call",
+      "The compiler usually works out T from the arguments, so you do not write it",
+      "T stays in the JavaScript that runs and is checked at run time",
+      "first([1, 2]) has the result type number | undefined"
+    ],
+    "answer": [0, 1, 3],
+    "why": "T is filled in per call: number for first([1, 2]), string for first([\"x\"]). All types are removed when the code is compiled to JavaScript, so T does not exist at run time."
+  },
+  {
+    "type": "tf",
+    "q": "function parse<T>(json: string): T { return JSON.parse(json); } is safe, because the compiler checks that the JSON matches T.",
+    "answer": false,
+    "why": "No. T appears only in the return type, so nothing links it to the input. The compiler trusts you, like with as. parse<User>('{\"id\":1}') compiles, and u.name is undefined at run time. Check data from outside with a real check."
+  },
+  {
+    "type": "fill",
+    "q": "Complete the constraint so that key can only be a real key of obj: function getField<T, K ______ keyof T>(obj: T, key: K): T[K]. (one word)",
+    "answer": ["extends"],
+    "why": "K extends keyof T means K must be one of the key names of T. getField(user, \"nmae\") is a compile error, and the result type T[K] is the exact type of that property."
+  },
+  {
+    "type": "order",
+    "q": "Put the steps in order: what the compiler does with the call first([\"x\", \"y\"]).",
+    "items": [
+      "Reads the signature first<T>(a: T[]): T | undefined",
+      "Looks at the argument: it is a string[]",
+      "Matches T[] with string[], so T is string",
+      "Puts string in place of T everywhere in the signature",
+      "The result of the call has the type string | undefined"
+    ],
+    "why": "This is inference at the call site. You did not write T, the compiler filled it in from the argument, and the same function gets T as number on the next call."
+  },
+  {
+    "q": "type Page<T, Cursor = string> = { items: T[]; next: Cursor | null }. What does Page<User> mean?",
+    "options": [
+      "Page<User, string>, because the default fills in the second type parameter",
+      "A compile error, because Cursor was not given",
+      "Page<User, any>",
+      "Page<User, never>"
+    ],
+    "answer": 0,
+    "why": "A type parameter with a default is optional. Page<User> uses the default, so next is string | null. Page<User, number> says something else on purpose. Page with no type argument at all is still an error."
+  }
+]

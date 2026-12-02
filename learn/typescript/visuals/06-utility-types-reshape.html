@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One type, many shapes: Pick, Omit, Partial</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --c0: #3b82f6; --c0bg: #e3eefe;
+    --c1: #8b5cf6; --c1bg: #efe8fd;
+    --c2: #2f9e6b; --c2bg: #dff3ea;
+    --bad: #b42318; --badbg: #fdecea; --good: #1b6b45; --goodbg: #e9f7ef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 220px; max-width: 100%; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .lanes { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .lane { border-radius: 12px; padding: 8px 10px 10px; border: 2px solid; min-height: 62px; }
+  .lane h3 { font-size: .74rem; margin: 0 0 6px; letter-spacing: .04em; text-transform: uppercase; }
+  .lane.l0 { border-color: var(--c0); background: var(--c0bg); } .lane.l0 h3 { color: var(--c0); }
+  .lane.l1 { border-color: var(--c1); background: var(--c1bg); } .lane.l1 h3 { color: var(--c1); }
+  .lane.l2 { border-color: var(--c2); background: var(--c2bg); } .lane.l2 h3 { color: var(--c2); }
+  .lane.active { box-shadow: 0 0 0 4px rgba(245,197,66,.55); }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #fff; border-radius: 8px; padding: 4px 9px; font-size: .76rem; font-weight: 650; border: 1px solid rgba(0,0,0,.12); animation: pop .35s ease; }
+  .chip.bad { background: var(--badbg); color: var(--bad); border-color: #f0b4ae; }
+  .chip.good { background: var(--goodbg); color: var(--good); border-color: #b9e2cc; }
+  .empty { color: var(--muted); font-size: .76rem; font-style: italic; }
+  @keyframes pop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  table.mem { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  table.mem td { padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+  table.mem tr:first-child td { border-top: 0; }
+  table.mem td:first-child { font-weight: 700; width: 42%; }
+  table.mem tr { animation: pop .35s ease; }
+  .bad { color: var(--bad); } .good { color: var(--good); }
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--c2); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; background: var(--goodbg); border: 1px solid #b9e2cc; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.show { display: block; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tname { font-weight: 700; font-size: .95rem; margin-bottom: 8px; overflow-wrap: anywhere; }
+  table.fields { width: 100%; border-collapse: collapse; font-size: .84rem; margin-bottom: 10px; }
+  table.fields td { padding: 5px 8px; border-top: 1px solid var(--border); }
+  table.fields tr:first-child td { border-top: 0; }
+  table.fields td:first-child { font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; width: 46%; }
+  table.fields tr { animation: pop .35s ease; }
+  .tag { display: inline-block; border-radius: 8px; padding: 2px 9px; font-size: .74rem; font-weight: 650; border: 1px solid rgba(0,0,0,.12); }
+  .tag.req { background: var(--c0bg); color: var(--c0); border-color: #b9d1f8; }
+  .tag.opt { background: var(--c1bg); color: var(--c1); border-color: #d2c4f5; }
+  .tag.drop { background: var(--badbg); color: var(--bad); border-color: #f0b4ae; text-decoration: line-through; }
+  .tag.skip { background: #f1eee6; color: var(--muted); }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/typescript/README">← TypeScript lessons</a>
+    <a href="../../../viewer.html?note=learn/typescript/06-utility-types">Open the lesson ↗</a>
+  </div>
+  <h1>One type, many shapes</h1>
+  <p class="sub">Press Next and watch one <code>User</code> type get reshaped by Pick, Omit and Partial. Pick a tab. The left side shows the fields of the new type after each step.</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="predict">
+    <b>Predict first.</b> <code>type UserPatch = Partial&lt;Omit&lt;User, "id"&gt;&gt;</code>. Is <code>{}</code> a valid <code>UserPatch</code>? Is <code>{ id: 2 }</code>?<br>
+    <input id="guess" placeholder="yes or no for each" autocomplete="off">
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>The new type, field by field</h2>
+      <div class="tname" id="tname"></div>
+      <table class="fields"><tbody id="fields"></tbody></table>
+      <table class="mem"><tbody id="mem"></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Who is working</h2>
+      <div class="lanes">
+        <div class="lane l0" id="lane0"><h3>Your code</h3><div class="items" id="chips0"></div></div>
+        <div class="lane l1" id="lane1"><h3>The compiler (tsc)</h3><div class="items" id="chips1"></div></div>
+        <div class="lane l2" id="lane2"><h3>What you can write now</h3><div class="items" id="chips2"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">← Back</button>
+    <button id="next1" class="primary">Next →</button>
+    <button id="play">▶ Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> Build the new type from the old one. <b>Pick</b> keeps the fields you list, <b>Omit</b> removes them, <b>Partial</b> makes them optional. Add a field to <code>User</code> once, and the new types follow.</p>
+</div>
+
+<script>
+const MODES = [{"name": "1. Pick", "steps": [{"who": 0, "note": "You have one type, <code>User</code>, with four fields. Every other type in this page is built from this one. You never copy the fields by hand.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["type User = { id; name; email; passwordHash }"], [], []], "mem": [["Source type", "User"], ["Fields", "4"]]}, {"who": 0, "note": "You write <code>Pick&lt;User, \"id\" | \"name\"&gt;</code>. You list the keys you want to <b>keep</b>. The two other fields are not in your list.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "skip"], ["passwordHash", "skip"]], "lanes": [["type UserRow = Pick<User, \"id\" | \"name\">"], ["reads the list: id and name"], []], "mem": [["Keys to keep", "id, name"], ["Not in the list", "email, passwordHash"]]}, {"who": 1, "note": "The compiler builds a new type with only the listed fields. The names and the types of the fields stay the same as in <code>User</code>.", "t": "UserRow", "fields": [["id", "req"], ["name", "req"], ["email", "drop"], ["passwordHash", "drop"]], "lanes": [["type UserRow = ..."], ["+UserRow = { id: number; name: string }"], ["+{ id: 1, name: \"Ana\" }"]], "mem": [["UserRow", "id, name"], ["Dropped", "email, passwordHash"]]}, {"who": 2, "note": "You add <code>email</code> to a <code>UserRow</code> value. The compiler says no: the field is not in the new type.", "t": "UserRow", "fields": [["id", "req"], ["name", "req"], ["email", "drop"], ["passwordHash", "drop"]], "lanes": [["const r: UserRow = { id: 1, name: \"Ana\", email: \"a@x.com\" }"], ["!TS2353 'email' does not exist in type 'UserRow'"], ["!email is not allowed here"]], "mem": [["UserRow", "id, name"], ["Errors", "1"]]}, {"who": 1, "note": "A typo in <code>Pick</code> is caught. <code>Pick&lt;User, \"nmae\"&gt;</code> fails right away, because the keys must be real keys of <code>User</code>. Compare this with Omit in the next tab.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["type Oops = Pick<User, \"nmae\">"], ["!TS2344 '\"nmae\"' does not satisfy the constraint 'keyof User'"], ["!the typo is found"]], "mem": [["Keys must be", "keyof User"], ["Errors", "1"]], "finish": true}]}, {"name": "2. Omit", "steps": [{"who": 0, "note": "Same <code>User</code> again, four fields. This time you want almost all of it, without one secret field.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["type User = { id; name; email; passwordHash }"], [], []], "mem": [["Source type", "User"], ["Fields", "4"]]}, {"who": 0, "note": "You write <code>Omit&lt;User, \"passwordHash\"&gt;</code>. You list the keys to <b>remove</b>. Everything else stays.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "skip"]], "lanes": [["type PublicUser = Omit<User, \"passwordHash\">"], ["reads the list: passwordHash"], []], "mem": [["Keys to remove", "passwordHash"]]}, {"who": 1, "note": "The new type has three fields. The <code>passwordHash</code> field is gone from the type, so the compiler stops you from writing it.", "t": "PublicUser", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "drop"]], "lanes": [["type PublicUser = ..."], ["+PublicUser = { id; name; email }"], ["+{ id: 1, name: \"Ana\", email: \"a@x.com\" }"]], "mem": [["PublicUser", "id, name, email"], ["Dropped", "passwordHash"]]}, {"who": 1, "note": "Now someone adds <code>phone</code> to <code>User</code>. <code>PublicUser</code> gets <code>phone</code> by itself. This is the big win: one source of truth. (A hand copy, or a <code>Pick</code>, would not get it.)", "t": "PublicUser", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "drop"], ["phone", "req"]], "lanes": [["type User = { ...; phone: string }"], ["+PublicUser now has phone"], ["+every place that builds a PublicUser must add phone"]], "mem": [["User", "5 fields now"], ["PublicUser", "id, name, email, phone"]]}, {"who": 2, "note": "The trap: a typo in <code>Omit</code> is <b>not</b> an error. <code>Omit&lt;User, \"passwordHsh\"&gt;</code> removes nothing, and <code>passwordHash</code> is still in the type. Check the key by eye or by a test.", "t": "Typo", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["type Typo = Omit<User, \"passwordHsh\">"], ["!no error, nothing was removed"], ["!passwordHash is still a field"]], "mem": [["Omit keys must be", "any key name, even a wrong one"], ["Errors", "0"]], "finish": true}]}, {"name": "3. Partial", "steps": [{"who": 0, "note": "Same <code>User</code>, four fields, all required. A form that edits a user sends only the fields that changed.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["type User = { id; name; email; passwordHash }"], [], []], "mem": [["Source type", "User"], ["Required fields", "4"]]}, {"who": 0, "note": "You write <code>Partial&lt;User&gt;</code>. It means: every field is allowed to be missing.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["type UserEdit = Partial<User>"], ["reads the type User"], []], "mem": [["Utility", "Partial"], ["Input", "User"]]}, {"who": 1, "note": "The compiler adds a <code>?</code> to every field. The field names and types do not change.", "t": "UserEdit", "fields": [["id", "opt"], ["name", "opt"], ["email", "opt"], ["passwordHash", "opt"]], "lanes": [["type UserEdit = ..."], ["+every field gets a ?"], []], "mem": [["UserEdit", "id?, name?, email?, passwordHash?"], ["Required fields", "0"]]}, {"who": 2, "note": "An empty object is now a valid <code>UserEdit</code>. It compiles. Nothing stops you from saving a user with no data at all. Use <code>Partial</code> for edits, not for creating.", "t": "UserEdit", "fields": [["id", "opt"], ["name", "opt"], ["email", "opt"], ["passwordHash", "opt"]], "lanes": [["const e: UserEdit = {}"], ["+no error"], ["!an empty patch, or an empty new user?"]], "mem": [["{}", "allowed"], ["Errors", "0"]]}, {"who": 1, "note": "The types of the fields are still checked. <code>{ name: 5 }</code> fails, because a name is still a string.", "t": "UserEdit", "fields": [["id", "opt"], ["name", "opt"], ["email", "opt"], ["passwordHash", "opt"]], "lanes": [["const e: UserEdit = { name: 5 }"], ["!TS2322 Type 'number' is not assignable to type 'string'"], ["+{ name: \"Bo\" } is fine"]], "mem": [["name", "string, optional"], ["Errors", "1"]], "finish": true}]}, {"name": "4. All three", "steps": [{"who": 0, "note": "The real job: an update payload. It has every field except <code>id</code>, and each field is optional. You build it in two steps from <code>User</code>.", "t": "User", "fields": [["id", "req"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["type UserPatch = Partial<Omit<User, \"id\">>"], [], []], "mem": [["Start", "User"], ["Goal", "no id, all optional"]]}, {"who": 1, "note": "The inside runs first. <code>Omit&lt;User, \"id\"&gt;</code> removes <code>id</code>. The three other fields are still required.", "t": "Omit<User, \"id\">", "fields": [["id", "drop"], ["name", "req"], ["email", "req"], ["passwordHash", "req"]], "lanes": [["Omit<User, \"id\">"], ["+a type without id"], []], "mem": [["After Omit", "name, email, passwordHash"], ["Required fields", "3"]]}, {"who": 1, "note": "Then <code>Partial</code> works on that result. It puts a <code>?</code> on each field that is left. The dropped <code>id</code> stays gone.", "t": "Partial<Omit<User, \"id\">>", "fields": [["id", "drop"], ["name", "opt"], ["email", "opt"], ["passwordHash", "opt"]], "lanes": [["Partial<Omit<User, \"id\">>"], ["+every field that is left gets a ?"], []], "mem": [["UserPatch", "name?, email?, passwordHash?"], ["Required fields", "0"]]}, {"who": 2, "note": "You use it. <code>{ email: \"new@x.com\" }</code> is fine, and so is <code>{}</code>. But <code>{ id: 2 }</code> fails: an id can never be changed through a patch.", "t": "UserPatch", "fields": [["id", "drop"], ["name", "opt"], ["email", "opt"], ["passwordHash", "opt"]], "lanes": [["const p: UserPatch = { id: 2 }"], ["!TS2353 'id' does not exist in type 'Partial<Omit<User, \"id\">>'"], ["+{ email: \"new@x.com\" } is fine"]], "mem": [["UserPatch", "name?, email?, passwordHash?"], ["Errors", "1"]], "finish": true}]}];
+const ANSWER = "<code>{}</code> is allowed, because every field is optional. <code>{ id: 2 }</code> is an error: <code>TS2353 'id' does not exist in type 'Partial&lt;Omit&lt;User, \"id\"&gt;&gt;'</code>. Checked with tsc 7.0.2.";
+const NL = 3;
+const $ = id => document.getElementById(id);
+let m = 0, i = 0, timer = null;
+const esc = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function chips(k, list) {
+  $("chips" + k).innerHTML = list && list.length
+    ? list.map(t => { const bad = t.startsWith("!"), good = t.startsWith("+"); return '<span class="chip ' + (bad ? "bad" : good ? "good" : "") + '">' + esc(bad || good ? t.slice(1) : t) + "</span>"; }).join("")
+    : '<span class="empty">nothing</span>';
+}
+function tabs() {
+  $("tabs").innerHTML = MODES.map((x, k) => '<button class="' + (k === m ? "on" : "") + '" data-k="' + k + '">' + x.name + "</button>").join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { stop(); m = +b.dataset.k; i = 0; tabs(); render(); });
+  if (MODES.length < 2) $("tabs").style.display = "none";
+}
+function render() {
+  const steps = MODES[m].steps, s = steps[i];
+  for (let k = 0; k < NL; k++) { chips(k, s.lanes[k]); $("lane" + k).classList.toggle("active", s.who === k); }
+  $("tname").textContent = s.t || "";
+  const LABEL = { req: "required", opt: "optional ?", drop: "not in the type", skip: "not in your list" };
+  $("fields").innerHTML = (s.fields || []).map(r => '<tr><td>' + r[0] + '</td><td><span class="tag ' + r[1] + '">' + LABEL[r[1]] + '</span></td></tr>').join("");
+  $("mem").innerHTML = (s.mem || []).map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join("");
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + steps.length;
+  $("bar").style.width = ((i + 1) / steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === steps.length - 1;
+  const r = $("result");
+  if (s.finish) {
+    const g = $("guess").value.trim().replace(/[<>&]/g, "");
+    r.className = "result show";
+    r.innerHTML = "<b>Answer:</b> " + ANSWER + (g ? " You wrote: <i>" + g + "</i>." : "");
+  } else r.className = "result";
+}
+function go(d) { const n = MODES[m].steps.length; i = Math.max(0, Math.min(n - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= MODES[m].steps.length - 1) return stop(); go(1); }, 1900);
+};
+tabs(); render();
+</script>
+</body>
+</html>

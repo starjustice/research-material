@@ -1,0 +1,60 @@
+[
+  {
+    "q": "A helper is written as function isUser(v: unknown): boolean and returns true for a real user. After if (isUser(v)), why does v.name still not compile?",
+    "options": [
+      "The return type boolean only says true or false. It tells the compiler nothing about v",
+      "unknown values can never be narrowed in TypeScript",
+      "v.name is only allowed inside the isUser function",
+      "The helper must be an arrow function"
+    ],
+    "answer": 0,
+    "why": "The compiler reads the return type, not the body. With boolean, v is still unknown after the check. Change the return type to v is User and the compiler narrows v inside the if."
+  },
+  {
+    "type": "multi",
+    "q": "items has the type (number | undefined)[]. Which calls give you number[] in TypeScript 5.5 or newer?",
+    "options": [
+      "items.filter(isDefined), with a generic guard x is T",
+      "items.filter(x => x !== undefined)",
+      "items.filter(x => !!x)",
+      "items.filter(Boolean)"
+    ],
+    "answer": [0, 1],
+    "why": "A guard with x is T works. Since 5.5 the compiler also infers a guard for x !== undefined. It does not infer one for !!x, because 0 is falsy: a false result could still be a number. filter(Boolean) keeps (number | undefined)[]. I ran all four with tsc 7.0.2."
+  },
+  {
+    "type": "tf",
+    "q": "A function with the return type v is User is checked by the compiler. If its body returns true for a wrong shape, tsc reports an error.",
+    "answer": false,
+    "why": "No. The compiler trusts a type predicate. It does not check the body against the type. A guard that says true too easily is a lie, and the crash comes later at run time. The release notes say explicit predicates are no safer than as."
+  },
+  {
+    "type": "order",
+    "q": "Put the steps in order: how a guard checks unknown JSON field by field.",
+    "items": [
+      "Put the JSON.parse result in a variable of type unknown",
+      "Check typeof v is \"object\" and v is not null",
+      "Check that name is in v and typeof v.name is \"string\"",
+      "Check that age is in v and typeof v.age is \"number\"",
+      "Return true only if every check passed, so the caller can treat v as User"
+    ],
+    "why": "unknown allows nothing until you check. Each step makes the type a little more known: object, then not null, then a string name, then a number age. The null check must come before the in checks."
+  },
+  {
+    "q": "What is the difference between a guard with v is User and an assertion function with asserts v is User?",
+    "options": [
+      "The guard returns a boolean for an if. The assertion function returns nothing, and throws when wrong, so the rest of the scope is narrowed",
+      "The guard throws an error and the assertion function returns false",
+      "There is no difference. They are two names for the same thing",
+      "The assertion function checks the type by itself at run time"
+    ],
+    "answer": 0,
+    "why": "With a guard you decide what to do in the else branch. With an assertion function the code after the call only runs if the check passed, so no if is needed. In both cases the check is code that you write. The compiler only trusts it."
+  },
+  {
+    "type": "fill",
+    "q": "The check typeof v === \"object\" is also true when v is null. In JavaScript, typeof null is the text ______. (one word)",
+    "answer": ["object", "\"object\""],
+    "why": "typeof null is \"object\", an old JavaScript quirk. A guard for an object must also check v !== null, or the next line can crash on null."
+  }
+]

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generics: T filled in at each call</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --c0: #3b82f6; --c0bg: #e3eefe;
+    --c1: #8b5cf6; --c1bg: #efe8fd;
+    --c2: #2f9e6b; --c2bg: #dff3ea;
+    --bad: #b42318; --badbg: #fdecea; --good: #1b6b45; --goodbg: #e9f7ef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 220px; max-width: 100%; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .lanes { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .lane { border-radius: 12px; padding: 8px 10px 10px; border: 2px solid; min-height: 62px; }
+  .lane h3 { font-size: .74rem; margin: 0 0 6px; letter-spacing: .04em; text-transform: uppercase; }
+  .lane.l0 { border-color: var(--c0); background: var(--c0bg); } .lane.l0 h3 { color: var(--c0); }
+  .lane.l1 { border-color: var(--c1); background: var(--c1bg); } .lane.l1 h3 { color: var(--c1); }
+  .lane.l2 { border-color: var(--c2); background: var(--c2bg); } .lane.l2 h3 { color: var(--c2); }
+  .lane.active { box-shadow: 0 0 0 4px rgba(245,197,66,.55); }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #fff; border-radius: 8px; padding: 4px 9px; font-size: .76rem; font-weight: 650; border: 1px solid rgba(0,0,0,.12); animation: pop .35s ease; }
+  .chip.bad { background: var(--badbg); color: var(--bad); border-color: #f0b4ae; }
+  .chip.good { background: var(--goodbg); color: var(--good); border-color: #b9e2cc; }
+  .empty { color: var(--muted); font-size: .76rem; font-style: italic; }
+  @keyframes pop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  table.mem { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  table.mem td { padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+  table.mem tr:first-child td { border-top: 0; }
+  table.mem td:first-child { font-weight: 700; width: 42%; }
+  table.mem tr { animation: pop .35s ease; }
+  .bad { color: var(--bad); } .good { color: var(--good); }
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--c2); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; background: var(--goodbg); border: 1px solid #b9e2cc; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.show { display: block; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/typescript/README">← TypeScript lessons</a>
+    <a href="../../../viewer.html?note=learn/typescript/05-generics">Open the lesson ↗</a>
+  </div>
+  <h1>Generics: T filled in at each call</h1>
+  <p class="sub">Press Next and watch the blank <code>T</code> get a value at every call. Pick a tab: inference, a rule for T, or why <code>any</code> loses the type.</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="predict">
+    <b>Predict first.</b> A function is written <code>first&lt;T&gt;(a: T[]): T | undefined</code>. You call <code>first([1, 2])</code>. What is <code>T</code> for this call?<br>
+    <input id="guess" placeholder="a type" autocomplete="off">
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>What the compiler holds</h2>
+      <table class="mem"><tbody id="mem"></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Who is working</h2>
+      <div class="lanes">
+        <div class="lane l0" id="lane0"><h3>Your code</h3><div class="items" id="chips0"></div></div>
+        <div class="lane l1" id="lane1"><h3>The compiler (tsc)</h3><div class="items" id="chips1"></div></div>
+        <div class="lane l2" id="lane2"><h3>What you get</h3><div class="items" id="chips2"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">← Back</button>
+    <button id="next1" class="primary">Next →</button>
+    <button id="play">▶ Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> <code>T</code> is a blank. The compiler fills it in again at every call, usually from your arguments, and keeps that type for the result. A rule like <code>extends { length: number }</code> limits what can fill the blank. <code>any</code> has no blank, so it forgets the type.</p>
+</div>
+
+<script>
+const MODES = [{"name": "1. T from the argument", "steps": [{"who": 0, "note": "A function with a blank: <code>first&lt;T&gt;(a: T[]): T | undefined</code>. <code>T</code> is the blank. Nobody has filled it in yet, so right now it can become any type.", "lanes": [["function first<T>(a: T[]): T | undefined"], [], []], "mem": [["T", "a blank, not filled in"], ["Parameter a", "T[]"], ["Result", "T | undefined"]]}, {"who": 0, "note": "You call <code>first([1, 2])</code>. This is the moment the blank gets a value. The compiler looks at the argument you passed.", "lanes": [["first([1, 2])"], ["+the argument is number[]"], []], "mem": [["T", "a blank, not filled in"], ["Argument", "number[]"], ["Result", "not known yet"]]}, {"who": 1, "note": "The compiler lines up <code>T[]</code> with <code>number[]</code>. The only fit is <code>T = number</code>. This is <b>inference at the call</b>. You did not write <code>&lt;number&gt;</code>.", "lanes": [["first([1, 2])"], ["+T[] matches number[]", "+so T is number"], []], "mem": [["T", "number"], ["Argument", "number[]"], ["Result", "not written down yet"]]}, {"who": 1, "note": "The compiler puts <code>number</code> in place of <code>T</code> everywhere in the signature. For this call the function reads <code>(a: number[]) =&gt; number | undefined</code>.", "lanes": [["first([1, 2])"], ["+(a: number[]) => number | undefined"], ["+result: number | undefined"]], "mem": [["T", "number"], ["Parameter a", "number[]"], ["Result", "number | undefined"]]}, {"who": 2, "note": "You write <code>first([1, 2])?.toUpperCase()</code>. A number has no <code>toUpperCase</code>, so tsc stops you: <code>Property 'toUpperCase' does not exist on type 'number'</code>. The type was kept, so the mistake is caught.", "lanes": [["first([1, 2])?.toUpperCase()"], ["!TS2339 not on type number"], ["!the build fails, nothing runs"]], "mem": [["T", "number"], ["Result", "number | undefined"], ["Errors", "1"]]}, {"who": 0, "note": "Next line: <code>first([\"x\", \"y\"])</code>. The blank is empty again. This call fills it with <code>string</code>. The same function now returns <code>string | undefined</code>. Each call gets its own <code>T</code>.", "lanes": [["first([\"x\", \"y\"])"], ["+T[] matches string[]", "+so T is string"], ["+result: string | undefined"]], "mem": [["T (this call)", "string"], ["Parameter a", "string[]"], ["Result", "string | undefined"]]}, {"who": 1, "note": "At the end tsc removes every type. The JavaScript that runs is <code>function first(a) { return a[0]; }</code>. There is no <code>T</code> at run time. It was only a note for the compiler.", "lanes": [["function first(a) { return a[0]; }"], ["+tsc erases every type"], ["+nothing about T exists at run time"]], "mem": [["T", "gone"], ["Parameter a", "a"], ["Result", "a[0]"]], "finish": true}]}, {"name": "2. A rule for T", "steps": [{"who": 0, "note": "A function that compares lengths: <code>function longest&lt;T&gt;(a: T, b: T): T</code> and the body uses <code>a.length</code>. <code>T</code> can be any type, so the compiler cannot be sure it has a length.", "lanes": [["function longest<T>(a: T, b: T): T", "a.length >= b.length"], [], []], "mem": [["T", "any type at all"], ["Rule", "none"]]}, {"who": 1, "note": "The compiler says: <code>Property 'length' does not exist on type 'T'</code>. A number is a possible <code>T</code>, and a number has no length.", "lanes": [["a.length"], ["!TS2339 no length on T"], ["!not safe for every T"]], "mem": [["T", "any type at all"], ["Rule", "none"], ["Errors", "1"]]}, {"who": 0, "note": "You add a <b>rule</b> (a constraint): <code>T extends { length: number }</code>. Now <code>T</code> must be something with a length. Inside the function, <code>a.length</code> is allowed.", "lanes": [["function longest<T extends { length: number }>"], ["+T must have length: number"], ["+a.length is allowed"]], "mem": [["T", "any type with a length"], ["Rule", "extends { length: number }"], ["Errors", "0"]]}, {"who": 1, "note": "You call <code>longest([1, 2], [3])</code>. An array has a length, so the rule holds. <code>T</code> is <code>number[]</code> and so is the result. The type is kept, not turned into the rule's type.", "lanes": [["longest([1, 2], [3])"], ["+number[] has a length", "+T is number[]"], ["+result: number[]"]], "mem": [["T", "number[]"], ["Rule", "passed"], ["Result", "number[]"]]}, {"who": 1, "note": "You call <code>longest(1, 2)</code>. A number has no length, so the rule fails at the call: <code>Argument of type 'number' is not assignable to parameter of type '{ length: number; }'</code>. The wrong call is stopped, not the function body.", "lanes": [["longest(1, 2)"], ["!TS2345 number has no length"], ["!the build fails"]], "mem": [["T", "number"], ["Rule", "failed"], ["Errors", "1"]]}, {"who": 2, "note": "The same idea with a key: <code>K extends keyof T</code> means K must be one of the key names of T. For a <code>User</code> with <code>id</code> and <code>name</code>, <code>getField(user, \"nmae\")</code> is an error, and <code>getField(user, \"name\")</code> has the type <code>string</code>.", "lanes": [["getField(user, \"name\")", "getField(user, \"nmae\")"], ["+\"name\" is a key of User", "!\"nmae\" is not a key of User"], ["+result: string"]], "mem": [["T", "User"], ["K", "\"name\""], ["Result T[K]", "string"]], "finish": true}]}, {"name": "3. any against T", "steps": [{"who": 0, "note": "The lazy version: <code>function firstAny(a: any[]): any</code>. It accepts every array. It also forgets what is inside.", "lanes": [["function firstAny(a: any[]): any"], [], []], "mem": [["Parameter a", "any[]"], ["Result", "any"]]}, {"who": 0, "note": "You call <code>firstAny([1, 2])</code>. You passed numbers, but the result type is still <code>any</code>. The information is lost at the exit of the function.", "lanes": [["const n = firstAny([1, 2])"], ["n is any"], ["nothing is known about n"]], "mem": [["Argument", "number[]"], ["n", "any"], ["Errors", "0"]]}, {"who": 1, "note": "You write <code>n.toUpperCase()</code>. With <code>any</code> the compiler allows every method. There is <b>no error</b>.", "lanes": [["n.toUpperCase()"], ["+no error, any allows it"], ["!a wrong call looks fine"]], "mem": [["n", "any"], ["tsc says", "all good"], ["Errors", "0"]]}, {"who": 2, "note": "Then the program runs. A number has no <code>toUpperCase</code>, so Node stops with <code>TypeError: n.toUpperCase is not a function</code>. The bug reached the user.", "lanes": [["n.toUpperCase()"], ["tsc already finished"], ["!TypeError at run time"]], "mem": [["n", "the number 1"], ["Result", "crash"]]}, {"who": 1, "note": "Now the same call with <code>first&lt;T&gt;(a: T[]): T | undefined</code>. T is <code>number</code>, so the result is <code>number | undefined</code>. The call <code>first([1, 2])?.toUpperCase()</code> fails in tsc.", "lanes": [["first([1, 2])?.toUpperCase()"], ["+T is number", "!TS2339 not on type number"], ["+caught before the code runs"]], "mem": [["T", "number"], ["Result", "number | undefined"], ["Errors", "1, at compile time"]], "finish": true}]}];
+const ANSWER = "<code>number</code>. The compiler matches <code>T[]</code> with <code>number[]</code>, so <code>T</code> is <code>number</code>. This was run with tsc 7.0.2.";
+const NL = 3;
+const $ = id => document.getElementById(id);
+let m = 0, i = 0, timer = null;
+function chips(k, list) {
+  $("chips" + k).innerHTML = list && list.length
+    ? list.map(t => { const bad = t.startsWith("!"), good = t.startsWith("+"); return '<span class="chip ' + (bad ? "bad" : good ? "good" : "") + '">' + (bad || good ? t.slice(1) : t) + "</span>"; }).join("")
+    : '<span class="empty">nothing</span>';
+}
+function tabs() {
+  $("tabs").innerHTML = MODES.map((x, k) => '<button class="' + (k === m ? "on" : "") + '" data-k="' + k + '">' + x.name + "</button>").join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { stop(); m = +b.dataset.k; i = 0; tabs(); render(); });
+  if (MODES.length < 2) $("tabs").style.display = "none";
+}
+function render() {
+  const steps = MODES[m].steps, s = steps[i];
+  for (let k = 0; k < NL; k++) { chips(k, s.lanes[k]); $("lane" + k).classList.toggle("active", s.who === k); }
+  $("mem").innerHTML = (s.mem || []).map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join("");
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + steps.length;
+  $("bar").style.width = ((i + 1) / steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === steps.length - 1;
+  const r = $("result");
+  if (s.finish) {
+    const g = $("guess").value.trim().replace(/[<>&]/g, "");
+    r.className = "result show";
+    r.innerHTML = "<b>Answer:</b> " + ANSWER + (g ? " You wrote: <i>" + g + "</i>." : "");
+  } else r.className = "result";
+}
+function go(d) { const n = MODES[m].steps.length; i = Math.max(0, Math.min(n - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= MODES[m].steps.length - 1) return stop(); go(1); }, 1900);
+};
+tabs(); render();
+</script>
+</body>
+</html>
