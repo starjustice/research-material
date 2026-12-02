@@ -1,0 +1,951 @@
+[
+ {
+  "id": "1c8fnrw",
+  "subject": "backend-api",
+  "subjectName": "Backend and API",
+  "q": "What happens when a request hits your Express app? How do you handle errors in one place?",
+  "answer": "The request walks down the line of middleware in the order you added it. Each function calls `next()` or sends the answer. Put one error middleware (four parameters) last, so every error lands in one place. Send the client a short message and keep the details in your logs.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Express middleware",
+    "href": "viewer.html?note=learn/backend-api/03-express-middleware"
+   },
+   {
+    "n": "10",
+    "title": "Validation and error handling",
+    "href": "viewer.html?note=learn/backend-api/10-validation-and-error-handling"
+   }
+  ]
+ },
+ {
+  "id": "1awmxgr",
+  "subject": "backend-api",
+  "subjectName": "Backend and API",
+  "q": "Sessions or JWT? Why access and refresh tokens?",
+  "answer": "A session keeps the facts on the server and gives the browser a ticket number. A JWT carries the facts in the token, and it is signed, not locked. If sessions are enough, they are simpler and safer. The access token is short, so a stolen one dies fast. The refresh token is long, stored as a hash in the database, works once and is rotated.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "Authentication: sessions vs JWT",
+    "href": "viewer.html?note=learn/backend-api/06-authentication-sessions-vs-jwt"
+   },
+   {
+    "n": "07",
+    "title": "Access and refresh tokens",
+    "href": "viewer.html?note=learn/backend-api/07-access-and-refresh-tokens"
+   }
+  ]
+ },
+ {
+  "id": "sx5uny",
+  "subject": "backend-api",
+  "subjectName": "Backend and API",
+  "q": "What is the N+1 problem and how do you fix it?",
+  "answer": "One query for the list, then one more query for every item. With 100 items that is 101 trips. DataLoader collects the ids and runs one query for all of them. Make a new DataLoader for every request and never share one.",
+  "lessons": [
+   {
+    "n": "05",
+    "title": "Resolvers and the N+1 problem",
+    "href": "viewer.html?note=learn/backend-api/05-resolvers-and-the-n-1-problem"
+   }
+  ]
+ },
+ {
+  "id": "1xe53sr",
+  "subject": "backend-api",
+  "subjectName": "Backend and API",
+  "q": "How do you stop a user from reading another user's data?",
+  "answer": "Ask three questions in order: who are you, which role, which row. Deny by default. Put the owner in the database query itself, and check on every request on the server. Hiding a button is only a hint. If you skip this, a user changes the id in the URL and sees someone else's data (IDOR).",
+  "lessons": [
+   {
+    "n": "08",
+    "title": "Authorization",
+    "href": "viewer.html?note=learn/backend-api/08-authorization"
+   }
+  ]
+ },
+ {
+  "id": "9dvgd6",
+  "subject": "backend-api",
+  "subjectName": "Backend and API",
+  "q": "How do you store passwords?",
+  "answer": "Hash them with argon2id (then scrypt, then bcrypt for old systems). A hash is one way, uses a new random salt for each password, and is slow on purpose. Never plain text, never encryption, never SHA-256.",
+  "lessons": [
+   {
+    "n": "09",
+    "title": "Password hashing",
+    "href": "viewer.html?note=learn/backend-api/09-password-hashing"
+   }
+  ]
+ },
+ {
+  "id": "13unu36",
+  "subject": "backend-api",
+  "subjectName": "Backend and API",
+  "q": "A webhook arrives twice. What happens?",
+  "answer": "Check the signature on the raw bytes, save the event id, answer fast and do the work later. Make the work safe to repeat: write first and let a unique rule in the database say who is first. The second copy then does nothing.",
+  "lessons": [
+   {
+    "n": "13",
+    "title": "Webhooks and idempotency",
+    "href": "viewer.html?note=learn/backend-api/13-webhooks-and-idempotency"
+   }
+  ]
+ },
+ {
+  "id": "1xp0g78",
+  "subject": "backend-api",
+  "subjectName": "Backend and API",
+  "q": "Can you hide an API call from the browser? How do you protect a secret key?",
+  "answer": "No. Anything the browser sends shows in the Network tab. Keep the key on the server and call the third party from there. Check the login and the rate limit on every request, and send only the fields that are needed. Scrambling or encrypting in the browser does not help, because the key and the code ship to the user too.",
+  "lessons": [
+   {
+    "n": "21",
+    "title": "What the browser can see: hiding API calls and secrets",
+    "href": "viewer.html?note=learn/backend-api/21-what-the-browser-can-see"
+   }
+  ]
+ },
+ {
+  "id": "1jocogk",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "A query is slow. What do you do?",
+  "answer": "Run `EXPLAIN ANALYZE` and read the plan from the inside out. Find the node that throws away many rows or takes most of the time. Check for a missing or wrong index (equal columns first, then the sort or range column). Compare guessed rows with actual rows: a big gap means old stats, so run `ANALYZE`. Fix one thing, then measure again.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "Reading EXPLAIN",
+    "href": "viewer.html?note=learn/database/11-reading-explain"
+   },
+   {
+    "n": "09",
+    "title": "Indexes and B-trees",
+    "href": "viewer.html?note=learn/database/09-indexes-and-b-trees"
+   },
+   {
+    "n": "10",
+    "title": "Composite, partial and covering indexes",
+    "href": "viewer.html?note=learn/database/10-composite-partial-and-covering-indexes"
+   }
+  ]
+ },
+ {
+  "id": "1c9cnqr",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "How does an index work, and why not index everything?",
+  "answer": "An index is a sorted list of one column with the address of each row. It turns \"read the whole table\" into \"read a few pages\", and it also helps `ORDER BY` and ranges. It is not free: every index is written on every `INSERT`, and it takes space. Postgres skips an index when most rows match. Index only what your queries use.",
+  "lessons": [
+   {
+    "n": "09",
+    "title": "Indexes and B-trees",
+    "href": "viewer.html?note=learn/database/09-indexes-and-b-trees"
+   },
+   {
+    "n": "26",
+    "title": "What an index costs, and when Postgres ignores it",
+    "href": "viewer.html?note=learn/database/26-what-an-index-costs"
+   }
+  ]
+ },
+ {
+  "id": "14cstay",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "What are the isolation levels? What is a lost update?",
+  "answer": "Postgres has three real levels: `READ COMMITTED` (the default), `REPEATABLE READ` and `SERIALIZABLE`. A lost update is read, compute in code, write back: two users overwrite each other. Fix it with `UPDATE ... SET n = n + 1` or a lock (`FOR UPDATE`). Write skew only stops with `SERIALIZABLE`, so be ready to retry.",
+  "lessons": [
+   {
+    "n": "14",
+    "title": "Isolation levels",
+    "href": "viewer.html?note=learn/database/14-isolation-levels"
+   }
+  ]
+ },
+ {
+  "id": "1xegyrz",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "Our GraphQL list page is slow but every query is fast.",
+  "answer": "That is N+1. Count the trips to the database, not the speed of one query. Fix: one query for the list, one query for all the children, then group them in code (DataLoader). Make the DataLoader once per request, because a shared one can leak data between users.",
+  "lessons": [
+   {
+    "n": "12",
+    "title": "N+1 queries and ORMs",
+    "href": "viewer.html?note=learn/database/12-n-plus-1-queries-and-orms"
+   }
+  ]
+ },
+ {
+  "id": "1jixsid",
+  "subject": "database",
+  "subjectName": "Database",
+  "q": "OFFSET is slow on a big table. What now?",
+  "answer": "`OFFSET` reads and throws away every skipped row, so later pages get slower. Use keyset pagination instead: \"give me the rows after this one\". The sort must be unique, so add the primary key as the last sort column.",
+  "lessons": [
+   {
+    "n": "17",
+    "title": "Pagination",
+    "href": "viewer.html?note=learn/database/17-pagination"
+   }
+  ]
+ },
+ {
+  "id": "hge6bi",
+  "subject": "devops-cloud",
+  "subjectName": "DevOps and Cloud",
+  "q": "Container vs VM?",
+  "answer": "A VM has its own kernel. A container is a normal process that shares the host's kernel. Namespaces decide what it can see, and cgroups decide how much it can use. So a container starts fast and is light, but it is not a strong security boundary.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "Containers vs virtual machines",
+    "href": "viewer.html?note=learn/devops-cloud/01-containers-vs-virtual-machines"
+   }
+  ]
+ },
+ {
+  "id": "djnk0c",
+  "subject": "devops-cloud",
+  "subjectName": "DevOps and Cloud",
+  "q": "Your Docker build is slow and the image is huge. Fix it.",
+  "answer": "An image is read-only layers, and Docker re-runs from the first changed line. Copy the library list first and install, then copy the source code. Use a multi-stage build to ship only what runs, on a small base image. Deleting a file in a later line only hides it, the bytes stay in the image.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Docker images and layers",
+    "href": "viewer.html?note=learn/devops-cloud/02-docker-images-and-layers"
+   }
+  ]
+ },
+ {
+  "id": "11xeeg4",
+  "subject": "devops-cloud",
+  "subjectName": "DevOps and Cloud",
+  "q": "Walk me through a CI/CD pipeline. How do you roll back?",
+  "answer": "A pipeline runs the same steps on a clean machine after every push. Cheap checks go first, then build once and tag the image with the commit id, then deploy. A rollback is a deploy of an older tag. CI tests every push, delivery waits for a person, and deployment goes all the way by itself.",
+  "lessons": [
+   {
+    "n": "05",
+    "title": "CI/CD pipelines",
+    "href": "viewer.html?note=learn/devops-cloud/05-ci-cd-pipelines"
+   }
+  ]
+ },
+ {
+  "id": "1fbvmhc",
+  "subject": "devops-cloud",
+  "subjectName": "DevOps and Cloud",
+  "q": "How do you handle secrets?",
+  "answer": "Build once, and give each place its own settings from outside the code. Never commit a real secret. A secret in an image layer or an `ARG` ships with the image. If one leaked, change it. Values that start with `NEXT_PUBLIC_` are public.",
+  "lessons": [
+   {
+    "n": "09",
+    "title": "Config and secrets",
+    "href": "viewer.html?note=learn/devops-cloud/09-config-and-secrets"
+   }
+  ]
+ },
+ {
+  "id": "ombp71",
+  "subject": "devops-cloud",
+  "subjectName": "DevOps and Cloud",
+  "q": "How would you run this Next.js, Express and Postgres app on AWS?",
+  "answer": "Split it into six small jobs: files in S3, Postgres in RDS, DNS in Route 53, a CDN (CloudFront), a load balancer, and compute (ECS, EC2 or Lambda). Only the load balancer faces the internet. The app and the database live in private subnets. Then say what you have really run (Docker, CapRover) and how you would learn the rest.",
+  "lessons": [
+   {
+    "n": "15",
+    "title": "The AWS map for a web developer",
+    "href": "viewer.html?note=learn/devops-cloud/15-the-aws-map-for-a-web-developer"
+   },
+   {
+    "n": "17",
+    "title": "VPC networking basics",
+    "href": "viewer.html?note=learn/devops-cloud/17-vpc-networking-basics"
+   },
+   {
+    "n": "26",
+    "title": "Ways to run your app compared",
+    "href": "viewer.html?note=learn/devops-cloud/26-ways-to-run-your-app"
+   }
+  ]
+ },
+ {
+  "id": "1tzp1i9",
+  "subject": "devops-cloud",
+  "subjectName": "DevOps and Cloud",
+  "q": "How do you know the app is healthy in production?",
+  "answer": "The app prints one JSON line per event to stdout, with a level and a request id. Watch three numbers per service: rate, errors and duration. Use `rate()` on counters, and never average percentiles. Alert on what users feel, not on every small thing.",
+  "lessons": [
+   {
+    "n": "10",
+    "title": "Logs and monitoring",
+    "href": "viewer.html?note=learn/devops-cloud/10-logs-and-monitoring"
+   },
+   {
+    "n": "20",
+    "title": "Metrics, dashboards and alerts",
+    "href": "viewer.html?note=learn/devops-cloud/20-metrics-dashboards-and-alerts"
+   }
+  ]
+ },
+ {
+  "id": "a0pd0s",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "\"What does this code print?\" with `setTimeout` and promises.",
+  "answer": "Go in order. Sync code runs first. Then all microtasks (promise callbacks) run. Then one task (a timer) runs, and after each task the microtasks drain again. A timer of 0 ms means \"at least 0 ms\", not \"now\". Say out loud what each queue holds at each step.",
+  "lessons": [
+   {
+    "n": "11",
+    "title": "The event loop",
+    "href": "viewer.html?note=learn/javascript/11-the-event-loop"
+   }
+  ]
+ },
+ {
+  "id": "jngpam",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "What is a closure? Give an example and a use.",
+  "answer": "A function carries a link to the box (scope) where it was made. The box stays alive as long as something points at it. Example: `makeCounter()` returns a function that keeps its own `count`, and two counters do not share it. Use it for private state and callbacks. In React, the same idea causes the stale closure bug.",
+  "lessons": [
+   {
+    "n": "05",
+    "title": "Closures",
+    "href": "viewer.html?note=learn/javascript/05-closures"
+   }
+  ]
+ },
+ {
+  "id": "cwncs1",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "`var`, `let`, `const`, and hoisting.",
+  "answer": "Before line 1 runs, JavaScript makes a slot for every name. A `var` slot starts as `undefined`. A `let` or `const` slot is locked until its line, and reading it early throws a `ReferenceError`. Your code does not move. `const` locks the name, not the inside of an object. Use `const` by default, and `let` when the value must change.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "Variables, scope and hoisting",
+    "href": "viewer.html?note=learn/javascript/01-variables-scope-and-hoisting"
+   }
+  ]
+ },
+ {
+  "id": "1jjj60s",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "How does `this` work? What do call, apply and bind do?",
+  "answer": "`this` is decided by how the function is called, not where it is written. An arrow function takes `this` from where it was made. `call` runs the function now with a chosen `this` and arguments with commas. `apply` is the same with an array. `bind` gives back a new function to run later. Copy a method out of its object and the dot stays behind, so `this` is lost.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "this, call, apply and bind",
+    "href": "viewer.html?note=learn/javascript/06-this-call-apply-and-bind"
+   }
+  ]
+ },
+ {
+  "id": "1y0hgjm",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Shallow vs deep copy. Why did my React state not update?",
+  "answer": "`=` copies what is in the slot. For an object, that is an arrow to the same object. Spread makes a shallow copy: nested objects are still shared. Use `structuredClone` for a deep copy. React compares by reference, so if you change state in place, it is still the same arrow and React sees no change. Make a new object instead.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Reference vs copy",
+    "href": "viewer.html?note=learn/javascript/03-reference-vs-copy"
+   }
+  ]
+ },
+ {
+  "id": "hs2ncv",
+  "subject": "javascript",
+  "subjectName": "JavaScript",
+  "q": "Write `map`, `filter` or `reduce` yourself.",
+  "answer": "Loop over the array. `map` pushes `fn(item, index)` into a new array. `filter` pushes the item only when `fn` returns true. `reduce` starts with the start value, then sets `acc = fn(acc, item)` for each item and returns `acc`. Always give `reduce` a start value, and do not change the original array.",
+  "lessons": [
+   {
+    "n": "09",
+    "title": "Arrays and higher order functions",
+    "href": "viewer.html?note=learn/javascript/09-arrays-and-higher-order-functions"
+   }
+  ]
+ },
+ {
+  "id": "7dl24k",
+  "subject": "networking",
+  "subjectName": "Networking",
+  "q": "What happens when you type a URL and press Enter?",
+  "answer": "Five steps. DNS turns the name into an IP address. TCP connects with a 3 message handshake. TLS makes the connection private. HTTP sends the request (over HTTP/1.1, 2 or 3). The browser builds the page: DOM, layout, paint. Each lesson is one step of this answer.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "DNS: how a name becomes an IP address",
+    "href": "viewer.html?note=learn/networking/02-dns"
+   },
+   {
+    "n": "03",
+    "title": "TCP vs UDP",
+    "href": "viewer.html?note=learn/networking/03-tcp-vs-udp"
+   },
+   {
+    "n": "04",
+    "title": "TLS and HTTPS",
+    "href": "viewer.html?note=learn/networking/04-tls-and-https"
+   },
+   {
+    "n": "05",
+    "title": "HTTP/1.1 vs HTTP/2 vs HTTP/3",
+    "href": "viewer.html?note=learn/networking/05-http-1-1-vs-http-2-vs-http-3"
+   },
+   {
+    "n": "08",
+    "title": "How the browser renders a page",
+    "href": "viewer.html?note=learn/networking/08-how-the-browser-renders-a-page"
+   }
+  ]
+ },
+ {
+  "id": "1ew48d7",
+  "subject": "networking",
+  "subjectName": "Networking",
+  "q": "I changed a DNS record an hour ago and some users still see the old site. Why?",
+  "answer": "Answers are cached for the TTL. Resolvers keep the old IP until the old TTL runs out, so a DNS change is only as fast as the old TTL. Before a move, lower the TTL one full old TTL ahead of time.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "DNS: how a name becomes an IP address",
+    "href": "viewer.html?note=learn/networking/02-dns"
+   }
+  ]
+ },
+ {
+  "id": "150xpdu",
+  "subject": "networking",
+  "subjectName": "Networking",
+  "q": "My React app gets a CORS error calling my API. What is going on?",
+  "answer": "An origin is scheme + host + port, and your app and your API are different origins. The browser enforces CORS, and the server only sends headers. The server did get the request and answer it. The browser just blocks your JavaScript from reading the answer. Fix it on the server by allowing the exact origin. For cookies you also need `credentials: \"include\"`, one exact origin (not `*`), and `Allow-Credentials: true`.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "Cookies, CORS and same origin",
+    "href": "viewer.html?note=learn/networking/06-cookies-cors-and-same-origin"
+   }
+  ]
+ },
+ {
+  "id": "1m2khv7",
+  "subject": "networking",
+  "subjectName": "Networking",
+  "q": "Polling, SSE or WebSockets?",
+  "answer": "Polling asks on a timer and is fine for rare news. SSE is one way, server to browser, and the browser reconnects for you. A WebSocket is two way and does not reconnect for you, so plan for that. With several servers, you need a shared place (like Redis pub/sub) to reach the right connection.",
+  "lessons": [
+   {
+    "n": "07",
+    "title": "WebSockets and server sent events",
+    "href": "viewer.html?note=learn/networking/07-websockets-and-server-sent-events"
+   }
+  ]
+ },
+ {
+  "id": "12wjaik",
+  "subject": "problem-solving",
+  "subjectName": "Problem Solving",
+  "q": "What is the time and space complexity? Can you do better?",
+  "answer": "Big O is how the steps grow when the input grows. Loop after loop adds. A loop inside a loop multiplies. Cutting in half each time is log. Watch for hidden loops in `includes`, `indexOf`, `shift`, `slice` and spread. Always say both: \"The time is O(...) and the space is O(...). I can do better by...\"",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "Big O: time and space",
+    "href": "viewer.html?note=learn/problem-solving/01-big-o-time-and-space"
+   }
+  ]
+ },
+ {
+  "id": "e6nack",
+  "subject": "problem-solving",
+  "subjectName": "Problem Solving",
+  "q": "Two sum, or \"find duplicates\". Use a hash map.",
+  "answer": "Ask \"what is the key?\". For two sum, walk the numbers once. For each number, look up the other number you need (`target - n`) in a `Map`. If it is there, you are done. If not, store this number. That is O(n) time and O(n) space, instead of O(n²) with a loop inside a loop. For duplicates, a `Set` tells you if you saw a value before.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Hash maps and sets",
+    "href": "viewer.html?note=learn/problem-solving/02-hash-maps-and-sets"
+   }
+  ]
+ },
+ {
+  "id": "1kyndfc",
+  "subject": "problem-solving",
+  "subjectName": "Problem Solving",
+  "q": "\"Reverse a linked list\" or \"detect a cycle\".",
+  "answer": "To reverse: save `next`, flip the arrow, then move both pointers forward. It is O(n) time and O(1) space. To find a cycle: a slow pointer moves 1 step and a fast one moves 2. If they ever meet, there is a cycle. If fast reaches the end, there is none.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Arrays, linked lists, stacks and queues",
+    "href": "viewer.html?note=learn/problem-solving/03-arrays-linked-lists-stacks-and-queues"
+   }
+  ]
+ },
+ {
+  "id": "1c6ixpq",
+  "subject": "problem-solving",
+  "subjectName": "Problem Solving",
+  "q": "\"Level order traversal\" or \"validate a BST\".",
+  "answer": "Level order is BFS with a queue: take one level at a time. For trees in general, use recursion: base case for `null`, then combine the left and the right. To validate a BST, remember that the inorder walk of a BST is sorted, or pass down the allowed smallest and biggest value to each node.",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Trees and traversal",
+    "href": "viewer.html?note=learn/problem-solving/04-trees-and-traversal"
+   }
+  ]
+ },
+ {
+  "id": "ec9g3p",
+  "subject": "problem-solving",
+  "subjectName": "Problem Solving",
+  "q": "\"Count the islands\" or \"shortest path\".",
+  "answer": "A grid is a graph. For islands, look at every cell. When you find land you have not seen, start a DFS or BFS that marks the whole island, and add 1 to the count. For fewest steps, use BFS: a queue plus a seen set. Mark a node as seen when you add it to the queue, not when you take it out.",
+  "lessons": [
+   {
+    "n": "05",
+    "title": "Graphs: BFS, DFS and cycles",
+    "href": "viewer.html?note=learn/problem-solving/05-graphs-bfs-dfs-and-cycles"
+   }
+  ]
+ },
+ {
+  "id": "190fmm6",
+  "subject": "problem-solving",
+  "subjectName": "Problem Solving",
+  "q": "Find the kth largest element.",
+  "answer": "Use a min-heap of size k. Add each number. When the heap has more than k items, remove the smallest. At the end, the top of the heap is the kth largest. That is O(n log k), which is better than sorting everything in O(n log n).",
+  "lessons": [
+   {
+    "n": "07",
+    "title": "Heaps and top k",
+    "href": "viewer.html?note=learn/problem-solving/07-heaps-and-top-k"
+   }
+  ]
+ },
+ {
+  "id": "myww9t",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "Explain the event loop. What does this print?",
+  "answer": "One task runs, then all microtasks (promises) drain, then the browser may paint. So the order is: sync code, microtasks, then timers. A long task (over 50 ms) blocks paint and hurts INP.",
+  "lessons": []
+ },
+ {
+  "id": "1ystyt5",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "What is a closure? What is the stale closure bug?",
+  "answer": "A hook closes over the values of one render. An effect with missing dependencies keeps reading the old values. Fix it with the right dependency list, or with `setCount(c => c + 1)`. The [JavaScript closures lesson](viewer.html?note=learn/javascript/05-closures) shows the picture.",
+  "lessons": []
+ },
+ {
+  "id": "1di42kr",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "How does React decide what to re-render? Why do keys matter?",
+  "answer": "A component runs again when its own state changes or its parent runs. Same props does not stop it. A render only calls your function. Then React compares the old and new elements, and commit changes only what is different. Keys are identity, like name tags, not seat numbers. With an index as the key, delete a row and the typed text lands on the wrong row.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Rendering and reconciliation",
+    "href": "viewer.html?note=learn/react/03-rendering-and-reconciliation"
+   },
+   {
+    "n": "04",
+    "title": "Lists and keys",
+    "href": "viewer.html?note=learn/react/04-lists-and-keys"
+   }
+  ]
+ },
+ {
+  "id": "15bne8d",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "When would you use `useMemo`? What does the compiler change?",
+  "answer": "Measure first. Memoizing costs memory and comparisons. The React Compiler 1.0 (Oct 2025) now does it at build time. One unstable prop (a new object or function each render) defeats `memo`.",
+  "lessons": []
+ },
+ {
+  "id": "1ivpees",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "\"Redux, Context or Zustand?\" Start with \"is it server state?\".",
+  "answer": "Split server state from client state first. Server state goes to React Query or SWR. Small client state goes to Zustand or Context. Context re-renders every consumer, so keep it small. Redux is not the default any more.",
+  "lessons": []
+ },
+ {
+  "id": "1smbp8",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "Server Components: what do they give you and what do they cost?",
+  "answer": "They run only on the server, can read the database directly, and send their result with zero JavaScript. `\"use client\"` marks the entry to the browser side, so keep it at the leaves. The cost is more complexity, and being tied to a framework. Props across the boundary must be serializable.",
+  "lessons": [
+   {
+    "n": "16",
+    "title": "Server and Client Components",
+    "href": "viewer.html?note=learn/react/16-server-and-client-components"
+   }
+  ]
+ },
+ {
+  "id": "nycpvx",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "How does caching work in Next.js 16? How do you refresh after a change?",
+  "answer": "Nothing is cached unless you write `use cache`. The arguments are the key. `cacheLife` sets how fresh it stays, and `cacheTag` names the data. After a change, `updateTag` (Server Actions only) makes the next read wait for fresh data. `revalidateTag(tag, 'max')` serves old data first and refreshes in the background.",
+  "lessons": [
+   {
+    "n": "17",
+    "title": "Caching and revalidation in Next.js 16",
+    "href": "viewer.html?note=learn/react/17-nextjs-caching-and-revalidation"
+   }
+  ]
+ },
+ {
+  "id": "1yknnwd",
+  "subject": "react",
+  "subjectName": "React",
+  "q": "What are Server Actions and what are the security risks?",
+  "answer": "A function marked `'use server'`, called by a POST. It is a public endpoint, so anyone can call it. Check the session, the owner and the input inside every action. Hiding the button is not security, and never take the user id from the form.",
+  "lessons": [
+   {
+    "n": "18",
+    "title": "Server Actions",
+    "href": "viewer.html?note=learn/react/18-server-actions"
+   }
+  ]
+ },
+ {
+  "id": "1npj2dk",
+  "subject": "react-native",
+  "subjectName": "React Native",
+  "q": "Explain the React Native bridge vs the New Architecture.",
+  "answer": "The old bridge passed messages between JavaScript and native code, asynchronously. The New Architecture replaces it with JSI (JavaScript talks to native directly), Fabric (the new renderer) and TurboModules (native modules). React Native 0.82 (Oct 2025) removed the old bridge, so there is only one architecture now. Do not describe the old bridge as the current way.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "How React Native works",
+    "href": "viewer.html?note=learn/react-native/01-how-react-native-works"
+   },
+   {
+    "n": "05",
+    "title": "The old bridge vs the new architecture",
+    "href": "viewer.html?note=learn/react-native/05-the-old-bridge-vs-the-new-architecture"
+   }
+  ]
+ },
+ {
+  "id": "mle25",
+  "subject": "react-native",
+  "subjectName": "React Native",
+  "q": "FlatList or ScrollView? What props matter?",
+  "answer": "`ScrollView` renders everything at once, so use it for short content. `FlatList` renders only what is near the screen. FlashList is faster for big lists. Set `keyExtractor`, avoid inline functions in `renderItem`, and use `getItemLayout` when the heights are fixed.",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Lists and FlatList",
+    "href": "viewer.html?note=learn/react-native/04-lists-and-flatlist"
+   }
+  ]
+ },
+ {
+  "id": "15nig4m",
+  "subject": "react-native",
+  "subjectName": "React Native",
+  "q": "Expo or bare React Native?",
+  "answer": "Expo gives speed and tooling (EAS builds, updates). Bare gives full native control. With `prebuild` the gap is small now, because Expo can make the native folders for you. Say what your project used and why.",
+  "lessons": [
+   {
+    "n": "07",
+    "title": "Expo vs bare",
+    "href": "viewer.html?note=learn/react-native/07-expo-vs-bare"
+   }
+  ]
+ },
+ {
+  "id": "yt3jbq",
+  "subject": "react-native",
+  "subjectName": "React Native",
+  "q": "How does an OTA update work, and what are its limits?",
+  "answer": "JavaScript and assets can ship over the air without store review. Native code cannot, ever. An update only goes to builds with the same `runtimeVersion`. The risk is that it skips the review gate, so you need a way to roll back. Store builds take days, an OTA update takes minutes.",
+  "lessons": [
+   {
+    "n": "08",
+    "title": "Over the air updates",
+    "href": "viewer.html?note=learn/react-native/08-over-the-air-updates"
+   }
+  ]
+ },
+ {
+  "id": "o0h6zk",
+  "subject": "react-native",
+  "subjectName": "React Native",
+  "q": "How would you debug jank in a production app?",
+  "answer": "Use React Native DevTools (Flipper is dead). Look for three things: list re-renders, big JavaScript work that blocks the thread, and large images. For animations, use the native driver or Reanimated, so they run off the JavaScript thread.",
+  "lessons": [
+   {
+    "n": "10",
+    "title": "Performance on mobile",
+    "href": "viewer.html?note=learn/react-native/10-performance-on-mobile"
+   }
+  ]
+ },
+ {
+  "id": "qe9h30",
+  "subject": "react-native",
+  "subjectName": "React Native",
+  "q": "How does navigation and deep linking work with no URL?",
+  "answer": "There is no browser URL, so screens are registered by name. A deep link maps a link pattern to a screen. React Navigation is low level and works in bare. Expo Router is file based and sits on top of it.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Navigation",
+    "href": "viewer.html?note=learn/react-native/03-navigation"
+   }
+  ]
+ },
+ {
+  "id": "1n0gvjl",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Walk me through how you approach a design question.",
+  "answer": "Four steps, said out loud: requirements, a small estimate, the simple drawing, then deep dives on what each choice costs. Do not jump to boxes before you know what is needed. If you freeze, go back one step. Never say \"the best\". Say what you gave up.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "The interview framework",
+    "href": "viewer.html?note=learn/system-design/01-the-interview-framework"
+   }
+  ]
+ },
+ {
+  "id": "cd3y6x",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "\"The API is slow. Bigger server or more servers?\" Then load balancer, cache, queue.",
+  "answer": "A bigger server is simple, but it has a limit and one point of failure. More servers only work when the servers are stateless (they keep no user data in their own memory). Put a load balancer in front: it picks a server per request and skips dead ones. Then cache repeated reads, and move slow work to a queue with a worker.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Scaling up vs out",
+    "href": "viewer.html?note=learn/system-design/02-scaling-up-vs-out"
+   },
+   {
+    "n": "03",
+    "title": "Load balancers",
+    "href": "viewer.html?note=learn/system-design/03-load-balancers"
+   },
+   {
+    "n": "04",
+    "title": "Caching",
+    "href": "viewer.html?note=learn/system-design/04-caching"
+   },
+   {
+    "n": "06",
+    "title": "Message queues",
+    "href": "viewer.html?note=learn/system-design/06-message-queues"
+   }
+  ]
+ },
+ {
+  "id": "16p9yhk",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "What can go wrong with a cache?",
+  "answer": "A cache is a fast copy, and a copy can go old (stale data). On a write, change the database first, then delete the cache key, and keep a TTL as a limit. A stampede is many misses at once: let the first miss refill the cache and make the others wait.",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Caching",
+    "href": "viewer.html?note=learn/system-design/04-caching"
+   }
+  ]
+ },
+ {
+  "id": "gohjfa",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "A payment request timed out and the client retried. How do you charge once?",
+  "answer": "A timeout means \"I do not know\", so the retry must be safe to repeat. The client sends an idempotency key, and a unique rule in the database picks the winner. Insert first and let the unique rule refuse the second one. Never \"check if it exists, then insert\". The payment company confirms with a webhook.",
+  "lessons": [
+   {
+    "n": "13",
+    "title": "Idempotency and retries",
+    "href": "viewer.html?note=learn/system-design/13-idempotency-and-retries"
+   }
+  ]
+ },
+ {
+  "id": "19itedg",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Design a rate limiter / URL shortener / chat / checkout.",
+  "answer": "Use the same four steps each time, then the one idea of that design. Rate limiter: token bucket, with the count in one shared Redis, changed in one step. URL shortener: a short code is a key in a table, reads are about 100 times the writes so cache them, and a counter never repeats a code. Chat: one open line per phone plus a map in Redis, save first, then ack, then deliver. Checkout: hold the stock in one step, let the payment company say \"paid\" through a webhook, and run undo steps on failure.",
+  "lessons": [
+   {
+    "n": "08",
+    "title": "Design a URL shortener",
+    "href": "viewer.html?note=learn/system-design/08-design-a-url-shortener"
+   },
+   {
+    "n": "09",
+    "title": "Design a rate limiter",
+    "href": "viewer.html?note=learn/system-design/09-design-a-rate-limiter"
+   },
+   {
+    "n": "10",
+    "title": "Design a chat app",
+    "href": "viewer.html?note=learn/system-design/10-design-a-chat-app"
+   },
+   {
+    "n": "12",
+    "title": "Design an online shop checkout",
+    "href": "viewer.html?note=learn/system-design/12-design-an-online-shop-checkout"
+   }
+  ]
+ },
+ {
+  "id": "1ug6qjr",
+  "subject": "system-design",
+  "subjectName": "System Design",
+  "q": "Why did you choose this database or tool? What did it cost?",
+  "answer": "Say five things: the limits you had, what you compared, what you picked, what it cost, and what would change your mind. Never say \"the best\". A choice with no cost sounds shallow.",
+  "lessons": [
+   {
+    "n": "15",
+    "title": "Choosing tools and explaining why",
+    "href": "viewer.html?note=learn/system-design/15-choosing-tools-and-explaining-why"
+   }
+  ]
+ },
+ {
+  "id": "1tqe9o8",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "Do types exist at run time? How do you validate an API response?",
+  "answer": "No. The compiler checks types before the code runs, then removes them, so the running program is plain JavaScript. `JSON.parse` returns whatever was in the text, and `as User` checks nothing. Check data once, where it comes in (`fetch`, JSON, storage, a form), with a type guard or a schema. After that check, the type is true.",
+  "lessons": [
+   {
+    "n": "01",
+    "title": "Why TypeScript and how it compiles",
+    "href": "viewer.html?note=learn/typescript/01-why-typescript-and-how-it-compiles"
+   }
+  ]
+ },
+ {
+  "id": "16whmja",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "`type` or `interface`? What is the difference?",
+  "answer": "Both describe object shapes and both vanish at run time. Only `type` can name a union, a tuple or a mapped type. Only `interface` merges when you declare it twice. Most of the time, pick one rule for the team. Also know that `extends` shows a clash at the declaration, while `&` hides it and turns the field into `never`.",
+  "lessons": [
+   {
+    "n": "03",
+    "title": "Type vs interface",
+    "href": "viewer.html?note=learn/typescript/03-type-vs-interface"
+   }
+  ]
+ },
+ {
+  "id": "1ycpukf",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "What is a discriminated union, and how do you make a `switch` exhaustive?",
+  "answer": "A union where every member has a field (like `kind`) with one exact word. A `switch` on that field narrows each case. Put `assertNever(x)` in the default branch. `x` is only of type `never` if you handled every case, so a new kind becomes a compile error.",
+  "lessons": [
+   {
+    "n": "04",
+    "title": "Union types and narrowing",
+    "href": "viewer.html?note=learn/typescript/04-union-types-and-narrowing"
+   }
+  ]
+ },
+ {
+  "id": "1y83vsc",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "`any` vs `unknown`?",
+  "answer": "`any` switches checking off, so a wrong call compiles and crashes later. `unknown` accepts any value, but you must narrow it (`typeof`, `in`, a type guard) before you use it. Prefer `unknown`. `never` is the other end: no value can exist, as after a function that always throws.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Basic types and inference",
+    "href": "viewer.html?note=learn/typescript/02-basic-types-and-inference"
+   },
+   {
+    "n": "07",
+    "title": "any, unknown and never",
+    "href": "viewer.html?note=learn/typescript/07-any-unknown-and-never"
+   }
+  ]
+ },
+ {
+  "id": "hmpu9v",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "What does strict mode do?",
+  "answer": "It turns on a group of stricter checks, such as no implicit `any` and strict null checks. It is on by default since TypeScript 6.0. The big effect: `undefined` and `null` become types you must handle, so the compiler catches \"cannot read property of undefined\" before it runs.",
+  "lessons": [
+   {
+    "n": "02",
+    "title": "Basic types and inference",
+    "href": "viewer.html?note=learn/typescript/02-basic-types-and-inference"
+   }
+  ]
+ },
+ {
+  "id": "19949qz",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "What is a generic, and when would you write one?",
+  "answer": "A generic is a function or type with a blank (`T`) that each call fills in, so the result keeps the caller's type. I write one when the same logic works for many types and the output type depends on the input, like `first<T>(items: T[]): T`. A constraint such as `T extends { length: number }` limits what is allowed. I avoid `any`, because it forgets the type.",
+  "lessons": [
+   {
+    "n": "05",
+    "title": "Generics",
+    "href": "viewer.html?note=learn/typescript/05-generics"
+   }
+  ]
+ },
+ {
+  "id": "1xigqa4",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "How do you avoid retyping a type for create and update?",
+  "answer": "Build the new shapes from one source type. `Omit<User, \"id\">` for create, `Partial<Omit<User, \"id\">>` for update, `Pick<User, \"id\" | \"name\">` for a list row. If `User` changes, they change too. Watch the traps: `Partial` makes `{}` valid, and `Omit` on a union needs care.",
+  "lessons": [
+   {
+    "n": "06",
+    "title": "Utility types",
+    "href": "viewer.html?note=learn/typescript/06-utility-types"
+   }
+  ]
+ },
+ {
+  "id": "1dc095f",
+  "subject": "typescript",
+  "subjectName": "TypeScript",
+  "q": "What is a type guard? What is an assertion function?",
+  "answer": "A function whose return type is `v is User`, so the compiler narrows `v` after it returns true. An assertion function is `asserts v is User`: it returns nothing and throws on a wrong value, and the rest of the scope is narrowed. The compiler never checks the body, so a wrong guard is a lie. For big shapes, use a schema library.",
+  "lessons": [
+   {
+    "n": "08",
+    "title": "Type guards and assertion functions",
+    "href": "viewer.html?note=learn/typescript/08-type-guards-and-assertion-functions"
+   }
+  ]
+ }
+]
