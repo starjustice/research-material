@@ -11,6 +11,12 @@ How the schedule works:
 
 | # | Question | Topic | Added | Streak | Next review | Last result |
 |---|---|---|---|---|---|---|
+| 1 | What is hoisting, step by step? What does JavaScript put in memory for `var`, `let`, `const` and a function declaration before line 1 runs? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-04 | missed (recording 2026-12-03) |
+| 2 | Both `var` and `let` are hoisted. Why does reading `var` early give `undefined` but reading `let` early throw a `ReferenceError`? What is the temporal dead zone? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-04 | missed (recording 2026-12-03) |
+| 3 | `const user = { name: "Ana" }`. Does `user.name = "Budi"` work? Does `user = {}` work? What does `const` really lock? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-04 | wrong: said const means no value can change |
+| 4 | A `var` is made inside an `if`, and another inside a function. Where can each one be used, and how is `let` different? (function scope against block scope) | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-04 | partly: said var lives after the scope |
+| 5 | What problem did `let` and `const` fix? What does `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0)` print, and why? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-04 | missed (recording 2026-12-03) |
+| 6 | What does each choice cost (const does not freeze, var in old code, function hoisting and reading order), and where did you meet this in your own project? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-04 | missed (recording 2026-12-03) |
 
 ## Retired
 
