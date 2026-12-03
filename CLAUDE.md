@@ -100,6 +100,7 @@ practice.html           runs the JavaScript practice exercises in the browser (p
 progress-sync.js        saves and merges the browser progress (Study Route, quiz scores, flashcards) as one file
 search.js               the quick search box on every page (press /); it reads search-index.json and ranks with search-helpers.js
 speak.html              the record-yourself page
+speak-whisper-worker.js writes the words from a recording on the computer (Whisper model, for browsers without live words such as Dia)
 calm.css                the one shared look for every page (sections per page type)
 sheet.css               shared colors and dark mode for the database, system design and networking cheatsheets
 scripts/calm-apply.js   gives a new page the Calm look: node scripts/calm-apply.js page-step|page-sheet <file>

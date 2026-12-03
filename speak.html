@@ -71,6 +71,13 @@
   .btns button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
   .help ol { margin: 4px 0 0; padding-left: 20px; font-size: .9rem; }
   .help li { margin-bottom: 4px; }
+  #local { display: none; margin-top: 10px; background: #eef6f1; border: 1px solid #cfe6d8; border-radius: 10px; padding: 10px 12px; }
+  #local.show { display: block; }
+  #local.urgent { background: #fff8e1; border-color: #f2e2a6; }
+  #local b { display: block; font-size: .92rem; }
+  #local p { margin: 2px 0 8px; font-size: .84rem; color: var(--muted); }
+  #local .btns { margin-top: 0; }
+  #localStatus { font-size: .84rem; margin-top: 6px; min-height: 1.2em; }
   .warn { background: #fdecea; border: 1px solid #f2b8b2; border-radius: 10px; padding: 8px 12px; font-size: .88rem; display: none; margin-bottom: 12px; }
   .warn.show { display: block; }
   code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .88em; }
@@ -118,8 +125,14 @@
 
   <div class="card">
     <h2>The words (written as you speak)</h2>
-    <textarea id="text" placeholder="Your words appear here while you talk. If nothing appears, your browser cannot write the words for you. You can still record, then type or paste your words here after."></textarea>
+    <textarea id="text" placeholder="Your words appear here while you talk. If nothing appears, stop the recording and press the button below to write the words on this computer."></textarea>
     <p class="hint" id="srHint"></p>
+    <div id="local">
+      <b id="localTitle">Write the words on this computer</b>
+      <p>Works in every browser, Dia too. Your audio never leaves this computer. The first time it downloads a speech model (about 80 MB), then the browser keeps it.</p>
+      <div class="btns"><button class="primary" id="localBtn" type="button">Write the words from my recording</button></div>
+      <div id="localStatus" aria-live="polite"></div>
+    </div>
   </div>
 
   <div class="card" id="after">
@@ -159,7 +172,7 @@ $("topic").value = (params.get("topic") || "").slice(0, 120);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $("srHint").textContent = SR
   ? "Live words are on. Chrome and Safari send your speech to their own online service to write the words. Your audio file stays here."
-  : "This browser cannot write the words for you (try Google Chrome, Edge or Safari). Recording still works. After you stop, type or paste your words.";
+  : "This browser has no live words. Recording still works. After you stop, press the button under this box to write the words on this computer.";
 
 const meter = $("meter");
 for (let i = 0; i < 28; i++) meter.appendChild(document.createElement("i"));
@@ -204,6 +217,7 @@ async function start() {
   }
   chunks = []; finalText = ""; $("text").value = ""; $("text").readOnly = true;
   $("after").className = "card";
+  $("local").className = ""; $("localStatus").textContent = "";
   if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
   mime = pickMime();
   mediaRec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
@@ -252,7 +266,7 @@ function startRecognition() {
   clearTimeout(srCheck);
   srCheck = setTimeout(() => {
     if (recording && !srGotWords && !srDead) {
-      srStatus("No words yet after 12 seconds. If you are talking, this browser's speech-to-text is not working here. Keep recording; after you stop, type or paste your words. Chrome, Edge and Safari work best.", true);
+      srStatus("No words yet after 12 seconds. If you are talking, this browser's live speech-to-text is not working here. Keep recording. After you stop, press the button under this box to write the words on this computer.", true);
     }
   }, 12000);
   recog.onresult = e => {
@@ -274,7 +288,7 @@ function startRecognition() {
     // A known error will not fix itself, and an unknown one that repeats will not either: stop retrying.
     if (known || srFails >= 3) {
       srDead = true;
-      const msg = (known || "Speech-to-text stopped with the error \"" + e.error + "\".") + " The audio is still recording. After you stop, type or paste your words.";
+      const msg = (known || "Speech-to-text stopped with the error \"" + e.error + "\".") + " The audio is still recording. After you stop, press \"Write the words from my recording\" under the words box.";
       srStatus("Live words are off: " + e.error, true);
       warn(msg);
     }
@@ -309,6 +323,69 @@ function onStopped() {
   $("player").src = audioUrl;
   $("after").className = "card show";
   computeStats();
+  const noWords = !$("text").value.trim();
+  $("localTitle").textContent = noWords ? "No words came through. Write them on this computer" : "Want better words? Write them on this computer";
+  $("local").className = "show" + (noWords ? " urgent" : "");
+}
+
+// Speech-to-text on this computer (speak-whisper-worker.js). Used when live words fail, as in Dia, Arc or Brave.
+const WHISPER_LANG = { "en-US": "english", "en-GB": "english", "id-ID": "indonesian" };
+let whisper = null, localBusy = false, localTick = null;
+function localStatus(msg, bad) { $("localStatus").textContent = msg; $("localStatus").style.color = bad ? "var(--red)" : ""; }
+
+async function audioTo16k(blob) {
+  // Whisper wants one channel of sound at 16,000 samples per second.
+  const data = await blob.arrayBuffer();
+  const ctx = new OfflineAudioContext(1, 1, 16000);
+  const buf = await ctx.decodeAudioData(data);
+  if (buf.numberOfChannels === 1) return buf.getChannelData(0);
+  const out = new Float32Array(buf.length);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const ch = buf.getChannelData(c);
+    for (let i = 0; i < ch.length; i++) out[i] += ch[i] / buf.numberOfChannels;
+  }
+  return out;
+}
+
+async function writeWordsLocally() {
+  if (localBusy || !audioBlob) return;
+  const current = $("text").value.trim();
+  if (current && !confirm("Replace the words in the box with the version written on this computer?")) return;
+  localBusy = true; $("localBtn").disabled = true;
+  const t0 = Date.now();
+  try {
+    localStatus("Reading your recording…");
+    const audio = await audioTo16k(audioBlob);
+    if (!whisper) whisper = new Worker("speak-whisper-worker.js", { type: "module" });
+    const text = await new Promise((resolve, reject) => {
+      whisper.onmessage = e => {
+        const m = e.data;
+        if (m.type === "loading") localStatus("Getting the speech model ready…");
+        else if (m.type === "download") localStatus("Loading the speech model: " + Math.round(m.loaded / 1e6) + " MB of about 80 MB (it downloads only the first time)");
+        else if (m.type === "working") {
+          const w0 = Date.now();
+          clearInterval(localTick);
+          localTick = setInterval(() => localStatus("Writing the words… " + Math.round((Date.now() - w0) / 1000) + " s"), 500);
+        }
+        else if (m.type === "done") resolve(m.text);
+        else if (m.type === "error") reject(new Error(m.message));
+      };
+      whisper.onerror = e => reject(new Error(e.message || "the speech worker could not start"));
+      whisper.postMessage({ audio, language: WHISPER_LANG[$("lang").value] || "english" }, [audio.buffer]);
+    });
+    clearInterval(localTick);
+    if (!text) { localStatus("The model heard no words in this recording. Check the audio player above.", true); return; }
+    finalText = text; $("text").value = text;
+    computeStats();
+    localStatus("Done in " + Math.round((Date.now() - t0) / 1000) + " s. Read it through and fix any wrong words, then save.");
+    $("local").className = "show"; $("localTitle").textContent = "Words written on this computer";
+  } catch (err) {
+    clearInterval(localTick);
+    if (whisper) { whisper.terminate(); whisper = null; }
+    localStatus("Could not write the words: " + err.message + ". Check your internet connection for the first download, then try again. Or type your words in the box.", true);
+  } finally {
+    localBusy = false; $("localBtn").disabled = false;
+  }
 }
 
 const FILLERS = ["um", "uh", "erm", "like", "you know", "basically", "actually", "kind of", "sort of", "i think", "eh", "gitu", "apa ya", "ya kan"];
@@ -387,7 +464,8 @@ $("cpMd").onclick = async () => {
   catch (e) { const t = $("text"); t.select(); $("cpMd").textContent = "Select and copy the words above"; }
   setTimeout(() => $("cpMd").textContent = "Copy for chat", 2200);
 };
-$("again").onclick = () => { $("after").className = "card"; $("text").value = ""; $("timer").textContent = "0:00"; $("status").textContent = "Press the red button and start talking."; document.querySelectorAll(".part").forEach(c => c.checked = false); };
+$("localBtn").onclick = writeWordsLocally;
+$("again").onclick = () => { $("local").className = ""; $("localStatus").textContent = ""; $("after").className = "card"; $("text").value = ""; $("timer").textContent = "0:00"; $("status").textContent = "Press the red button and start talking."; document.querySelectorAll(".part").forEach(c => c.checked = false); };
 window.__buildMarkdown = buildMarkdown;
 </script>
 </body>
