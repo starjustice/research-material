@@ -227,10 +227,37 @@ async function start() {
   $("status").textContent = "Recording. Talk like to a new junior.";
 }
 
+// Why the words can fail, in plain words. "no-speech" and "aborted" are normal and only restart.
+const SR_ERRORS = {
+  "network": "Your browser has no speech-to-text service it can reach. This is common in Brave, Arc, Opera, Vivaldi and other Chrome-like browsers, and when you are offline. Use Google Chrome, Microsoft Edge or Safari.",
+  "not-allowed": "The browser blocked speech-to-text for this page. Allow the microphone for this site, then record again.",
+  "service-not-allowed": "The browser blocked speech-to-text for this page. On a Mac with Safari, turn on Dictation in System Settings → Keyboard. In Chrome, allow the microphone for this site.",
+  "audio-capture": "Speech-to-text could not use the microphone. On phones this often happens because the recording already uses it. Try a computer with Chrome, Edge or Safari.",
+  "language-not-supported": "This browser cannot write words in the language you picked. Pick another language, then record again."
+};
+let srFails = 0, srDead = false, srGotWords = false, srCheck = null;
+
+function srStatus(msg, bad) {
+  $("srHint").textContent = msg;
+  $("srHint").style.color = bad ? "var(--red)" : "";
+}
+
 function startRecognition() {
+  srFails = 0; srDead = false; srGotWords = false;
+  srStatus("Live words: starting…");
   recog = new SR();
   recog.continuous = true; recog.interimResults = true; recog.lang = $("lang").value;
+  recog.onstart = () => { if (!srGotWords) srStatus("Live words: listening. Start talking."); };
+  // If you talk for a while and no words come back, say so instead of staying silent.
+  clearTimeout(srCheck);
+  srCheck = setTimeout(() => {
+    if (recording && !srGotWords && !srDead) {
+      srStatus("No words yet after 12 seconds. If you are talking, this browser's speech-to-text is not working here. Keep recording; after you stop, type or paste your words. Chrome, Edge and Safari work best.", true);
+    }
+  }, 12000);
   recog.onresult = e => {
+    srFails = 0;
+    if (!srGotWords) { srGotWords = true; srStatus("Live words: on. Fix any wrong words after you stop."); }
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const t = e.results[i][0].transcript;
@@ -241,16 +268,29 @@ function startRecognition() {
     $("text").scrollTop = $("text").scrollHeight;
   };
   recog.onerror = e => {
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") warn("This browser would not write the words. The audio is still recording. Type or paste your words after you stop.");
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    srFails++;
+    const known = SR_ERRORS[e.error];
+    // A known error will not fix itself, and an unknown one that repeats will not either: stop retrying.
+    if (known || srFails >= 3) {
+      srDead = true;
+      const msg = (known || "Speech-to-text stopped with the error \"" + e.error + "\".") + " The audio is still recording. After you stop, type or paste your words.";
+      srStatus("Live words are off: " + e.error, true);
+      warn(msg);
+    }
   };
-  recog.onend = () => { if (recording) { try { recog.start(); } catch (e) {} } };
-  try { recog.start(); } catch (e) {}
+  recog.onend = () => {
+    if (!recording || srDead) return;
+    recog.lang = $("lang").value; // picks up a language change made while recording
+    try { recog.start(); } catch (e) {}
+  };
+  try { recog.start(); } catch (e) { srStatus("Live words could not start: " + e.message, true); }
 }
 
 function stop() {
   if (!recording) return;
   recording = false; elapsedMs = Date.now() - startTs;
-  clearInterval(tick); cancelAnimationFrame(raf);
+  clearInterval(tick); cancelAnimationFrame(raf); clearTimeout(srCheck);
   bars.forEach(b => b.style.height = "4px");
   try { recog && recog.stop(); } catch (e) {}
   try { mediaRec.stop(); } catch (e) {}
