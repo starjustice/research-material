@@ -324,8 +324,10 @@ function onStopped() {
   $("after").className = "card show";
   computeStats();
   const noWords = !$("text").value.trim();
-  $("localTitle").textContent = noWords ? "No words came through. Write them on this computer" : "Want better words? Write them on this computer";
+  $("localTitle").textContent = noWords ? "No live words in this browser. Writing them on this computer…" : "Want better words? Write them on this computer";
   $("local").className = "show" + (noWords ? " urgent" : "");
+  // No words came through (Dia, Arc, Brave...): start writing them right away, no extra click.
+  if (noWords) writeWordsLocally();
 }
 
 // Speech-to-text on this computer (speak-whisper-worker.js). Used when live words fail, as in Dia, Arc or Brave.
@@ -382,6 +384,7 @@ async function writeWordsLocally() {
   } catch (err) {
     clearInterval(localTick);
     if (whisper) { whisper.terminate(); whisper = null; }
+    $("localTitle").textContent = "Write the words on this computer";
     localStatus("Could not write the words: " + err.message + ". Check your internet connection for the first download, then try again. Or type your words in the box.", true);
   } finally {
     localBusy = false; $("localBtn").disabled = false;
