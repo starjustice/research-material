@@ -32,7 +32,7 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
-| 01 | [Variables, scope and hoisting](01-variables-scope-and-hoisting.md) | var, let, const, block scope, hoisting and the temporal dead zone | ready |
+| 01 | [Variables, scope and hoisting](01-variables-scope-and-hoisting.md) | var, let, const, block scope, hoisting and the temporal dead zone | learning |
 | 02 | [Values, types and coercion](02-values-types-and-coercion.md) | simple values against objects, typeof, == against ===, and which values count as true or false (truthy and falsy) | ready |
 | 03 | [Reference vs copy](03-reference-vs-copy.md) | why changing a copied object changes the original, and copying one level against copying everything (shallow and deep copy) | ready |
 | 04 | [Functions](04-functions.md) | the three ways to write a function, parameters, return, and passing functions around like values | ready |
