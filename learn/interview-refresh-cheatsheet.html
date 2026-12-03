@@ -144,6 +144,7 @@ nav .back{font-weight:600}
       <h1>JavaScript, database and system design interview refresh</h1>
       <p class="lede">The topics interviewers ask most, one card each. Read the bakery picture and the notes, run the code in your head, say the answers out loud before you open them, then mark the topic reviewed.</p>
       <p class="src">Written 2026-12-02. Adapted from a study guide I liked (<a href="https://claude.ai/artifact/YLAub8pjgiUqLUDjENoFFx" target="_blank" rel="noopener">source</a>), reworded and checked. The questions are also on the <a href="../cards.html">flashcards</a>.</p>
+      <p class="hint">Words with a <span>dotted underline</span> have a quick explanation: tap them on a phone, or hover on a computer. Longer topics include a "Read more" link.</p>
     </div>
     <div class="prog" aria-live="polite">
       <b id="count">0</b> <span>of <span id="total">17</span> topics reviewed</span>
@@ -1159,6 +1160,229 @@ Out of scope  changing how users are stored</code></pre></div>
   });
 
   render();
+}
+</script>
+<script>
+{
+  const JI = "https://javascript.info/", MDN = "https://developer.mozilla.org/en-US/docs/", PGX = "https://www.postgresql.org/docs/current/using-explain.html";
+  const G = [
+    ["call stack", "The list of functions running right now. Calling a function puts it on top; returning removes it. JS always works on whatever is on top.", MDN + "Glossary/Call_stack"],
+    ["threads?", "One line of work the CPU runs. A single thread can only do one thing at a time, and JS runs your code on just one.", ""],
+    ["event loop", "The engine's routine: wait until the call stack is empty, then run the next queued job, forever.", JI + "event-loop"],
+    ["macrotasks?", "A queued job such as a setTimeout callback, a click handler or a finished network or file read. The event loop runs one per turn.", JI + "event-loop"],
+    ["microtasks?", "A small high-priority job: promise .then callbacks and code after await. All queued microtasks run before the next macrotask.", JI + "microtask-queue"],
+    ["callbacks?", "A function you hand to something else so it can call it later, like the function you pass to setTimeout.", ""],
+    ["promises?", "An object standing for a result that isn't ready yet. It later resolves (success) or rejects (error); .then and await read the result.", JI + "promise-basics"],
+    ["async functions?", "A function marked async. It always returns a promise and can use await inside.", JI + "async-await"],
+    ["Web Workers?", "A background thread in the browser for heavy work, so the page stays responsive while it runs.", MDN + "Web/API/Web_Workers_API/Using_web_workers"],
+    ["IIFE", "Immediately Invoked Function Expression: a function defined and called in one go, e.g. (() => { ... })().", MDN + "Glossary/IIFE"],
+    ["hoist(?:ing|ed)", "Before running a scope, JS registers all its declarations first, so the names exist from the top of that scope.", JI + "var"],
+    ["function-scoped", "Visible anywhere inside the function where it was declared, ignoring { } blocks.", ""],
+    ["block-scoped", "Visible only inside the nearest { } block, such as an if statement or a loop body.", ""],
+    ["scope", "The region of code where a variable can be seen and used.", ""],
+    ["closures?", "A function bundled with the variables it captured from the place it was created. They stay alive as long as the function does.", JI + "closure"],
+    ["memoization", "Caching a function's results so a repeat call with the same input returns instantly.", ""],
+    ["function factor(?:y|ies)", "A function that builds and returns new functions, configured by the arguments you give it.", ""],
+    ["React hooks", "React functions like useState and useEffect that keep state between renders. They rely on closures.", ""],
+    ["debounce", "Wait until calls stop for a set time, then run once. Example: search only after the user stops typing.", ""],
+    ["strict mode", "A stricter JS mode that turns silent mistakes into errors. It's on automatically in modules and classes, or with 'use strict'.", MDN + "Web/JavaScript/Reference/Strict_mode"],
+    ["sloppy mode", "JS's older, non-strict default mode, kept for backward compatibility.", ""],
+    ["global object", "The top-level object holding global variables: window in browsers, global in Node, globalThis in both.", ""],
+    ["prototype chain", "The series of objects JS checks, one after another, when a property isn't found on the object itself.", JI + "prototype-inheritance"],
+    ["prototypes?", "An object that another object falls back to when it doesn't have a property itself.", JI + "prototype-inheritance"],
+    ["instances?", "An object created from a class or constructor with new.", ""],
+    ["subclass(?:es)?", "A class that extends another class and inherits its methods.", ""],
+    ["constructors?", "The function that sets up a new object when you call it with new.", ""],
+    ["non-enumerable", "Skipped by for...in loops and Object.keys, so it doesn't show up when you list an object's keys.", ""],
+    ["primitives?", "A basic value that isn't an object: number, string, boolean, null, undefined, bigint or symbol. Copied by value and can't be changed in place.", MDN + "Glossary/Primitive"],
+    ["mutat(?:ion|ing|e)", "Changing an existing object in place, instead of creating a new one.", ""],
+    ["identity", "Whether two variables point at the very same object in memory, not just objects that look alike.", ""],
+    ["shallow cop(?:y|ies)", "A copy of only the top level. Nested objects inside are still shared with the original.", MDN + "Glossary/Shallow_copy"],
+    ["deep cop(?:y|ies)", "A copy of every level, so nothing is shared with the original.", MDN + "Glossary/Deep_copy"],
+    ["truthy", "Any value treated as true in a condition: everything except the falsy values.", MDN + "Glossary/Truthy"],
+    ["falsy", "A value treated as false in a condition: false, 0, -0, 0n, empty string, null, undefined and NaN.", MDN + "Glossary/Falsy"],
+    ["NaN", "Not a Number: the result of invalid math such as 0/0. It's the only value not equal to itself.", ""],
+    ["coercion", "JS automatically converting a value from one type to another, like the string '5' into the number 5.", JI + "type-conversions"],
+    ["lint configs?", "Settings for tools like ESLint that automatically flag risky code patterns.", ""],
+    ["B-trees?", "A sorted, balanced tree. Finding a value takes only a few steps, even among millions of rows.", "https://use-the-index-luke.com/sql/anatomy"],
+    ["O\\(log n\\)", "Big-O notation: work grows very slowly with data size. 1,000x more rows adds only a few more steps.", "https://en.wikipedia.org/wiki/Big_O_notation"],
+    ["composite index(?:es)?", "An index on several columns together, sorted by the first column, then the second, and so on.", ""],
+    ["leftmost prefix", "A composite index can only be used starting from its first column; it can't skip ahead to the second.", ""],
+    ["covering index", "An index that already contains every column a query needs, so the table itself is never read.", ""],
+    ["selectivity", "How much a filter narrows the rows. Unique emails are very selective; a yes/no column is not.", ""],
+    ["full table scan|Seq Scan", "Reading every row of the table from start to finish.", PGX],
+    ["Index Only Scan", "Answering a query from the index alone, without visiting the table.", PGX],
+    ["Bitmap Heap Scan", "Postgres first gathers matching row locations from an index, then reads those table pages in disk order. Used when many rows match.", PGX],
+    ["Nested Loop", "A join that takes each row of one table and looks up its matches in the other. Fast when few rows are involved.", PGX],
+    ["Hash Join", "A join that builds a lookup table from one side, then checks each row of the other side against it. Good for large, unsorted sets.", PGX],
+    ["Merge Join", "A join that walks two sorted inputs side by side, like merging two sorted lists.", PGX],
+    ["query plans?|plan node|estimated plan", "The step-by-step strategy the database chooses to run a query, made of steps called nodes.", PGX],
+    ["planner", "The part of the database that estimates the cost of possible plans and picks the cheapest one.", ""],
+    ["statistics", "Summaries the database keeps about each column (row counts, common values) to estimate costs. ANALYZE refreshes them.", ""],
+    ["buffer cache", "Memory where the database keeps recently used data pages, so it doesn't have to read them from disk again.", ""],
+    ["expression index", "An index on a computed value, like lower(email), so queries filtering on that exact expression can use it.", ""],
+    ["clustered index", "An index that stores the table's rows themselves in index order. A table can have only one.", ""],
+    ["heap", "In PostgreSQL, the table's main storage, where rows sit in no particular order.", ""],
+    ["APM", "Application Performance Monitoring: tools like Datadog or New Relic that track request times and database queries.", ""],
+    ["ORMs?", "Object-Relational Mapper: a library (Prisma, Sequelize, Hibernate, Django ORM) that lets you work with rows as code objects instead of writing SQL.", "https://en.wikipedia.org/wiki/Object%E2%80%93relational_mapping"],
+    ["lazy load(?:ing|s)?", "Fetching related data only when it's first accessed, often one query per item.", ""],
+    ["eager loading", "Fetching related data up front in one or a few queries, instead of item by item.", ""],
+    ["round trips?", "One request from your app to the database and back. Each one adds network delay.", ""],
+    ["set-based", "Working on many rows in one statement, instead of looping over rows one by one in code.", ""],
+    ["foreign keys?", "A column that points to the primary key of another table. The database makes sure the referenced row exists.", ""],
+    ["primary keys?", "The column (or columns) that uniquely identifies each row in a table.", ""],
+    ["denormaliz(?:e|ation|ed)", "Deliberately storing copies of data to make reads faster, at the cost of keeping the copies in sync.", ""],
+    ["normaliz(?:e|ation|ed)", "Organizing tables so each fact is stored in exactly one place.", "https://en.wikipedia.org/wiki/Database_normalization"],
+    ["materialized views?", "A saved query result stored like a table and refreshed when needed.", ""],
+    ["UUIDs?", "A 128-bit ID that's unique without needing a central counter, written like 3f2b8c1e-9a4d-....", ""],
+    ["isolation levels?", "A setting that decides how much concurrent transactions can see of each other's unfinished work.", "https://www.postgresql.org/docs/current/transaction-iso.html"],
+    ["transactions?", "A group of database operations treated as one unit: they all succeed together or are all undone.", ""],
+    ["constraints?", "A rule the database enforces on data, like NOT NULL, UNIQUE or CHECK.", ""],
+    ["load balancers?", "A server that spreads incoming requests across several app servers and stops sending traffic to ones that are down.", ""],
+    ["stateless", "Keeps no user data in its own memory between requests, so any copy of the server can handle any request.", ""],
+    ["CDNs?", "Content Delivery Network: servers around the world holding copies of static files close to users.", ""],
+    ["object storage", "Storage for files and blobs (images, videos, backups), like Amazon S3, reached over HTTP.", ""],
+    ["single point of failure", "Any part with only one copy: if it breaks, the whole system goes down.", ""],
+    ["horizontal scaling|horizontal", "Handling more load by adding more machines.", ""],
+    ["vertical scaling|vertical", "Handling more load by moving to a bigger machine with more CPU and memory.", ""],
+    ["read replicas?|replicas?", "Copies of the database that receive every change from the primary and serve read queries.", ""],
+    ["replication lag", "The delay before a change on the primary database shows up on a replica.", ""],
+    ["shard keys?", "The column used to decide which shard a row lives on, such as user_id.", ""],
+    ["shard(?:ing|s)?|hot shard", "Splitting one dataset across several databases, each holding part of the rows.", ""],
+    ["consistent hashing", "A way to map keys to servers so that adding or removing a server moves only a small share of keys.", "https://en.wikipedia.org/wiki/Consistent_hashing"],
+    ["CAP theorem|CAP", "When the network between servers breaks, a distributed system must choose: stay consistent (refuse some requests) or stay available (answer with possibly stale data).", "https://en.wikipedia.org/wiki/CAP_theorem"],
+    ["eventual consistency|eventually consistent", "Copies may disagree for a short time, but all of them catch up once changes stop arriving.", ""],
+    ["TTLs?", "Time To Live: how long a cached item is kept before it expires.", ""],
+    ["cache-aside", "Check the cache first; on a miss, read the database and store a copy in the cache.", ""],
+    ["write-through", "Every write updates the cache and the database together, so the cache is always fresh.", ""],
+    ["cache invalidation|invalidation", "Removing or updating cached copies when the real data changes, so users don't see stale values.", ""],
+    ["cache stampede|stampede", "Many requests miss the same expired key at once and all hit the database together.", ""],
+    ["LRU", "Least Recently Used: when the cache is full, it throws out what hasn't been used for the longest time.", ""],
+    ["Redis", "A very fast in-memory data store, commonly used as a cache, session store or simple queue.", ""],
+    ["jitter", "A small random amount added to delays or expiry times so many things don't happen at the exact same moment.", ""],
+    ["message queues?", "A buffer that holds jobs until a worker is ready to process them, e.g. RabbitMQ, Amazon SQS or Kafka.", ""],
+    ["pub/sub", "Publish/subscribe: every subscriber gets its own copy of each message, unlike a queue where one worker takes it.", ""],
+    ["idempoten(?:t|cy)", "Safe to repeat: doing it twice has the same effect as doing it once.", ""],
+    ["at-least-once", "A delivery promise where a message is never lost but may arrive more than once.", ""],
+    ["exponential backoff", "Waiting longer after each failed retry: about 1s, then 2s, 4s, 8s.", ""],
+    ["dead-letter queue", "A side queue for messages that keep failing, so someone can inspect them without blocking the rest.", ""],
+    ["backpressure", "Signalling producers to slow down when consumers can't keep up.", ""],
+    ["rate limit(?:ing|s)?", "Capping how many requests a client can make in a time window, to protect the system.", ""],
+    ["token bucket", "A rate-limiting method: a bucket refills with tokens at a fixed rate, and each request spends one.", ""],
+    ["producers?", "The part of a system that creates messages and puts them on a queue.", ""],
+    ["consumers?", "A worker that takes messages off a queue and processes them.", ""],
+    ["QPS", "Queries Per Second: how many requests the system handles each second.", ""],
+    ["back-of-the-envelope", "A quick rough calculation to get the order of magnitude right, not the exact number.", ""],
+    ["functional requirements?|functional", "What the system must do: features like 'shorten a URL' or 'send a message'.", ""],
+    ["non-functional requirements?|non-functional", "How well it must do it: scale, speed, uptime, consistency, security.", ""],
+    ["design docs?", "A short written plan: the problem, constraints, chosen approach, alternatives and what's excluded.", ""],
+    ["acceptance criteria", "A checklist of conditions that must be true for a task to count as done.", ""],
+    ["ADRs?", "Architecture Decision Record: a short note of one decision, why it was made, and what was rejected.", ""],
+    ["base62", "Writing numbers with 62 characters (0-9, a-z, A-Z), which keeps IDs short in URLs.", ""],
+    ["availability|available", "The share of time a system is up and answering. 99.9% availability allows about 8.8 hours of downtime a year.", ""],
+    ["health checks?", "Regular pings a load balancer sends to each server to see whether it's still working.", ""],
+    ["pre-signed URLs?", "A temporary link that lets a client upload or download one file directly from object storage.", ""],
+    ["cardinality", "How many distinct values a column has. user_id is high; country is low.", ""],
+    ["primary", "The main database server that accepts writes; replicas copy from it.", ""],
+    ["concurrent", "Happening at the same time, such as two requests updating the same row.", ""]
+  ];
+
+  const order = G.map((g, i) => i).sort((a, b) => G[b][0].length - G[a][0].length);
+  const re = new RegExp(order.map(i => "(?<![\\w-])(" + G[i][0] + ")(?![\\w-])").join("|"), "gi");
+  const SKIP = "pre,code,summary,a,button,label,script,style,.term,h1,h2,h3";
+
+  const wrapTerms = (scope) => {
+    const seen = new Set();
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const text = node.nodeValue;
+      let m, last = 0, frag = null;
+      re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        const gi = order[m.slice(1).findIndex(x => x !== undefined)];
+        if (seen.has(gi)) continue;
+        seen.add(gi);
+        frag = frag || document.createDocumentFragment();
+        frag.append(text.slice(last, m.index));
+        const s = document.createElement("span");
+        s.className = "term";
+        s.tabIndex = 0;
+        s.setAttribute("role", "button");
+        s.dataset.k = gi;
+        s.textContent = m[0];
+        frag.append(s);
+        last = m.index + m[0].length;
+      }
+      if (frag) { frag.append(text.slice(last)); node.replaceWith(frag); }
+    }
+  };
+  for (const scope of document.querySelectorAll(".topic, .sec > .wrap > p")) wrapTerms(scope);
+
+  const tip = document.createElement("div");
+  tip.id = "tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  document.body.append(tip);
+  let cur = null, hideT = 0;
+
+  const place = (el) => {
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8));
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+    tip.style.left = (left + scrollX) + "px";
+    tip.style.top = (top + scrollY) + "px";
+  };
+  const hide = () => {
+    tip.hidden = true;
+    if (cur) { cur.classList.remove("on"); cur.removeAttribute("aria-describedby"); }
+    cur = null;
+  };
+  const show = (el) => {
+    clearTimeout(hideT);
+    if (cur === el) return;
+    hide();
+    const g = G[el.dataset.k];
+    tip.textContent = g[1];
+    if (g[2]) {
+      const a = document.createElement("a");
+      a.href = g[2]; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "Read more ↗";
+      tip.append(document.createElement("br"), a);
+    }
+    tip.hidden = false;
+    cur = el;
+    el.classList.add("on");
+    el.setAttribute("aria-describedby", "tip");
+    place(el);
+  };
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".term");
+    if (t) { show(t); return; }
+    if (!e.target.closest("#tip")) hide();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { hide(); return; }
+    const t = e.target.closest && e.target.closest(".term");
+    if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); cur === t ? hide() : show(t); }
+  });
+  if (window.matchMedia && matchMedia("(hover: hover)").matches) {
+    document.addEventListener("mouseover", e => {
+      const t = e.target.closest(".term");
+      if (t) show(t);
+      else if (e.target.closest("#tip")) clearTimeout(hideT);
+    });
+    document.addEventListener("mouseout", e => {
+      if (e.target.closest(".term, #tip")) { clearTimeout(hideT); hideT = setTimeout(hide, 300); }
+    });
+  }
+  addEventListener("resize", hide);
 }
 </script>
 </body>
