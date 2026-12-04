@@ -17,6 +17,8 @@ How the schedule works:
 | 4 | A `var` is made inside an `if`, and another inside a function. Where can each one be used, and how is `let` different? (function scope against block scope) | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-05 | partly 2026-12-04: outputs and reason right, but said "outside scope" and did not name function scope vs block scope |
 | 5 | What problem did `let` and `const` fix? What does `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0)` print, and why? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-05 | partly 2026-12-04: one shared slot and let's new slot per round right, but said output 222 instead of 3 3 3 (forgot the loop ends when i is 3) |
 | 6 | What does each choice cost (const does not freeze, var in old code, function hoisting and reading order), and where did you meet this in your own project? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-05 | partly 2026-12-04: named the reading order cost of function hoisting, but gave no real project example and no mechanism |
+| 7 | `sayHi(); var sayHi = function () {};` What happens on line 1, and what is in the `sayHi` slot at that moment? How is that different from `function sayHi() {}` written below the call? | JavaScript 01 hoisting (function expression) | 2026-12-04 | 0 | 2026-12-05 | missed 2026-12-04 (explain-check): said it would call the function, needed two hints |
+| 8 | Does hoisting really move your code to the top? If not, what does JavaScript do before line 1 runs? | JavaScript 01 hoisting | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (explain-check): said "moving to top" |
 
 ## Retired
 

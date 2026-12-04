@@ -434,11 +434,13 @@ Close this file. Press the **Record my explanation** button under this heading a
 
 ### My explanation
 
-<write here>
+Hoisting reads the scope before line 1 and makes a slot for each name. `var` gets `undefined`. A function declaration gets the whole function. `let`, `const` and `class` get an empty slot (the temporal dead zone), so reading them early throws an error. `var sayHi = function () {}` is a `var`, so calling `sayHi()` early throws `TypeError: sayHi is not a function`.
+
+(Checked with explain-check on 2026-12-04. Still missing: the problem, the cost and a real project example.)
 
 ### Coach feedback
 
-<the explain-coach agent writes here>
+2026-12-04: Rules for `var`, `let`, `const`, functions and `class` were right and in order. Gaps: said "moving to top" (the code does not move), did not say the problem or the cost, no project example, and mixed up a function expression with a function declaration until hinted twice.
 
 ## 14. Review questions (day 1, 3, 7, 21)
 
