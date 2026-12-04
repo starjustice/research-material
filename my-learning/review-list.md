@@ -19,6 +19,10 @@ How the schedule works:
 | 6 | What does each choice cost (const does not freeze, var in old code, function hoisting and reading order), and where did you meet this in your own project? | JavaScript 01 variables, scope and hoisting | 2026-12-03 | 0 | 2026-12-05 | partly 2026-12-04: named the reading order cost of function hoisting, but gave no real project example and no mechanism |
 | 7 | `sayHi(); var sayHi = function () {};` What happens on line 1, and what is in the `sayHi` slot at that moment? How is that different from `function sayHi() {}` written below the call? | JavaScript 01 hoisting (function expression) | 2026-12-04 | 0 | 2026-12-05 | missed 2026-12-04 (explain-check): said it would call the function, needed two hints |
 | 8 | Does hoisting really move your code to the top? If not, what does JavaScript do before line 1 runs? | JavaScript 01 hoisting | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (explain-check): said "moving to top" |
+| 9 | You look up `email` in a B-tree index. What is at the bottom of the tree, and how does the database get the full row? Does it turn the string into a number? | Database 09 indexes and B-trees | 2026-12-04 | 0 | 2026-12-05 | missed 2026-12-04 (mock interview): did not say leaf holds the row address, guessed string to number |
+| 10 | A list of 50 orders each shows its customer. How many queries run if you load the customer one by one, and how do you fix it? | Database 12 N+1 queries | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (mock interview): did not name N+1 or count 1 plus 50 |
+| 11 | Query: `WHERE customer_id = ? ORDER BY created_at DESC LIMIT 20` on 20M rows. Which index do you create, and why that order of columns? | Database 10 composite indexes | 2026-12-04 | 0 | 2026-12-05 | missed 2026-12-04 (mock interview): said order_id |
+| 12 | How do you add a `NOT NULL` column to a 50M row table with no downtime? How big should each backfill batch be? | Database 19 zero downtime migrations | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (mock interview): batch of 1 million too big, no NOT NULL steps |
 
 ## Retired
 
