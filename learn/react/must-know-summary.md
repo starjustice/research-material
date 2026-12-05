@@ -36,9 +36,9 @@ This page is a short map of the long guide. The guide is big, so this page tells
 | Rendering strategies | CSR, SSR, ISR, RSC. Pick per page type, not per app. That sentence is the senior answer. |
 | "What happens when you type a URL?" (1.8) | DNS, TCP, TLS, HTTP, then DOM, layout, paint. Map each stage to TTFB, LCP, INP. See the [networking summary](../networking/must-know-summary.md). |
 
-## ★★★ React basics (lessons 01 to 04)
+## ★★★ React basics (lessons 01 to 04, and 10)
 
-Written 2026-12-01 and checked against react.dev and a real React 19.3.1 run.
+Written 2026-12-01 (Context added 2026-12-05) and checked against react.dev and a real React 19.3.1 run.
 
 | Topic | Say this in the interview | Common trap |
 |---|---|---|
@@ -47,6 +47,7 @@ Written 2026-12-01 and checked against react.dev and a real React 19.3.1 run.
 | Rendering ([03](03-rendering-and-reconciliation.md)) | Every update is trigger, render, commit. A render only calls your functions. A component runs again when its state changes or its parent runs. | Saying a re-render means the DOM changed. Defining a component inside another component. |
 | Reconciliation ([03](03-rendering-and-reconciliation.md)) | React compares old and new elements at each spot. Same type at the same spot keeps state. A different type clears it. | Saying "the Virtual DOM is faster". |
 | Lists and keys ([04](04-lists-and-keys.md)) | A key is a name tag for an item. Use a stable id from your data. A different key means a new component with fresh state. | `key={index}` on a list that can change. `Math.random()` as a key. |
+| Context ([10](10-context.md)) | Context fixes prop drilling: a provider puts a value in the tree, and any component below reads it with `useContext`. When the value changes (checked with `Object.is`), every reader draws again, even inside `memo`. Put the state in a small provider that takes `children`, keep the value stable with `useMemo` or React Compiler, and split contexts by how often they change. | An inline object as the value (new every render). One big context for theme and cart. Using Context for server data or fast changing state. |
 
 ## ★★ Next.js on the server (lessons 19, 14, 16, 17, 18)
 
@@ -86,7 +87,7 @@ The answer is short and is the one to say out loud first. Open the lesson in bra
 | 2 | "What is a closure? What is the stale closure bug?" (1.2, 2.4) | A hook closes over the values of one render. An effect with missing dependencies keeps reading the old values. Fix it with the right dependency list, or with `setCount(c => c + 1)`. The [JavaScript closures lesson](../javascript/05-closures.md) shows the picture. |
 | 3 | "How does React decide what to re-render? Why do keys matter?" (2.2, 2.3, lessons 03 and 04) | A component runs again when its own state changes or its parent runs. Same props does not stop it. A render only calls your function. Then React compares the old and new elements, and commit changes only what is different. Keys are identity, like name tags, not seat numbers. With an index as the key, delete a row and the typed text lands on the wrong row. |
 | 4 | "When would you use `useMemo`? What does the compiler change?" (2.10) | Measure first. Memoizing costs memory and comparisons. The React Compiler 1.0 (Oct 2025) now does it at build time. One unstable prop (a new object or function each render) defeats `memo`. |
-| 5 | "Redux, Context or Zustand?" Start with "is it server state?". (3.7) | Split server state from client state first. Server state goes to React Query or SWR. Small client state goes to Zustand or Context. Context re-renders every consumer, so keep it small. Redux is not the default any more. |
+| 5 | "Redux, Context or Zustand?" Start with "is it server state?". (3.7) | Split server state from client state first. Server state goes to React Query or SWR. Small client state goes to Zustand or Context. Context re-renders every consumer, even inside `memo`, and has no selectors, so keep it for values that rarely change. Zustand selectors draw only the components whose piece changed. Redux is not the default any more. See [lesson 10](10-context.md). |
 | 6 | "Server Components: what do they give you and what do they cost?" (2.11, lesson 16) | They run only on the server, can read the database directly, and send their result with zero JavaScript. `"use client"` marks the entry to the browser side, so keep it at the leaves. The cost is more complexity, and being tied to a framework. Props across the boundary must be serializable. |
 | 7 | "How does caching work in Next.js 16? How do you refresh after a change?" (lesson 17) | Nothing is cached unless you write `use cache`. The arguments are the key. `cacheLife` sets how fresh it stays, and `cacheTag` names the data. After a change, `updateTag` (Server Actions only) makes the next read wait for fresh data. `revalidateTag(tag, 'max')` serves old data first and refreshes in the background. |
 | 8 | "What are Server Actions and what are the security risks?" (lesson 18) | A function marked `'use server'`, called by a POST. It is a public endpoint, so anyone can call it. Check the session, the owner and the input inside every action. Hiding the button is not security, and never take the user id from the form. |

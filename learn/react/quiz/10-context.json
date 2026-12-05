@@ -1,0 +1,123 @@
+[
+  {
+    "q": "What problem does Context solve, in the simplest words?",
+    "options": [
+      "Passing a value through many layers that only carry it (prop drilling)",
+      "Making every component render faster",
+      "Saving data from the server in a cache",
+      "Giving each row in a list a stable key"
+    ],
+    "answer": 0,
+    "why": "Context lets a deep component read a value directly, so the middle layers no longer take and pass a prop they never use. It does not make anything faster by itself."
+  },
+  {
+    "type": "tf",
+    "q": "react.dev says to try passing JSX as children before you reach for Context.",
+    "answer": true,
+    "why": "The section \"Before you use context\" lists two steps: start by passing props, then extract components and pass JSX as children. The middle layers then only place the finished component."
+  },
+  {
+    "type": "order",
+    "q": "Put the three steps of using Context in order.",
+    "items": [
+      "Make it with createContext and a default value",
+      "Wrap the tree in a provider with a value",
+      "Read it with useContext in a component below"
+    ],
+    "why": "Make it, give it, read it. A component with no provider above it gets the default from createContext."
+  },
+  {
+    "q": "Avatar calls useContext(UserContext), but there is no provider above it. UserContext was made with createContext(\"nobody\"). What does Avatar get?",
+    "options": [
+      "\"nobody\"",
+      "undefined",
+      "null",
+      "React throws an error"
+    ],
+    "answer": 0,
+    "why": "With no provider above, useContext gives the default value passed to createContext. Measured in React 19.3.1: the component showed nobody."
+  },
+  {
+    "type": "tf",
+    "q": "Wrapping a component in memo stops it from drawing again when a context it reads gets a new value.",
+    "answer": false,
+    "why": "memo only checks the props from the parent. The docs say skipping with memo does not prevent the children receiving fresh context values. Measured: a memo reader drew again once."
+  },
+  {
+    "type": "multi",
+    "q": "The provider value changes as shown. In which cases do the readers draw again?",
+    "options": [
+      "\"Ann\" becomes \"Ben\"",
+      "\"Ann\" is set to \"Ann\" again",
+      "A new object { user: \"Ann\" } replaces an old { user: \"Ann\" }",
+      "The same object is passed again"
+    ],
+    "answer": [0, 2],
+    "why": "React compares old and new values with Object.is. Two objects with the same fields are still two different objects, so that counts as changed. The same text or the same object counts as unchanged."
+  },
+  {
+    "q": "The user state and the provider are both in App. Only Avatar reads the context. The user changes. Which components draw again?",
+    "code": "App (state, provider)\n  Layout\n    Header\n      Avatar (reads)",
+    "options": [
+      "App, Layout, Header and Avatar",
+      "Only Avatar",
+      "Only App and Avatar",
+      "Nobody, Context skips them all"
+    ],
+    "answer": 0,
+    "why": "App holds the state, so App draws again and so does everything it builds. Context removed the props but not the draws. Measured in React 19.3.1: Layout, Header and Avatar each drew once."
+  },
+  {
+    "q": "How do you make only the provider and the readers draw again when the user changes?",
+    "options": [
+      "Move the state into a small UserProvider component that takes children",
+      "Wrap Avatar in memo",
+      "Call useContext in App as well",
+      "Give the provider a key"
+    ],
+    "answer": 0,
+    "why": "App passes <Layout /> into UserProvider as children. When the state in UserProvider changes, children is the same element as before, so React skips Layout and Header. Measured: only UserProvider and Avatar drew."
+  },
+  {
+    "type": "fill",
+    "q": "The provider writes value={{ user, logout }}, so every reader draws again on any draw of the provider. Type the hook that keeps the object the same until user changes.",
+    "code": "const value = ___(\n  () => ({ user, logout }),\n  [user]\n);",
+    "answer": ["useMemo"],
+    "why": "An object written inline is new every draw, and Object.is says changed. useMemo keeps the same object until user changes. Measured: 1 extra draw without it, 0 with it. React Compiler adds this caching for you."
+  },
+  {
+    "q": "One AppContext holds { theme, cart }. ThemeButton reads only theme and is in memo. The cart changes. What happens, and what is the fix?",
+    "options": [
+      "ThemeButton draws again for nothing. Split it into ThemeContext and CartContext",
+      "ThemeButton is skipped, because memo protects it",
+      "ThemeButton is skipped, because it only reads theme",
+      "ThemeButton draws again. Fix it with useMemo on the value"
+    ],
+    "answer": 0,
+    "why": "A reader cannot pick one field of a context, so any change draws every reader. useMemo does not help: the value really changed. Splitting by what changes together fixed it in the measurement (ThemeButton 0, CartBadge 1)."
+  },
+  {
+    "type": "multi",
+    "q": "Which of these are good fits for Context?",
+    "options": [
+      "Dark mode or light mode",
+      "The app language",
+      "A list of orders from the API",
+      "A cart badge that updates many times a minute",
+      "The text the user is typing in one form"
+    ],
+    "answer": [0, 1],
+    "why": "Context fits values that rarely change and many components need. Server data goes in React Query or Apollo. Shared state that changes often goes in a store with selectors like Zustand. One form's text stays in local state."
+  },
+  {
+    "q": "A Zustand store holds theme and cart. CartBadge picks (s) => s.cart, ThemeButton picks (s) => s.theme. The cart changes. Who draws again?",
+    "options": [
+      "Only CartBadge",
+      "CartBadge and ThemeButton",
+      "Every component under the provider",
+      "The whole app"
+    ],
+    "answer": 0,
+    "why": "Each component picks its piece with a selector, and Zustand only draws a component when its piece changes. It needs no provider. Measured with Zustand 5.1.0: CartBadge 1, ThemeButton 0, App 0."
+  }
+]

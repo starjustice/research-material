@@ -49,7 +49,7 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 | 07 | useRef `07-useref.md` | values that survive renders without causing them, DOM refs | planned |
 | 08 | useMemo and useCallback `08-usememo-and-usecallback.md` | what they cache, when they help, when they waste | planned |
 | 09 | Custom hooks `09-custom-hooks.md` | pulling logic out of components | planned |
-| 10 | Context `10-context.md` | sharing state without props, and its re-render cost | planned |
+| 10 | [Context](10-context.md) | sharing state without props, and its re-render cost | ready |
 
 ### Senior level
 
@@ -95,6 +95,7 @@ Press Next and watch it move.
 - [Data down, events up](visuals/02-data-down-events-up.html) - props, callbacks and lifting state (lesson 02)
 - [Render and diff](visuals/03-render-and-diff.html) - trigger, render, commit, and what React keeps (lesson 03)
 - [The index key bug](visuals/04-index-key-bug.html) - typed text sticks to the wrong row (lesson 04)
+- [Who draws again](visuals/10-who-draws-again.html) - prop drilling, Context, a provider with children, one big context, split contexts (lesson 10)
 - [Server side, client side and the mix](visuals/19-server-vs-client.html) - the same page built three ways
 - [Next.js request journey](visuals/14-request-journey.html) - one visit: shell, streaming, hydration
 
