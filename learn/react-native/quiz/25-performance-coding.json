@@ -1,0 +1,105 @@
+[
+  {
+    "q": "In a live coding round you get a slow product list. What do you fix first?",
+    "options": [
+      "The rows: keys, memo with stable props, no heavy work inside",
+      "Swap FlatList for FlashList straight away",
+      "Raise windowSize to 50",
+      "Turn off images"
+    ],
+    "answer": 0,
+    "why": "Any list draws your rows. If a row is slow or draws on every tap, a faster list still draws it. Fix the rows, then the list."
+  },
+  {
+    "type": "fill",
+    "q": "Type the FlatList prop that gives each row a stable key from the item's id.",
+    "code": "<FlatList data={products}\n  ___={(p) => p.id}\n  renderItem={renderItem} />",
+    "answer": ["keyExtractor"],
+    "why": "keyExtractor is used for caching and as the React key to track item re-ordering. Use the id, never the index."
+  },
+  {
+    "q": "The row is in memo and renderItem is in useCallback, but onAdd is an inline function. The cart changes. How many of the 10 mounted rows draw again?",
+    "options": ["10", "0", "1", "2"],
+    "answer": 0,
+    "why": "A new onAdd each draw breaks memo. Measured with react-native-web: 10 of 10. With onAdd in useCallback: 0."
+  },
+  {
+    "type": "multi",
+    "q": "Which props break a memo row because they are new on every draw?",
+    "options": [
+      "onAdd={() => add(item.id)}",
+      "style={{ margin: 8 }}",
+      "style={styles.row} from StyleSheet.create outside the component",
+      "onAdd={onAdd} where onAdd comes from useCallback",
+      "item={item} where item comes from data"
+    ],
+    "answer": [0, 1],
+    "why": "Inline functions and inline objects are new each draw, so Object.is says they changed. A StyleSheet style, a useCallback function and the item from data stay the same."
+  },
+  {
+    "q": "The selection moves from product 2 to product 5. Each memo row gets isSelected={item.id === selected}. How many of the 10 mounted rows draw again?",
+    "options": ["2", "10", "1", "0"],
+    "answer": 0,
+    "why": "Only rows 2 and 5 get a different true or false. The others get false again and skip. Passing selectedId to every row drew 10 of 10."
+  },
+  {
+    "type": "tf",
+    "q": "If renderItem reads selectedId from outside data, you should tell FlatList with extraData (or make renderItem change with it).",
+    "answer": true,
+    "why": "FlatList only draws again when its props change. extraData={selectedId} tells it something outside data changed."
+  },
+  {
+    "q": "Rows are 72 points high with no separator. In getItemLayout, what is the offset of row 10?",
+    "options": ["720", "72", "792", "10"],
+    "answer": 0,
+    "why": "Row i starts at 72 * i, so row 10 starts at 720. With a separator S, the step is 72 + S."
+  },
+  {
+    "q": "A row makes a new Intl.NumberFormat for every price it shows. What is the fix?",
+    "options": [
+      "Make one formatter outside the component and reuse it",
+      "Wrap the row in memo",
+      "Use toFixed(2) instead",
+      "Move it into useEffect"
+    ],
+    "answer": 0,
+    "why": "Making a formatter loads language and currency rules. Measured for 2,000 prices: about 80 ms with a new formatter each time, about 1 ms with one shared formatter."
+  },
+  {
+    "type": "tf",
+    "q": "FlashList v2 still needs estimatedItemSize.",
+    "answer": false,
+    "why": "The v2 changes page lists estimatedItemSize as \"No longer used\". FlashList v2 does not ask for any estimates."
+  },
+  {
+    "q": "A FlashList row keeps a typed quantity in its own useState. What can go wrong?",
+    "options": [
+      "A recycled row shows the quantity of another product",
+      "The quantity is saved to disk",
+      "The list stops scrolling",
+      "Nothing, FlashList makes a new row for every item"
+    ],
+    "answer": 0,
+    "why": "FlashList reuses a row that left the screen for the next item, and its state comes along. Keep row state outside the row, or use useRecyclingState."
+  },
+  {
+    "type": "fill",
+    "q": "Type the expo-image prop that clears the old picture when a recycled row shows a new item.",
+    "code": "<Image source={{ uri: item.imageUrl }}\n  ___={item.id} />",
+    "answer": ["recyclingKey"],
+    "why": "The docs say recyclingKey is especially useful for recycling views like FlashList. Without it the old photo shows for a moment."
+  },
+  {
+    "type": "order",
+    "q": "Put the six steps of fixing a slow list in order.",
+    "items": [
+      "Stable keys with keyExtractor",
+      "Rows that skip drawing: memo plus stable props",
+      "Cheap selection with isSelected",
+      "Fixed height rows with getItemLayout",
+      "No heavy work inside rows",
+      "FlashList and cached images"
+    ],
+    "why": "Cheap code changes in the same file first, then the library swap. Say what each change fixes."
+  }
+]

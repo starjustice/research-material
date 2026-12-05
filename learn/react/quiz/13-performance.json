@@ -1,0 +1,103 @@
+[
+  {
+    "type": "order",
+    "q": "Put the steps of performance work in order.",
+    "items": [
+      "Measure with the Profiler",
+      "Find what kind of slowness it is",
+      "Apply the fix for that kind",
+      "Measure again"
+    ],
+    "why": "Each fix answers one kind of slowness and has a cost. Without measuring you may fix the wrong thing."
+  },
+  {
+    "q": "A page takes 4 seconds before anything shows. Which fix is LEAST likely to help?",
+    "options": [
+      "Wrap components in memo",
+      "Load a big rarely used part with lazy",
+      "Send less JavaScript at the start",
+      "Look at how the data is fetched"
+    ],
+    "answer": 0,
+    "why": "memo skips draws after the page is up. A slow first show usually comes from too much code or slow data."
+  },
+  {
+    "q": "Page holds the typed text and draws 200 plain rows. You type one letter. How many rows draw again?",
+    "options": ["200", "0", "1", "Only the rows that match"],
+    "answer": 0,
+    "why": "When Page draws again, every child draws again. Measured: 200 rows, about 215 ms in jsdom with each row busy for 1 ms."
+  },
+  {
+    "q": "The rows are in memo, but onPick is written inline in Page. You type one letter. How many of the 200 rows draw again?",
+    "code": "const Row = memo(RowView);\n// in Page\nconst pick = (id) => select(id);\n<Row item={it} onPick={pick} />",
+    "options": ["200", "0", "1", "100"],
+    "answer": 0,
+    "why": "An inline function is new on every draw, so Object.is says the prop changed and memo draws the row. With useCallback: 0. Measured in React 19.3.1."
+  },
+  {
+    "type": "multi",
+    "q": "Which of these stop the 200 rows from drawing when you type, with no other change?",
+    "options": [
+      "memo on Row plus useCallback for onPick",
+      "Building the app with React Compiler",
+      "Moving the text state into a small SearchBox component",
+      "memo on Row with onPick still inline",
+      "Wrapping Page in memo"
+    ],
+    "answer": [0, 1, 2],
+    "why": "All three were measured at 0 rows. memo with an inline function still drew 200. memo on Page does nothing, because Page itself holds the state that changed."
+  },
+  {
+    "type": "tf",
+    "q": "React Compiler helps code that changes an outside object while drawing, just like any other code.",
+    "answer": false,
+    "why": "The compiler only works on code that follows the Rules of React. In the first try, the component changed an outside object while drawing, and the compiled page still drew all 200 rows."
+  },
+  {
+    "q": "react.dev's rule of thumb: when is a calculation worth useMemo?",
+    "options": [
+      "When it takes about 1 ms or more, measured with console.time",
+      "Always, it never hurts",
+      "Only for strings",
+      "When the component has more than 3 props"
+    ],
+    "answer": 0,
+    "why": "Measure first. Filtering 100 items took about 0.01 ms, 100,000 items about 1.4 ms. Caching cheap work only adds cost."
+  },
+  {
+    "type": "tf",
+    "q": "useMemo makes the first render faster.",
+    "answer": false,
+    "why": "react.dev: useMemo won't make the first render faster. It only skips the work on later draws when the inputs did not change."
+  },
+  {
+    "q": "You draw 10,000 rows with react-window List in a 600 px window, rows 40 px high. About how many row elements are in the page?",
+    "options": ["18", "10,000", "600", "40"],
+    "answer": 0,
+    "why": "600 / 40 = 15 visible rows, plus a few extra outside the window (overscan). Measured with react-window 2.5.4: 18. With items.map: 10,000."
+  },
+  {
+    "q": "A chart is behind a \"Show chart\" button and loaded with lazy. The user never presses it. How many times does the chart code load?",
+    "options": ["0", "1", "Once per render", "2"],
+    "answer": 0,
+    "why": "lazy defers loading a component's code until it is rendered for the first time. Measured: 0 loads before the press, then loading, then chart, with 1 load."
+  },
+  {
+    "type": "fill",
+    "q": "Type the hook that keeps the input fast and lets a slow list show old results for a moment, then catch up.",
+    "code": "const deferred = ___(query);\n<SlowList text={deferred} />",
+    "answer": ["useDeferredValue"],
+    "why": "useDeferredValue lets you defer updating a part of the UI. The slow list must be in memo, or it draws with the input anyway."
+  },
+  {
+    "q": "A memo row gets style={{ padding: 8 }}. You type in the page. What happens?",
+    "options": [
+      "Every row draws again, because the style is a new object each draw",
+      "The rows skip, because the style values are the same",
+      "Only the first row draws",
+      "React warns about inline styles"
+    ],
+    "answer": 0,
+    "why": "memo compares each prop with Object.is. A new object fails even with the same values. Move the style object outside the component."
+  }
+]

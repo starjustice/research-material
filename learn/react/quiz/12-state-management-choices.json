@@ -1,0 +1,118 @@
+[
+  {
+    "q": "What is the first question to ask when you decide where a piece of state lives?",
+    "options": [
+      "Where does the truth of this data live: the server, the URL, one component or many?",
+      "Should I use Redux or Zustand?",
+      "Can I put it in Context?",
+      "Is it a string or an object?"
+    ],
+    "answer": 0,
+    "why": "Sort by where the truth lives first. Server data goes in a data cache, URL state in the URL, local state in useState, and shared client state in Context or a store. The tool comes second."
+  },
+  {
+    "type": "multi",
+    "q": "Which of these are server data, so they belong in a data cache like React Query or Apollo?",
+    "options": [
+      "A list of orders from your API",
+      "The signed in user's profile from the database",
+      "Whether a dropdown menu is open",
+      "The text typed into a search box before it is sent",
+      "The products in a category"
+    ],
+    "answer": [0, 1, 4],
+    "why": "Server data is data whose truth lives in your database. The app only keeps a copy. An open menu and unsent typed text live only in the app, so they are client state."
+  },
+  {
+    "q": "Two components on one screen both need the user. Each fetches it in its own useEffect. How many network calls happen?",
+    "options": ["2", "1", "0", "It depends on Context"],
+    "answer": 0,
+    "why": "Each useEffect starts its own request. Measured: 2 calls. With useQuery and the same key [\"user\"] in both, the cache shares one request (dedupe): 1 call."
+  },
+  {
+    "type": "tf",
+    "q": "In TanStack Query, data is fresh for 5 minutes by default.",
+    "answer": false,
+    "why": "The default staleTime is 0: data is stale at once, so a new screen that uses it fetches again in the background. 5 minutes is gcTime, how long unused data is kept before it is thrown away."
+  },
+  {
+    "q": "A screen is opened, closed and opened again. With the default staleTime, how many fetches? And with staleTime: 60000?",
+    "options": [
+      "2 with the default, 1 with 60000",
+      "1 with the default, 1 with 60000",
+      "2 with both",
+      "1 with the default, 2 with 60000"
+    ],
+    "answer": 0,
+    "why": "With staleTime 0 the copy is stale, so the second open fetches again in the background. With 60 seconds the copy is still fresh, so the cache uses it. Measured with TanStack Query 5.108.5."
+  },
+  {
+    "q": "In TanStack Query, you set [\"post\", 7] to 11 likes. The feed under [\"feed\"] also holds post 7 with 10 likes. What does the feed show?",
+    "options": [
+      "10, until you invalidate [\"feed\"]",
+      "11, the cache updates it",
+      "Nothing, the feed is removed",
+      "An error"
+    ],
+    "answer": 0,
+    "why": "A key based cache keeps one copy per key and does not know two keys hold the same post. Call invalidateQueries({ queryKey: [\"feed\"] }) so it fetches the feed again."
+  },
+  {
+    "type": "fill",
+    "q": "Apollo stores each object once under a cache id made of its type and id. Type the cache id for a Post with id 7.",
+    "answer": ["Post:7"],
+    "why": "The default cache id is __typename and id joined by a colon. Measured: the cache held Post:7, Post:8 and ROOT_QUERY, and the feed was a list of pointers like {\"__ref\":\"Post:7\"}."
+  },
+  {
+    "type": "tf",
+    "q": "In Apollo, a mutation that creates a new post adds it to the feed list in the cache by itself.",
+    "answer": false,
+    "why": "Apollo updates objects it already has. The docs say a newly cached object \"isn't automatically added to any list fields\". You write an update function or refetch the list."
+  },
+  {
+    "q": "A component copies the user's name from the cache into useState. Later the cache gets a new name, Ben. What does the copy show?",
+    "code": "const q = useQuery({ queryKey: [\"user\"], queryFn: getUser });\nconst [name] = useState(q.data.name);",
+    "options": [
+      "The old name, Ann",
+      "The new name, Ben",
+      "undefined",
+      "It throws an error"
+    ],
+    "answer": 0,
+    "why": "useState only uses its starting value on the first draw. Measured: from cache Ben, copy Ann. Two truths that disagree. Read from the cache where you need it."
+  },
+  {
+    "type": "order",
+    "q": "Put the client state ladder in order, from the first thing to try to the last.",
+    "items": [
+      "useState in the component",
+      "Lift it to the closest common parent",
+      "Context, if it changes rarely",
+      "Zustand with selectors, if it changes often",
+      "Redux Toolkit, for a big team that wants strict rules"
+    ],
+    "why": "Go down the ladder only when you need to. Most client state stays local or lifted once server data and URL state are moved out."
+  },
+  {
+    "q": "Where should a list page's filter and page number live?",
+    "options": [
+      "In the URL",
+      "In Context",
+      "In a data cache",
+      "In localStorage"
+    ],
+    "answer": 0,
+    "why": "In the URL the link can be shared, the back button works and a refresh keeps the view. In Next.js read it with useSearchParams or the searchParams prop."
+  },
+  {
+    "q": "In the Next.js App Router, how does a Server Component get data from the database?",
+    "options": [
+      "It is an async function that awaits fetch or a Prisma call directly",
+      "It must use React Query",
+      "It reads it from Context",
+      "It calls useEffect"
+    ],
+    "answer": 0,
+    "why": "Server Components run on the server and can await data directly. The Next.js docs suggest SWR or React Query only for fetching in Client Components."
+  }
+]

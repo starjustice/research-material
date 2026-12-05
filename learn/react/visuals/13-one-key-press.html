@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Key Press</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --good: #2f9e6b; --good-bg: #dff3ea;
+    --bad: #c0392b; --bad-bg: #fde7e4;
+    --keep: #3b82f6; --keep-bg: #e3eefe;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 200px; max-width: 100%; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .wide { grid-column: 1 / -1; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .hint { color: var(--muted); font-size: .78rem; margin: 6px 0 0; }
+
+  /* the array */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #f4efe3; border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px; font-size: .8rem; font-weight: 650; animation: pop .35s ease; }
+  .chip small { color: var(--muted); font-weight: 500; }
+
+  /* memory boxes */
+  .boxes { display: grid; gap: 8px; }
+  .box { border: 2px solid var(--keep); background: var(--keep-bg); border-radius: 12px; padding: 7px 10px; font-size: .85rem; animation: pop .35s ease; }
+  .box .k { font-weight: 800; }
+  .box.gone { border-color: var(--bad); background: var(--bad-bg); }
+  .box.kept { border-color: var(--good); background: var(--good-bg); }
+  .box .tag { float: right; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .box.gone .tag { color: var(--bad); } .box.kept .tag { color: var(--good); }
+  .box .t { font-family: ui-monospace, Menlo, Consolas, monospace; background: #fff; border-radius: 6px; padding: 0 6px; }
+  .empty { color: var(--muted); font-size: .78rem; font-style: italic; }
+
+  /* the screen */
+  .screen { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .row { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; background: #eef4ff; border: 1px dashed #bcd1f7; font-size: .88rem; animation: pop .35s ease; }
+  .row b { min-width: 3.2em; }
+  .row .input { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-family: ui-monospace, Menlo, Consolas, monospace; min-height: 1.6em; }
+  .row.wrong { background: var(--bad-bg); border-color: var(--bad); }
+  .row .flag { font-size: .72rem; font-weight: 800; color: var(--bad); text-transform: uppercase; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--good); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.show { display: block; }
+  .result.bad { background: var(--bad-bg); border: 1px solid var(--bad); }
+  .result.good { background: var(--good-bg); border: 1px solid #b9e2cc; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+</style>
+<style>
+  .tree { display: grid; gap: 7px; }
+  .node { border: 2px solid var(--border); background: #fff; border-radius: 12px; padding: 7px 10px; font-size: .88rem; animation: pop .35s ease; }
+  .node .nm { font-weight: 800; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .node .tags { float: right; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .node .tg { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; border-radius: 6px; padding: 1px 6px; background: #f4efe3; color: var(--muted); }
+  .node .tg.st { background: #fff1c7; color: #8a6200; }
+  .node .tg.rd { background: var(--keep-bg); color: var(--keep); }
+  .node .why { display: block; color: var(--muted); font-size: .8rem; margin-top: 3px; }
+  .node.draw { border-color: var(--bad); background: var(--bad-bg); }
+  .node.first { border-color: var(--keep); background: var(--keep-bg); }
+  .node.skip { border-color: var(--good); background: var(--good-bg); }
+  .node .res { font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+  .node.draw .res { color: var(--bad); } .node.skip .res { color: var(--good); } .node.first .res { color: var(--keep); }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78rem; white-space: pre; overflow-x: auto; background: #f7f3ea; border-radius: 8px; padding: 8px 10px; margin: 0; }
+  .tally { font-size: 1.05rem; font-weight: 700; }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/react/README">&larr; React lessons</a>
+    <a href="../../../viewer.html?note=learn/react/13-performance">Open the lesson &#8599;</a>
+  </div>
+  <h1>One key press, 200 rows: who draws again?</h1>
+  <p class="sub">A search page with an input and 200 rows. You type one letter. Press Next and watch which components draw again (red) and which React skips (green). Measured in real React 19.3.1.</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="predict">
+    <b>Predict first.</b> <span id="ask"></span><br>
+    <input id="guess" placeholder="example: 0 rows" autocomplete="off">
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>1. The code, short</h2>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel">
+      <h2>2. The components (indent = inside)</h2>
+      <div class="tree" id="tree"></div>
+      <p class="hint">Yellow tag: the state lives here. Blue tag: the component is in memo.</p>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">&larr; Back</button>
+    <button id="next1" class="primary">Next &rarr;</button>
+    <button id="play">&#9654; Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> a parent that draws again draws its children too. memo skips a child only when every prop is the same by Object.is. Moving state down, or React Compiler, can skip them with no memo at all.</p>
+</div>
+
+<script>
+// Each node: name, depth, tags, and its result after the change ("draw" or "skip") with a reason.
+const MODES = [
+ {
+  "id": "plain",
+  "name": "1. Plain rows",
+  "ask": "Page holds the typed text. The rows are plain components. You type one letter. How many of the 200 rows draw again?",
+  "change": "setText(\"a\") runs in <b>Page</b>.",
+  "code": "Page: text in state\n  <input value={text} />\n  items.map(it =>\n    <Row item={it}\n      onPick={pick} />)",
+  "nodes": [
+   [
+    "Page",
+    0,
+    [
+     "state"
+    ],
+    "draw",
+    "the state lives here"
+   ],
+   [
+    "input",
+    1,
+    [],
+    "draw",
+    "it shows the new text"
+   ],
+   [
+    "Row 1",
+    1,
+    [],
+    "draw",
+    "its parent Page drew again"
+   ],
+   [
+    "Row 2",
+    1,
+    [],
+    "draw",
+    "its parent Page drew again"
+   ],
+   [
+    "Row 3",
+    1,
+    [],
+    "draw",
+    "its parent Page drew again"
+   ],
+   [
+    "196 more rows",
+    1,
+    [],
+    "draw",
+    "the same as the rows above"
+   ]
+  ],
+  "verdict": "All 200 rows drew again, about 215 ms in my run. None of them changed. Look at tab 2."
+ },
+ {
+  "id": "inline",
+  "name": "2. memo, inline function",
+  "ask": "Now Row is wrapped in memo, but onPick is written inline in Page. How many rows draw again?",
+  "change": "setText(\"a\") runs in <b>Page</b>. Page makes a new onPick function.",
+  "code": "const Row = memo(RowView);\nPage:\n  const pick = (id) => ...\n  <Row item={it}\n    onPick={pick} />",
+  "nodes": [
+   [
+    "Page",
+    0,
+    [
+     "state"
+    ],
+    "draw",
+    "the state lives here"
+   ],
+   [
+    "input",
+    1,
+    [],
+    "draw",
+    "it shows the new text"
+   ],
+   [
+    "Row 1",
+    1,
+    [],
+    "draw",
+    "memo compared props, and onPick is a new function"
+   ],
+   [
+    "Row 2",
+    1,
+    [],
+    "draw",
+    "memo compared props, and onPick is a new function"
+   ],
+   [
+    "Row 3",
+    1,
+    [],
+    "draw",
+    "memo compared props, and onPick is a new function"
+   ],
+   [
+    "196 more rows",
+    1,
+    [],
+    "draw",
+    "the same as the rows above"
+   ]
+  ],
+  "verdict": "Still 200. memo compared the props with Object.is, and the new function failed the check. memo alone did nothing."
+ },
+ {
+  "id": "stable",
+  "name": "3. memo + useCallback",
+  "good": true,
+  "ask": "Row is in memo and onPick comes from useCallback. How many rows draw again?",
+  "change": "setText(\"a\") runs in <b>Page</b>. onPick is the same function as before.",
+  "code": "const Row = memo(RowView);\nPage:\n  const pick = useCallback(\n    (id) => ..., []);\n  <Row item={it}\n    onPick={pick} />",
+  "nodes": [
+   [
+    "Page",
+    0,
+    [
+     "state"
+    ],
+    "draw",
+    "the state lives here"
+   ],
+   [
+    "input",
+    1,
+    [],
+    "draw",
+    "it shows the new text"
+   ],
+   [
+    "Row 1",
+    1,
+    [],
+    "skip",
+    "memo: item and onPick are the same as before"
+   ],
+   [
+    "Row 2",
+    1,
+    [],
+    "skip",
+    "memo: item and onPick are the same as before"
+   ],
+   [
+    "Row 3",
+    1,
+    [],
+    "skip",
+    "memo: item and onPick are the same as before"
+   ],
+   [
+    "196 more rows",
+    1,
+    [],
+    "skip",
+    "the same as the rows above"
+   ]
+  ],
+  "verdict": "0 rows. Every prop was the same, so memo skipped them all. About 3 ms instead of 215 ms."
+ },
+ {
+  "id": "compiler",
+  "name": "4. React Compiler",
+  "good": true,
+  "ask": "Back to plain code: no memo and no useCallback written. But the app is built with React Compiler. How many rows draw again?",
+  "change": "setText(\"a\") runs in <b>Page</b>. The compiler kept the old list of rows because items and pick did not change.",
+  "code": "// no memo, no useCallback\n// built with\n// babel-plugin-react-compiler\nPage:\n  const pick = (id) => ...\n  <Row item={it}\n    onPick={pick} />",
+  "nodes": [
+   [
+    "Page",
+    0,
+    [
+     "state"
+    ],
+    "draw",
+    "the state lives here"
+   ],
+   [
+    "input",
+    1,
+    [],
+    "draw",
+    "it shows the new text"
+   ],
+   [
+    "Row 1",
+    1,
+    [],
+    "skip",
+    "the compiler gave back the same row elements as last time"
+   ],
+   [
+    "Row 2",
+    1,
+    [],
+    "skip",
+    "the compiler gave back the same row elements as last time"
+   ],
+   [
+    "Row 3",
+    1,
+    [],
+    "skip",
+    "the compiler gave back the same row elements as last time"
+   ],
+   [
+    "196 more rows",
+    1,
+    [],
+    "skip",
+    "the same as the rows above"
+   ]
+  ],
+  "verdict": "0 rows, with no memo written by hand. The compiler added the caching at build time. It only does this for code that follows the Rules of React."
+ },
+ {
+  "id": "down",
+  "name": "5. Move the state down",
+  "good": true,
+  "ask": "No memo at all. The text state moves into a small SearchBox component. How many rows draw again?",
+  "change": "setText(\"a\") runs in <b>SearchBox</b>. Page does not draw.",
+  "code": "SearchBox: text in state\n  <input value={text} />\nPage:\n  <SearchBox />\n  items.map(it =>\n    <Row item={it} />)",
+  "nodes": [
+   [
+    "Page",
+    0,
+    [],
+    "skip",
+    "nothing changed in Page"
+   ],
+   [
+    "SearchBox",
+    1,
+    [
+     "state"
+    ],
+    "draw",
+    "the state lives here"
+   ],
+   [
+    "Row 1",
+    1,
+    [],
+    "skip",
+    "their parent Page did not draw"
+   ],
+   [
+    "Row 2",
+    1,
+    [],
+    "skip",
+    "their parent Page did not draw"
+   ],
+   [
+    "Row 3",
+    1,
+    [],
+    "skip",
+    "their parent Page did not draw"
+   ],
+   [
+    "196 more rows",
+    1,
+    [],
+    "skip",
+    "the same as the rows above"
+   ]
+  ],
+  "verdict": "0 rows, with no memo and no compiler. Only SearchBox drew. Often the simplest fix is putting state where it is used."
+ }
+];
+
+function buildSteps(mode) {
+  const nodes = mode.nodes.map(n => ({ name: n[0], depth: n[1], tags: n[2], res: n[3], why: n[4] }));
+  const steps = [];
+  steps.push({ note: "First draw. React draws every component once. Nothing has changed yet.",
+    nodes: nodes.map(n => Object.assign({}, n, { show: "first", text: "drawn once" })) });
+  steps.push({ note: "The change: " + mode.change + " Before you press Next, say which components you think draw again.",
+    nodes: nodes.map(n => Object.assign({}, n, { show: n.tags.includes("state") ? "draw" : "", text: n.tags.includes("state") ? "draws again" : "" })) });
+  nodes.forEach((n, k) => {
+    if (n.tags.includes("state")) return;
+    steps.push({ note: "<b>" + n.name + "</b>: " + (n.res === "draw" ? "draws again" : "skipped") + ", because " + n.why + ".",
+      nodes: nodes.map((x, j) => Object.assign({}, x, (j <= k || x.tags.includes("state"))
+        ? { show: x.res, text: (x.res === "draw" ? "draws again: " : "skipped: ") + x.why }
+        : { show: "", text: "" })) });
+  });
+  const drew = nodes.filter(n => n.res === "draw").map(n => n.name);
+  steps.push({ note: "Done. Drew again: <b>" + drew.join(", ") + "</b>.", verdict: true,
+    nodes: nodes.map(x => Object.assign({}, x, { show: x.res, text: (x.res === "draw" ? "draws again: " : "skipped: ") + x.why })) });
+  return steps;
+}
+
+const STEPS = {};
+MODES.forEach(md => { STEPS[md.id] = buildSteps(md); });
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+let m = 0, i = 0, timer = null;
+
+function tabs() {
+  $("tabs").innerHTML = MODES.map((x, k) => '<button class="' + (k === m ? "on" : "") + '" data-k="' + k + '">' + x.name + '</button>').join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { stop(); m = +b.dataset.k; i = 0; $("guess").value = ""; tabs(); render(); });
+}
+function render() {
+  const mode = MODES[m], steps = STEPS[mode.id], s = steps[i];
+  $("ask").textContent = mode.ask;
+  $("code").textContent = mode.code;
+  $("tree").innerHTML = s.nodes.map(n =>
+    '<div class="node ' + n.show + '" style="margin-left:' + (n.depth * 16) + 'px">' +
+    '<span class="tags">' + (n.tags.includes("state") ? '<span class="tg st">state</span>' : '') + (n.tags.includes("reads") ? '<span class="tg rd">memo</span>' : '') + '</span>' +
+    '<span class="nm">' + esc(n.name) + '</span>' +
+    (n.text ? '<span class="why"><span class="res">' + esc(n.text.split(":")[0]) + '</span>' + esc(n.text.slice(n.text.split(":")[0].length)) + '</span>' : '') +
+    '</div>').join("");
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + steps.length;
+  $("bar").style.width = ((i + 1) / steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === steps.length - 1;
+  const r = $("result");
+  if (s.verdict) {
+    const g = esc($("guess").value.trim());
+    r.className = "result show " + (["stable", "compiler", "down"].includes(mode.id) ? "good" : "bad");
+    r.innerHTML = (g ? "You wrote: <i>" + g + "</i>. " : "") + mode.verdict;
+  } else r.className = "result";
+}
+function go(d) { const n = STEPS[MODES[m].id].length; i = Math.max(0, Math.min(n - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= STEPS[MODES[m].id].length - 1) return stop(); go(1); }, 1800);
+};
+tabs(); render();
+</script>
+</body>
+</html>

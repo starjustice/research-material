@@ -32,6 +32,7 @@ This page is a short map of what interviewers ask about React Native. You worked
 | Storage ([lesson 09](09-offline-storage.md)) | AsyncStorage for simple data. MMKV is much faster but not for secrets. SecureStore or Keychain is the only right place for tokens. |
 | Offline first | Save locally first, sync later, and decide how to resolve conflicts. |
 | Performance debugging ([lesson 10](10-performance-on-mobile.md)) | Use React Native DevTools (Flipper is dead). Look for list re-renders, big JS work on the main thread, and large images. |
+| Fixing a slow list ([lesson 25](25-performance-coding.md)) | Fix the rows before the list: `keyExtractor` with the id, `memo` rows with stable props (`useCallback`, `StyleSheet`), `isSelected` instead of the shared selected id (2 rows draw, not 10), `getItemLayout` for fixed heights, formatters outside rows, then FlashList v2 and `expo-image` with `recyclingKey`. |
 | Forms and regex ([lesson 17](17-regex-for-forms.md)) | Know how to format `1234567` as `1.234.567` and how to validate email and password fields. |
 
 ## ★ For depth

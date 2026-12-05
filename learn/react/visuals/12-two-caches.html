@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Post Two Caches</title>
+<style>
+  :root {
+    --bg: #faf6ee; --card: #fff; --ink: #1e3a4c; --muted: #6b7a86; --border: #e6dfd2;
+    --accent: #f5c542; --radius: 14px;
+    --good: #2f9e6b; --good-bg: #dff3ea;
+    --bad: #c0392b; --bad-bg: #fde7e4;
+    --keep: #3b82f6; --keep-bg: #e3eefe;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14px 16px 60px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .top a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+  h1 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .predict { background: #fff8e1; border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: .9rem; }
+  .predict input { font: inherit; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; width: 200px; max-width: 100%; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid > * { min-width: 0; }
+  .wide { grid-column: 1 / -1; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .panel h2 { font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .hint { color: var(--muted); font-size: .78rem; margin: 6px 0 0; }
+
+  /* the array */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #f4efe3; border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px; font-size: .8rem; font-weight: 650; animation: pop .35s ease; }
+  .chip small { color: var(--muted); font-weight: 500; }
+
+  /* memory boxes */
+  .boxes { display: grid; gap: 8px; }
+  .box { border: 2px solid var(--keep); background: var(--keep-bg); border-radius: 12px; padding: 7px 10px; font-size: .85rem; animation: pop .35s ease; }
+  .box .k { font-weight: 800; }
+  .box.gone { border-color: var(--bad); background: var(--bad-bg); }
+  .box.kept { border-color: var(--good); background: var(--good-bg); }
+  .box .tag { float: right; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .box.gone .tag { color: var(--bad); } .box.kept .tag { color: var(--good); }
+  .box .t { font-family: ui-monospace, Menlo, Consolas, monospace; background: #fff; border-radius: 6px; padding: 0 6px; }
+  .empty { color: var(--muted); font-size: .78rem; font-style: italic; }
+
+  /* the screen */
+  .screen { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .row { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; background: #eef4ff; border: 1px dashed #bcd1f7; font-size: .88rem; animation: pop .35s ease; }
+  .row b { min-width: 3.2em; }
+  .row .input { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-family: ui-monospace, Menlo, Consolas, monospace; min-height: 1.6em; }
+  .row.wrong { background: var(--bad-bg); border-color: var(--bad); }
+  .row .flag { font-size: .72rem; font-weight: 800; color: var(--bad); text-transform: uppercase; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .note { margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 1.02rem; min-height: 78px; }
+  .note code { background: #efe9db; border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .controls button { border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    border-radius: 10px; padding: 9px 18px; font-size: .95rem; font-weight: 650; }
+  .controls button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--good); width: 0; transition: width .2s; }
+  .result { margin-top: 12px; border-radius: var(--radius); padding: 12px 16px; display: none; }
+  .result.show { display: block; }
+  .result.bad { background: var(--bad-bg); border: 1px solid var(--bad); }
+  .result.good { background: var(--good-bg); border: 1px solid #b9e2cc; }
+  .legend { margin-top: 18px; font-size: .84rem; color: var(--muted); }
+  .legend b { color: var(--ink); }
+</style>
+<style>
+  .store { display: grid; gap: 7px; }
+  .ent { border: 2px solid var(--keep); background: var(--keep-bg); border-radius: 12px; padding: 7px 10px; font-size: .85rem; font-family: ui-monospace, Menlo, Consolas, monospace; animation: pop .35s ease; white-space: pre-wrap; word-break: break-word; }
+  .ent.hot { border-color: var(--good); background: var(--good-bg); }
+  .ent.old { border-color: var(--bad); background: var(--bad-bg); }
+  .ent .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 800; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; float: right; }
+  .ent.hot .lbl { color: var(--good); } .ent.old .lbl { color: var(--bad); }
+  .phone { border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px; background: #fff; min-height: 70px; font-size: .88rem; }
+  .phone .t { font-weight: 800; margin-bottom: 6px; }
+  .phone .likes { display: flex; justify-content: space-between; border-radius: 8px; padding: 5px 9px; margin-bottom: 5px; background: #eef4ff; border: 1px dashed #bcd1f7; }
+  .phone .likes.wrong { background: var(--bad-bg); border-color: var(--bad); }
+  .phone .likes.right { background: var(--good-bg); border-color: var(--good); }
+  .phone .off { color: var(--muted); font-style: italic; }
+</style>
+<link rel="stylesheet" href="../../../calm.css">
+</head>
+<body class="calm page-step">
+<div class="wrap">
+  <div class="top">
+    <a href="../../../viewer.html?note=learn/react/README">&larr; React lessons</a>
+    <a href="../../../viewer.html?note=learn/react/12-state-management-choices">Open the lesson &#8599;</a>
+  </div>
+  <h1>One post, two caches: who sees the like?</h1>
+  <p class="sub">Post 7 shows in the feed and on its own page. The user likes it on its page: 10 likes become 11. Then they go back to the feed. Press Next and watch what each cache stores. Measured with TanStack Query 5.108.5 and Apollo Client 4.3.9.</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="predict">
+    <b>Predict first.</b> After the like, the user goes back to the feed. In each cache, does the feed show 10 or 11 for post 7?<br>
+    <input id="guess" placeholder="example: key 10, normalized 11" autocomplete="off">
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>1. What the cache stores</h2>
+      <div class="store" id="store"></div>
+      <p class="hint" id="storehint"></p>
+    </div>
+    <div class="panel">
+      <h2>2. What the user sees</h2>
+      <div class="phone" id="feed"></div>
+      <div style="height:8px"></div>
+      <div class="phone" id="post"></div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="controls">
+    <button id="back1">&larr; Back</button>
+    <button id="next1" class="primary">Next &rarr;</button>
+    <button id="play">&#9654; Auto</button>
+    <button id="reset">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="result" id="result"></div>
+
+  <p class="legend"><b>The rule to remember:</b> a key based cache keeps one copy per key, so after a change you name the keys that are now old. A normalized cache keeps one copy of each object, so a change shows everywhere.</p>
+</div>
+
+<script>
+// Each step: the cache entries (text, mark), what the feed screen and the post screen show, a note.
+// mark: "" normal, "hot" just changed, "old" holds an old value.
+const MODES = [
+  { id: "key", name: "1. Key based (TanStack Query)",
+    hint: "One entry per key. The same post can sit in two entries.",
+    steps: [
+      { store: [["key [\"feed\"]\n[ post 7: 10 likes,\n  post 8: 3 likes ]", "hot"]], feed: { 7: 10, 8: 3 }, post: null,
+        note: "The feed screen asks for the key <code>[\"feed\"]</code>. The cache stores the whole answer under that key." },
+      { store: [["key [\"feed\"]\n[ post 7: 10 likes,\n  post 8: 3 likes ]", ""], ["key [\"post\", 7]\n{ post 7: 10 likes }", "hot"]], feed: null, post: 10,
+        note: "The user opens post 7. Its page asks for the key <code>[\"post\", 7]</code>. The cache stores a <b>second copy</b> of post 7 under that key." },
+      { store: [["key [\"feed\"]\n[ post 7: 10 likes,\n  post 8: 3 likes ]", "old"], ["key [\"post\", 7]\n{ post 7: 11 likes }", "hot"]], feed: null, post: 11,
+        note: "The user likes it. The code calls <code>setQueryData([\"post\", 7], ...)</code> with 11 likes. Only that key changes. The feed copy still says 10." },
+      { store: [["key [\"feed\"]\n[ post 7: 10 likes,\n  post 8: 3 likes ]", "old"], ["key [\"post\", 7]\n{ post 7: 11 likes }", ""]], feed: { 7: 10, 8: 3 }, post: null, wrong: true,
+        note: "The user goes back. The feed shows <b>10</b>. The cache did not know the feed holds the same post." },
+      { store: [["key [\"feed\"]  stale\n[ post 7: 10 likes,\n  post 8: 3 likes ]", "old"], ["key [\"post\", 7]\n{ post 7: 11 likes }", ""]], feed: { 7: 10, 8: 3 }, post: null, wrong: true,
+        note: "The fix: after the like, call <code>invalidateQueries({ queryKey: [\"feed\"] })</code>. The feed copy is marked stale. The screen still shows it while the new answer comes." },
+      { store: [["key [\"feed\"]\n[ post 7: 11 likes,\n  post 8: 3 likes ]", "hot"], ["key [\"post\", 7]\n{ post 7: 11 likes }", ""]], feed: { 7: 11, 8: 3 }, post: null, right: true, verdict: "key",
+        note: "The feed screen is showing, so the cache fetches <code>[\"feed\"]</code> again in the background. Now it shows <b>11</b>." }
+    ] },
+  { id: "norm", name: "2. Normalized (Apollo)",
+    hint: "One entry per object, named by type and id. Queries only point to them.",
+    steps: [
+      { store: [["Post:7 { likes: 10 }", "hot"], ["Post:8 { likes: 3 }", "hot"], ["feed -> [ Post:7, Post:8 ]", "hot"]], feed: { 7: 10, 8: 3 }, post: null,
+        note: "The feed query comes back. Apollo splits it: each post is stored once, as <code>Post:7</code> and <code>Post:8</code>. The feed only keeps pointers." },
+      { store: [["Post:7 { likes: 10 }", ""], ["Post:8 { likes: 3 }", ""], ["feed -> [ Post:7, Post:8 ]", ""], ["post(7) -> Post:7", "hot"]], feed: null, post: 10,
+        note: "The user opens post 7. The answer has <code>__typename: \"Post\"</code> and <code>id: 7</code>, so it goes into the <b>same</b> <code>Post:7</code>. No second copy." },
+      { store: [["Post:7 { likes: 11 }", "hot"], ["Post:8 { likes: 3 }", ""], ["feed -> [ Post:7, Post:8 ]", ""], ["post(7) -> Post:7", ""]], feed: null, post: 11,
+        note: "The like comes back from the server with post 7 and 11 likes. Apollo updates <code>Post:7</code>. There is only one place to update." },
+      { store: [["Post:7 { likes: 11 }", ""], ["Post:8 { likes: 3 }", ""], ["feed -> [ Post:7, Post:8 ]", ""], ["post(7) -> Post:7", ""]], feed: { 7: 11, 8: 3 }, post: null, right: true, verdict: "norm",
+        note: "The user goes back. The feed follows its pointer to <code>Post:7</code> and shows <b>11</b>. Nothing was fetched again." }
+    ] }
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+let m = 0, i = 0, timer = null;
+
+function tabs() {
+  $("tabs").innerHTML = MODES.map((x, k) => '<button class="' + (k === m ? "on" : "") + '" data-k="' + k + '">' + x.name + '</button>').join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { stop(); m = +b.dataset.k; i = 0; tabs(); render(); });
+}
+function render() {
+  const mode = MODES[m], s = mode.steps[i];
+  $("store").innerHTML = s.store.map(e => '<div class="ent ' + e[1] + '">' + (e[1] ? '<span class="lbl">' + (e[1] === "hot" ? "just changed" : "old copy") + '</span>' : '') + esc(e[0]) + '</div>').join("");
+  $("storehint").textContent = mode.hint;
+  $("feed").innerHTML = '<div class="t">Feed screen</div>' + (s.feed
+    ? Object.keys(s.feed).map(id => '<div class="likes ' + (id === "7" && s.wrong ? "wrong" : id === "7" && s.right ? "right" : "") + '"><span>Post ' + id + '</span><b>' + s.feed[id] + ' likes</b></div>').join("")
+    : '<span class="off">not open</span>');
+  $("post").innerHTML = '<div class="t">Post 7 page</div>' + (s.post !== null
+    ? '<div class="likes"><span>Post 7</span><b>' + s.post + ' likes</b></div>'
+    : '<span class="off">not open</span>');
+  $("note").innerHTML = s.note;
+  $("count").textContent = "Step " + (i + 1) + " of " + mode.steps.length;
+  $("bar").style.width = ((i + 1) / mode.steps.length * 100) + "%";
+  $("back1").disabled = i === 0;
+  $("next1").disabled = i === mode.steps.length - 1;
+  const r = $("result");
+  if (s.verdict) {
+    const g = esc($("guess").value.trim());
+    r.className = "result show good";
+    r.innerHTML = (g ? "You wrote: <i>" + g + "</i>. " : "") + (s.verdict === "key"
+      ? "<b>Key based cache: 10 until you invalidate, then 11.</b> Two keys held two copies. You had to name the old key. Now press the second tab."
+      : "<b>Normalized cache: 11 at once.</b> There was only one Post:7. The cost: every type needs an id, and new or deleted list items still need an update function or a refetch.");
+  } else r.className = "result";
+}
+function go(d) { const n = MODES[m].steps.length; i = Math.max(0, Math.min(n - 1, i + d)); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Auto"; } }
+$("next1").onclick = () => { stop(); go(1); };
+$("back1").onclick = () => { stop(); go(-1); };
+$("reset").onclick = () => { stop(); i = 0; render(); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= MODES[m].steps.length - 1) return stop(); go(1); }, 2000);
+};
+tabs(); render();
+</script>
+</body>
+</html>

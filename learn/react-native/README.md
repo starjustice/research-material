@@ -97,7 +97,7 @@ For when you have not written React Native for a while. These are the things a l
 
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
-| 25 | Performance coding `25-performance-coding.md` | `memo`, `useCallback`, `keyExtractor`, `getItemLayout`, FlashList, images | planned |
+| 25 | [Performance coding](25-performance-coding.md) | `memo`, `useCallback`, `keyExtractor`, `getItemLayout`, FlashList, images | ready |
 | 26 | Testing React Native `26-testing-react-native.md` | Jest and React Native Testing Library | planned |
 | 27 | Accessibility and platform `27-accessibility-and-platform.md` | accessibility props, permissions, dark mode, keyboard | planned |
 
@@ -128,6 +128,7 @@ Open in the browser. Everything visible on one page.
 - [Frame budget stepper](visuals/10-frame-budget.html) - lesson 10: what a busy JavaScript thread does to animations and scrolling.
 - [Flexbox playground](visuals/11-flexbox-playground.html) - change `flexDirection`, `justifyContent` and the rest, and watch the boxes. Starts with the React Native defaults.
 - [Animated value lab](visuals/14-animated-lab.html) - drag the value, change the easing, compare `extend` and `clamp`.
+- [List rows stepper](visuals/25-list-rows.html) - lesson 25: which rows draw again after add to cart or a new selection.
 
 ## Watch and play
 

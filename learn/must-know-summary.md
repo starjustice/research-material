@@ -31,7 +31,7 @@ If you only learn 25 things, learn these. Each one is a lesson or section you ca
 2. Closures, and the stale closure bug in React. ([JS 05](javascript/05-closures.md))
 3. `this`, hoisting, and reference vs copy. ([JS 06](javascript/06-this-call-apply-and-bind.md), [01](javascript/01-variables-scope-and-hoisting.md), [03](javascript/03-reference-vs-copy.md))
 4. `useEffect`, keys, and why the Virtual DOM is a strategy, not "fast". ([React guide](react/must-know-summary.md))
-5. State management: split server state from client state, and know what Context costs. ([React guide](react/must-know-summary.md), [React 10](react/10-context.md))
+5. State management: split server state from client state, and know what Context costs. ([React guide](react/must-know-summary.md), [React 10](react/10-context.md), [React 12](react/12-state-management-choices.md))
 6. Server Components, and rendering strategies per page. ([React guide](react/must-know-summary.md))
 
 **Backend and API**
@@ -83,7 +83,7 @@ If you only learn 25 things, learn these. Each one is a lesson or section you ca
 ## What is missing
 
 - **TypeScript** has lessons 01 to 08 (types vanish at run time, basic types, `type` vs `interface`, unions and narrowing, generics, utility types, `any`/`unknown`/`never`, type guards). Mapped and conditional types, typing API data and tsconfig are still planned. See [TypeScript: what to know first](typescript/must-know-summary.md).
-- **React** has lessons 01 to 04, 10, 14 and 16 to 19 plus a long guide. Hooks (05 to 09), data fetching, state management choices, performance and testing are still planned. **React Native** has lessons 01 to 11, 14, 15 and 17.
+- **React** has lessons 01 to 04, 10, 12, 13, 14 and 16 to 19 plus a long guide. Hooks (05 to 09), data fetching (11) and testing (15) are still planned. **React Native** has lessons 01 to 11, 14, 15, 17 and 25.
 - **Other stacks** (.NET, Java Spring) are low priority unless the job uses them.
 - **Behavioral questions** (STAR) are in the interview folder, not in `learn/`. See [interview](../interview/README.md).
 

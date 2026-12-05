@@ -56,8 +56,8 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
 | 11 | Data fetching `11-data-fetching.md` | loading and error states, race conditions, React Query | planned |
-| 12 | State management choices `12-state-management-choices.md` | local, context, Redux, Zustand, server state | planned |
-| 13 | Performance `13-performance.md` | React.memo, profiling, splitting code, virtualization | planned |
+| 12 | [State management choices](12-state-management-choices.md) | local, context, Redux, Zustand, server state, and when a normalized cache helps | ready |
+| 13 | [Performance](13-performance.md) | React.memo, profiling, splitting code, virtualization | ready |
 | 14 | [Next.js rendering](14-next-js-rendering.md) | how a page request works: SSR, hydration, static pages, ISR, streaming, when to pick each | ready |
 | 15 | Testing React `15-testing-react.md` | React Testing Library, what to test | planned |
 
@@ -96,6 +96,8 @@ Press Next and watch it move.
 - [Render and diff](visuals/03-render-and-diff.html) - trigger, render, commit, and what React keeps (lesson 03)
 - [The index key bug](visuals/04-index-key-bug.html) - typed text sticks to the wrong row (lesson 04)
 - [Who draws again](visuals/10-who-draws-again.html) - prop drilling, Context, a provider with children, one big context, split contexts (lesson 10)
+- [One post, two caches](visuals/12-two-caches.html) - a like in a key based cache and in a normalized cache (lesson 12)
+- [One key press, 200 rows](visuals/13-one-key-press.html) - plain rows, memo, useCallback, React Compiler, state moved down (lesson 13)
 - [Server side, client side and the mix](visuals/19-server-vs-client.html) - the same page built three ways
 - [Next.js request journey](visuals/14-request-journey.html) - one visit: shell, streaming, hydration
 
