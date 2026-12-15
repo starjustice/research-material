@@ -23,6 +23,7 @@ How the schedule works:
 | 10 | A list of 50 orders each shows its customer. How many queries run if you load the customer one by one, and how do you fix it? | Database 12 N+1 queries | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (mock interview): did not name N+1 or count 1 plus 50 |
 | 11 | Query: `WHERE customer_id = ? ORDER BY created_at DESC LIMIT 20` on 20M rows. Which index do you create, and why that order of columns? | Database 10 composite indexes | 2026-12-04 | 0 | 2026-12-05 | missed 2026-12-04 (mock interview): said order_id |
 | 12 | How do you add a `NOT NULL` column to a 50M row table with no downtime? How big should each backfill batch be? | Database 19 zero downtime migrations | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (mock interview): batch of 1 million too big, no NOT NULL steps |
+| 13 | Why should you not create a component inside another component? What goes wrong with its state, and what does React do on each render? | React 01 components and JSX | 2026-12-15 | 0 | 2026-12-16 | partly 2026-12-15 (lesson 01 explain-back): said do not nest, did not say why |
 
 ## Retired
 

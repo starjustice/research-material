@@ -35,7 +35,7 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
-| 01 | [Components and JSX](01-components-and-jsx.md) | what JSX compiles to, components as functions | ready |
+| 01 | [Components and JSX](01-components-and-jsx.md) | what JSX compiles to, components as functions | learning |
 | 02 | [Props and state](02-props-and-state.md) | data down, events up, when state lives where | ready |
 | 03 | [Rendering and reconciliation](03-rendering-and-reconciliation.md) | what a render is, the virtual DOM diff, why keys matter | ready |
 | 04 | [Lists and keys](04-lists-and-keys.md) | what goes wrong with index keys | ready |
