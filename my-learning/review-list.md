@@ -24,6 +24,7 @@ How the schedule works:
 | 11 | Query: `WHERE customer_id = ? ORDER BY created_at DESC LIMIT 20` on 20M rows. Which index do you create, and why that order of columns? | Database 10 composite indexes | 2026-12-04 | 0 | 2026-12-05 | missed 2026-12-04 (mock interview): said order_id |
 | 12 | How do you add a `NOT NULL` column to a 50M row table with no downtime? How big should each backfill batch be? | Database 19 zero downtime migrations | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (mock interview): batch of 1 million too big, no NOT NULL steps |
 | 13 | Why should you not create a component inside another component? What goes wrong with its state, and what does React do on each render? | React 01 components and JSX | 2026-12-15 | 0 | 2026-12-16 | partly 2026-12-15 (lesson 01 explain-back): said do not nest, did not say why |
+| 14 | When you call a setter from state, which components redraw? Where should that state live to keep the redraw small? | React 02 props and state | 2026-12-15 | 0 | 2026-12-16 | partly 2026-12-15 (lesson 02 explain-back): callback and dashboard example right, redraw scope and state placement vague |
 
 ## Retired
 

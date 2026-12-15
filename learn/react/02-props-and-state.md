@@ -513,11 +513,11 @@ Close this file. Explain props and state out loud like to a new junior, in 4 par
 
 ### My explanation
 
-<write here>
+Props pass a value from a parent to a child, for example `<Card title="hello" />`. I use props when a value is shared by several components. The tradeoff is prop drilling: passing through too many layers makes code hard to test and debug, so I keep the depth small. State is a value that React keeps between draws. `const [n, setN] = useState(0)` gives me the value and a setter. Calling the setter saves the new value and redraws the component. A child cannot change the parent's data, so it calls a callback prop, and the parent calls its own setter. Example: a dashboard fetches data once, then passes it as props to the news, product and other parts, so no part fetches again.
 
 ### Coach feedback
 
-<the explain-coach agent writes here>
+Second try: pass on props, on the callback idea, and on the dashboard example (one fetch, props to many parts). Pass on the state mechanism (value and setter, the setter redraws). Gap: the tradeoff for state is vague. A setter redraws the component that owns the state and its children, not the whole app, so the real tradeoff is where the state lives, low and close to the parts that use it. Earlier note: a "dashboard" example is good, but name a real screen from DBO or ZWS when you can.
 
 ## 14. Review questions (day 1, 3, 7, 21)
 
