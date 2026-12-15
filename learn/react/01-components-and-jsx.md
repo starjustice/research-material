@@ -430,11 +430,11 @@ Close this file. Explain components and JSX to a new junior in 4 parts (problem,
 
 ### My explanation
 
-<write here>
+A component is a function that returns the tags for one part of the page, like ProgressCard. I put it in its own file, so I can reuse it and keep the logic out of the main page. When I write `<ProgressCard />`, JavaScript does not run the function. It only makes an object that says "draw ProgressCard". React calls the function later, when it draws the page. The cost is that React can call it many times, so I keep each component small and do not create a component inside another component.
 
 ### Coach feedback
 
-<the explain-coach agent writes here>
+Pass on the main idea (second try): the tag makes an object, and React calls the function later. Pass on the tradeoff: React can call a component many times, so keep it small. Gap: the reason not to nest a component is missing. React sees a new component type on each render, so it throws away that component's state and redraws it, which is slow and causes bugs. Earlier fix: JSX is the tag syntax in your file, not a file of its own. A build step rewrites it into function calls.
 
 ## 13. Review questions (day 1, 3, 7, 21)
 
