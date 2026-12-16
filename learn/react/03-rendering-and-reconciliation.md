@@ -578,11 +578,11 @@ Close this file. Press the **Record my explanation** button under this heading a
 
 ### My explanation
 
-<write here>
+Rendering is React calling my components to make a new description of the screen. Reconciliation compares that new description with the old one, and finds the smallest set of changes. Two things make React draw again: my state changes, or my parent runs. The tradeoff: a child runs again whenever its parent runs, so I keep state low, close to the parts that use it, and I split components so only the changed part runs. In ZWS, a product list grows as the user scrolls. Each row needs a stable key, so React keeps the right row when new items are added.
 
 ### Coach feedback
 
-<the explain-coach agent writes here>
+First try: pass on the two triggers (own state, or parent runs) and on the ZWS list example. Gap 1: render and commit are mixed up. Render only calculates new elements. Only commit writes to the real page. Gap 2: the tradeoff. A child runs again when its parent runs, even with the same props, so the goal is to keep state low and split components. Gap 3: "minimal offset" is not the phrase. Say "the smallest set of changes". Gap 4: the list example needs stable keys, or React matches rows by position.
 
 ## 14. Review questions (day 1, 3, 7, 21)
 

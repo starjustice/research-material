@@ -25,6 +25,7 @@ How the schedule works:
 | 12 | How do you add a `NOT NULL` column to a 50M row table with no downtime? How big should each backfill batch be? | Database 19 zero downtime migrations | 2026-12-04 | 0 | 2026-12-05 | partly 2026-12-04 (mock interview): batch of 1 million too big, no NOT NULL steps |
 | 13 | Why should you not create a component inside another component? What goes wrong with its state, and what does React do on each render? | React 01 components and JSX | 2026-12-15 | 0 | 2026-12-16 | partly 2026-12-15 (lesson 01 explain-back): said do not nest, did not say why |
 | 14 | When you call a setter from state, which components redraw? Where should that state live to keep the redraw small? | React 02 props and state | 2026-12-15 | 0 | 2026-12-16 | partly 2026-12-15 (lesson 02 explain-back): callback and dashboard example right, redraw scope and state placement vague |
+| 15 | Render or commit: which step only calculates, and which step writes to the real page? What makes a child run again when its props stay the same? | React 03 rendering and reconciliation | 2026-12-16 | 0 | 2026-12-17 | partly 2026-12-16 (lesson 03 explain-back): trigger and ZWS list right, render and commit mixed up |
 
 ## Retired
 
