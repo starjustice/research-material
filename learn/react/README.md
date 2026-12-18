@@ -44,7 +44,7 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
-| 05 | useState `05-usestate.md` | batching, functional updates, why state is a snapshot | planned |
+| 05 | [useState](05-usestate.md) | batching, functional updates, why state is a snapshot | learning |
 | 06 | useEffect `06-useeffect.md` | when it runs, cleanup, dependency array, stale closures | planned |
 | 07 | useRef `07-useref.md` | values that survive renders without causing them, DOM refs | planned |
 | 08 | useMemo and useCallback `08-usememo-and-usecallback.md` | what they cache, when they help, when they waste | planned |
