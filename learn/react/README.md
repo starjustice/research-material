@@ -38,14 +38,14 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 | 01 | [Components and JSX](01-components-and-jsx.md) | what JSX compiles to, components as functions | learning |
 | 02 | [Props and state](02-props-and-state.md) | data down, events up, when state lives where | learning |
 | 03 | [Rendering and reconciliation](03-rendering-and-reconciliation.md) | what a render is, the virtual DOM diff, why keys matter | learning |
-| 04 | [Lists and keys](04-lists-and-keys.md) | what goes wrong with index keys | ready |
+| 04 | [Lists and keys](04-lists-and-keys.md) | what goes wrong with index keys | learning |
 
 ### Hooks
 
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
-| 05 | useState `05-usestate.md` | batching, functional updates, why state is a snapshot | planned |
-| 06 | useEffect `06-useeffect.md` | when it runs, cleanup, dependency array, stale closures | planned |
+| 05 | [useState](05-usestate.md) | batching, functional updates, why state is a snapshot | learning |
+| 06 | [useEffect](06-useeffect.md) | when it runs, cleanup, dependency array, stale closures | learning |
 | 07 | useRef `07-useref.md` | values that survive renders without causing them, DOM refs | planned |
 | 08 | useMemo and useCallback `08-usememo-and-usecallback.md` | what they cache, when they help, when they waste | planned |
 | 09 | Custom hooks `09-custom-hooks.md` | pulling logic out of components | planned |

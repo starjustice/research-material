@@ -26,6 +26,9 @@ How the schedule works:
 | 13 | Why should you not create a component inside another component? What goes wrong with its state, and what does React do on each render? | React 01 components and JSX | 2026-12-15 | 0 | 2026-12-16 | partly 2026-12-15 (lesson 01 explain-back): said do not nest, did not say why |
 | 14 | When you call a setter from state, which components redraw? Where should that state live to keep the redraw small? | React 02 props and state | 2026-12-15 | 0 | 2026-12-16 | partly 2026-12-15 (lesson 02 explain-back): callback and dashboard example right, redraw scope and state placement vague |
 | 15 | Render or commit: which step only calculates, and which step writes to the real page? What makes a child run again when its props stay the same? | React 03 rendering and reconciliation | 2026-12-16 | 0 | 2026-12-17 | partly 2026-12-16 (lesson 03 explain-back): trigger and ZWS list right, render and commit mixed up |
+| 16 | When is an index key fine, and why is a random key never good? Name the tradeoff, not only the problem. | React 04 lists and keys | 2026-12-18 | 0 | 2026-12-19 | partly 2026-12-18 (lesson 04 explain-back): problem and ZWS id example right, mechanism vague, tradeoff missing |
+| 17 | What does `useState` keep, and why does `setN(5)` not change `n` in the same handler? What does a state change redraw? | React 05 useState | 2026-12-18 | 0 | 2026-12-19 | partly 2026-12-18 (lesson 05 explain-back): ZWS cart example right, "outside and redraw" vague, tradeoff missing |
+| 18 | Two fetches start for category A then B, and A's answer arrives last. What goes wrong, and what does the cleanup flag do? Does the request stop? | React 06 useEffect | 2026-12-18 | 0 | 2026-12-19 | partly 2026-12-18 (lesson 06 explain-back): dependency tradeoff right, race said "gets the latest" (wrong), mechanism vague |
 
 ## Retired
 
