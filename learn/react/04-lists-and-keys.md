@@ -1,6 +1,6 @@
 # 04. Lists and keys
 
-> **Subject:** React · **Lesson:** 04 · **Made:** 2026-12-01 · **Status:** ready
+> **Subject:** React · **Lesson:** 04 · **Made:** 2026-12-01 · **Status:** learning
 >
 > **You will be able to:** say what a key is, and show step by step why `key={index}` puts typed text on the wrong row after a delete.
 >
@@ -487,11 +487,47 @@ Close this file. Explain keys to a new junior in 4 parts (problem, how, tradeoff
 
 ### My explanation
 
-<write here>
+Keys are used in React in a list to differentiate the list of same-type rows that React draws in one tag.
+
+It is used to make it easy to manipulate a list without making a bug where you manipulate the wrong item.
+
+How it works: it checks by key what value is added after the list is drawn.
+
+```jsx
+{tasks.map((task, index) => (
+  <li key={task.id}>
+    <TaskRow task={task} onDelete={remove} />
+  </li>
+))}
+```
+
+The problem with a wrong key, like the index: when you delete an item, the index value is used by the next item after it. The value that was set in that index before can still be used by this item, because the index is the same.
+
+In ZWS I use lists to show products and orders. I use the order id or the product id as the key.
 
 ### Coach feedback
 
-<the explain-coach agent writes here>
+**Passed**
+- The problem: a wrong key (the index) gives the old memory to the next item after a delete. Your task example shows it well.
+- Your example: product and order lists in ZWS, keyed by their id. That is the right kind of key.
+
+**Vague (point to the sentence)**
+- "how it work it check by key what value add after list draw". Say it this way: on each draw, React matches each old row to a new row with the same key. If the key is still there, the row keeps its memory. A new key makes a new row. A missing key removes its row.
+
+**Memorized or loose**
+- "keys use in react in list to differentiate list of same object". A key tells rows apart inside one list. It is not about the same object.
+
+**Missing: the tradeoff**
+- An index key is fine only when the list never changes order, never gets inserts or deletes, and its rows hold no memory.
+- A random key (`Math.random()`) is bad, because it changes on every draw.
+- You need a stable id on each item, so the data must have one.
+
+**Better version, in your words**
+React uses keys to tell rows apart in one list. On each draw, React matches each old row to a new row with the same key. If the key is still there, the row keeps its memory, like typed text. A new key makes a new row. A missing key removes the row. If the key is the index, the key is the position. After a delete, the next item gets the old key, so it gets the old memory. Use a stable id, like the product id or order id. In ZWS, the product and order lists use their id as the key. The tradeoff: an index key is fine only for a fixed list with no typed state. A random key is never good, because it changes every draw.
+
+**Scores**
+- Problem: pass. Mechanism: partly. Tradeoff: missing. Example: pass. Clarity: partly.
+- Result: `learning`.
 
 ## 14. Review questions (day 1, 3, 7, 21)
 
