@@ -29,6 +29,8 @@ How the schedule works:
 | 16 | When is an index key fine, and why is a random key never good? Name the tradeoff, not only the problem. | React 04 lists and keys | 2026-12-18 | 0 | 2026-12-19 | partly 2026-12-18 (lesson 04 explain-back): problem and ZWS id example right, mechanism vague, tradeoff missing |
 | 17 | What does `useState` keep, and why does `setN(5)` not change `n` in the same handler? What does a state change redraw? | React 05 useState | 2026-12-18 | 0 | 2026-12-19 | partly 2026-12-18 (lesson 05 explain-back): ZWS cart example right, "outside and redraw" vague, tradeoff missing |
 | 18 | Two fetches start for category A then B, and A's answer arrives last. What goes wrong, and what does the cleanup flag do? Does the request stop? | React 06 useEffect | 2026-12-18 | 0 | 2026-12-19 | partly 2026-12-18 (lesson 06 explain-back): dependency tradeoff right, race said "gets the latest" (wrong), mechanism vague |
+| 19 | A plain `let` and a `useRef` both sit in a component. After a redraw, which one still has its value, and why does changing `ref.current` not redraw the screen? | React 07 useRef | 2026-12-21 | 0 | 2026-12-22 | partly 2026-12-21 (lesson 07 explain-back): problem and ZWS example right, mechanism vague ("set the const"), redraw tradeoff vague |
+| 20 | When do you pick state and when do you pick a ref? Give one case for each. | React 07 useRef | 2026-12-21 | 0 | 2026-12-22 | partly 2026-12-21 (lesson 07 explain-back): ref for data before submit right, state side not covered, screen-does-not-show tradeoff missing |
 
 ## Retired
 
