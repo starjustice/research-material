@@ -33,6 +33,8 @@ How the schedule works:
 | 20 | When do you pick state and when do you pick a ref? Give one case for each. | React 07 useRef | 2026-12-21 | 0 | 2026-12-22 | partly 2026-12-21 (lesson 07 explain-back): ref for data before submit right, state side not covered, screen-does-not-show tradeoff missing |
 | 21 | Does `useMemo` stop the component from running again? What does it stop, and why does a new array in props make a memo child draw? | React 08 useMemo and useCallback | 2026-12-21 | 0 | 2026-12-22 | partly 2026-12-21 (lesson 08 explain-back): tradeoff right, said it stops redraw (wrong), ZWS example said memo component not useMemo |
 | 22 | `const list = useMemo(() => [1, 2, 3], [num])` does not read num. What should the dependency list be, and what is the cost of using useMemo everywhere? | React 08 useMemo and useCallback | 2026-12-21 | 0 | 2026-12-22 | partly 2026-12-21 (lesson 08 explain-back): mechanism vague, unneeded dependency not spotted |
+| 23 | Two components call the same custom hook, and A is clicked. What changes in B, and why? What must you do so both show one value? | React 09 custom hooks | 2026-12-22 | 0 | 2026-12-23 | partly 2026-12-22 (lesson 09 explain-back): problem right, "own box" right, sharing via parent not stated clearly, Context not named |
+| 24 | Name the two rules for a custom hook: how it is named, and where you call it. What can you call inside it? | React 09 custom hooks | 2026-12-22 | 0 | 2026-12-23 | partly 2026-12-22 (lesson 09 explain-back): not covered in the explanation |
 
 ## Retired
 

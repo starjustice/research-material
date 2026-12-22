@@ -48,7 +48,7 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 | 06 | [useEffect](06-useeffect.md) | when it runs, cleanup, dependency array, stale closures | learning |
 | 07 | [useRef](07-useref.md) | values that survive renders without causing them, DOM refs | learning |
 | 08 | [useMemo and useCallback](08-usememo-and-usecallback.md) | what they cache, when they help, when they waste | learning |
-| 09 | Custom hooks `09-custom-hooks.md` | pulling logic out of components | planned |
+| 09 | [Custom hooks](09-custom-hooks.md) | pulling logic out of components, and why each call gets its own box | learning |
 | 10 | [Context](10-context.md) | sharing state without props, and its re-render cost | ready |
 
 ### Senior level
