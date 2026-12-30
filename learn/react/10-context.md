@@ -552,11 +552,26 @@ Close this file. Explain Context to a new junior in 4 parts (problem, how, trade
 
 ### My explanation
 
-<write here>
+**Problem:** A value is needed far down the tree. Passing it through every layer makes the middle layers carry it, and a rename means editing all of them.
+
+**How it works:** I make a context with `createContext`. A provider wraps the tree and gives it a value. Any component under the provider reads it with `useContext`. With no provider above, the component gets the default.
+
+**Tradeoff:** The state must be managed in one place. When the value changes, every component that reads it draws again, even inside `memo`. Context cannot pick one field. So rare values, like the signed in user, fit Context. Values that change often, like typed input, need another tool.
+
+**My example:** In Unloan, a global context keeps form values for validation on several screens. I need to check how often those values change: on submit, or on every key press.
 
 ### Coach feedback
 
-<the explain-coach agent writes here>
+**Scored by the learn skill, 2026-12-30:**
+
+- **Problem: partly.** "use the state value in many condition" is vague. Say it this way: a value is needed far down the tree, and the middle layers only carry it.
+- **Mechanism: mostly right.** Provider, `useContext` and the default are correct. Missing: the redraw rule, and why `children` stops redraws.
+- **Tradeoff: vague.** "Manage the state in one place" is not a cost. The cost is that every reader draws again on any change, and Context cannot pick one field.
+- **Memorized or vague sentences:** "Context is concept that use to hold data that can be use to many component" is a definition, not the problem. "how we want improve that one" does not say what to do.
+- **Example: good.** A real case. Now test it against the tradeoff: how often does that form value change?
+- **Code: correct.** `UserContext.Provider` is the older syntax and still works. In React 19 you can write `<UserContext value={user}>`.
+
+**Next time, check:** what happens when `UserProvider` draws again but `App` does not? Which components draw?
 
 ## 15. Review questions (day 1, 3, 7, 21)
 

@@ -17,3 +17,13 @@ Each entry: Problem, How it works, Tradeoff, My example.
 **Tradeoff:** Hoisting lets you call a function before you write it, but it makes code hard to read when the function is far away, for example a helper that is exported and used in another file. `var` gives a quiet `undefined` instead of an error, so mistakes hide.
 
 **My example:** (fill in a real moment from DBO, Unloan, ZWS or Skyworx)
+
+## Context (2026-12-30)
+
+**Problem:** A value is needed far down the tree. Passing it through every layer makes the middle layers carry it, and a rename means editing all of them.
+
+**How it works:** I make a context with `createContext`. A provider wraps the tree and gives it a value. Any component under the provider reads it with `useContext`. With no provider above, the component gets the default.
+
+**Tradeoff:** The state must be managed in one place. When the value changes, every component that reads it draws again, even inside `memo`. Context cannot pick one field. So rare values, like the signed in user, fit Context. Values that change often, like typed input, need another tool.
+
+**My example:** In Unloan, a global context keeps form values for validation on several screens. I need to check how often those values change: on submit, or on every key press.
