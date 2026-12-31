@@ -38,6 +38,8 @@ How the schedule works:
 | 25 | When a provider's value changes, which readers draw again, and does `memo` stop them? What is the cost for a value that changes on every key press? | React 10 context | 2026-12-30 | 0 | 2026-12-31 | partly 2026-12-30 (lesson 10 explain-back): provider and useContext right, redraw rule and tradeoff vague |
 | 26 | `App` draws again, then `UserProvider` draws again. Which of `Layout` and `Header` draw, and why does `children` decide it? | React 10 context | 2026-12-30 | 0 | 2026-12-31 | missed 2026-12-30 (live lesson): said all draw, then said no to App's counter case (wrong), got the provider case right |
 | 27 | A component calls `useContext` and no provider is above it. What does it get, and why is the default not "empty"? | React 10 context | 2026-12-30 | 0 | 2026-12-31 | missed 2026-12-30 (live lesson): answered "nothing" and "empty", then got the provider-above rule right |
+| 28 | A fetch sits in a component body, not in `useEffect`. When does it run: on mount only, on every redraw, or on dependency change? | React 12 state management | 2026-12-31 | 0 | 2027-01-01 | partly 2026-12-31 (lesson 12 explain-back): said "every redraw" for a fetch in the body, the `useEffect` rule was missing |
+| 29 | Where does a cache keep its copy, and what happens to it on a full page reload? What is the word for marking a copy as old? | React 12 state management | 2026-12-31 | 0 | 2027-01-01 | partly 2026-12-31 (lesson 12 explain-back): said "save in browser" (should be the app's memory), "mark as old" should be called invalidate |
 
 ## Retired
 

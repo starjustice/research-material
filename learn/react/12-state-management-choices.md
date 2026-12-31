@@ -1,6 +1,6 @@
 # 12. State management choices
 
-> **Subject:** React · **Lesson:** 12 · **Made:** 2026-12-05 · **Status:** ready
+> **Subject:** React · **Lesson:** 12 · **Made:** 2026-12-05 · **Status:** learning
 >
 > **You will be able to:** sort any piece of state into the right place (a data cache, the URL, local state, Context or a store), say why server data belongs in a cache and not in Context, and explain when a normalized cache helps.
 >

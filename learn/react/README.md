@@ -56,7 +56,7 @@ Status: `planned` (not written yet), `ready` (written, not studied), `learning`,
 | # | Lesson | You will understand | Status |
 |---|---|---|---|
 | 11 | Data fetching `11-data-fetching.md` | loading and error states, race conditions, React Query | planned |
-| 12 | [State management choices](12-state-management-choices.md) | local, context, Redux, Zustand, server state, and when a normalized cache helps | ready |
+| 12 | [State management choices](12-state-management-choices.md) | local, context, Redux, Zustand, server state, and when a normalized cache helps | learning |
 | 13 | [Performance](13-performance.md) | React.memo, profiling, splitting code, virtualization | ready |
 | 14 | [Next.js rendering](14-next-js-rendering.md) | how a page request works: SSR, hydration, static pages, ISR, streaming, when to pick each | ready |
 | 15 | Testing React `15-testing-react.md` | React Testing Library, what to test | planned |

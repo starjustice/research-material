@@ -27,3 +27,13 @@ Each entry: Problem, How it works, Tradeoff, My example.
 **Tradeoff:** The state must be managed in one place. When the value changes, every component that reads it draws again, even inside `memo`. Context cannot pick one field. So rare values, like the signed in user, fit Context. Values that change often, like typed input, need another tool.
 
 **My example:** In Unloan, a global context keeps form values for validation on several screens. I need to check how often those values change: on submit, or on every key press.
+
+## React 12: State management choices (2026-12-31)
+
+**Problem:** A fetch inside a component runs again every time the component mounts again, for example when you go back to a page. The same data is fetched again even when it has not changed.
+
+**How it works:** A cache keeps the result of the first fetch in the running app's memory. The next request for the same key gets that copy. After an insert, the app marks the copy as invalid (invalidate), so the next read fetches again.
+
+**Tradeoff:** The app must know when to fetch again. If it does not, the screen shows old data.
+
+**My example:** In Unloan, the home page uses cached data. When the user goes back from the form, it does not fetch again. It fetches only after a save action.
